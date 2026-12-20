@@ -1,0 +1,112 @@
+@import '../connexion/motifs.css';
+
+main {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 120px 6vw;
+  text-align: center;
+  color: #790E25;
+  background: radial-gradient(#DCA3B155 1px, transparent 1px) 0 0 / 22px 22px #F8F0E3;
+  font: 16px system-ui, sans-serif;
+}
+.decor { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 6px 6px #39272122); }
+.decor i {
+  scale: 1.22;
+  position: absolute;
+  width: clamp(68px, 12vmin, 145px);
+  background-image: url('../connexion/autocollants.jpg');
+  background-repeat: no-repeat;
+}
+.decor .camera { left: 10%; top: 13%; rotate: -14deg; width: clamp(95px, 18vmin, 210px); }
+.noeud { right: 12%; top: 8%; rotate: 14deg; }
+.vinyle { left: 14%; bottom: 9%; }
+.lettre { right: 10%; bottom: 8%; rotate: 13deg; }
+section { position: relative; }
+.etoiles { color: #CE688F; font-size: 26px; letter-spacing: 6px; }
+.titre {
+  position: relative;
+  margin: 16px auto;
+  width: min(72vw, 82svh, 780px);
+}
+.titre .coeur { left: -10%; top: 17%; width: 12%; rotate: -18deg; }
+.titre .etoile { left: -3%; bottom: 10%; width: 8%; rotate: 14deg; }
+.titre .bisou { right: -6%; top: 8%; width: 10%; rotate: 19deg; }
+.titre .fleurs { right: -11%; bottom: 2%; width: 16%; rotate: -12deg; }
+h1 {
+  margin: 0;
+  aspect-ratio: 1983 / 793;
+  background: url('./titre.png') center / contain no-repeat;
+  font-size: 0;
+}
+p { color: #392721; margin: 32px auto; line-height: 1.6; text-wrap: balance; }
+.action { display: grid; place-items: center; min-height: 60px; }
+button {
+  background: #790E25;
+  color: white;
+  font: 600 17px system-ui;
+  border: none;
+  border-radius: 36px;
+  padding: 16px 32px;
+  cursor: pointer;
+}
+button span { margin-left: 18px; }
+button:hover { background: #392721; }
+button:focus-visible { outline: 3px solid #CE688F; outline-offset: 4px; }
+.chargement { width: min(320px, 76vw); }
+label { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums; }
+progress {
+  display: block;
+  width: 100%;
+  height: 16px;
+  margin-top: 12px;
+  accent-color: #790E25;
+}
+@media (max-height: 700px) {
+  .decor .camera, .noeud { top: 18px; }
+  .lettre, .vinyle { bottom: 18px; }
+}
+
+/* Petits autocollants autour du contenu principal. */
+.decor .cerise { left: 35%; top: 5%; width: clamp(24px, 4vmin, 46px); rotate: -22deg; }
+.decor .clap { right: 33%; top: 6%; width: clamp(40px, 7vmin, 80px); rotate: 12deg; }
+.decor .boule { left: 2%; top: 54%; width: 6vmin; }
+.decor .casque { right: 2%; top: 57%; width: 8vmin; rotate: 18deg; }
+.decor .ourson { left: 34%; bottom: 4%; width: clamp(40px, 8vmin, 84px); rotate: 12deg; }
+.decor .gateau { right: 34%; bottom: 6%; width: clamp(32px, 6vmin, 65px); rotate: -15deg; }
+@media (max-width: 760px) {
+  .decor .boule, .decor .casque { display: none; }
+  .decor .camera { left: 5%; }
+  .decor .vinyle { left: 7%; }
+  .decor .cerise { left: 38%; }
+  .decor .ourson { bottom: 3%; }
+}
+.decor .doree { left: 3%; top: 31%; width: 6vmin; rotate: -12deg; }
+.decor .musique { right: 3%; top: 28%; width: 6vmin; rotate: 16deg; }
+.decor .timbre { left: 4%; bottom: 12%; width: 7vmin; rotate: -10deg; }
+.decor .roses { right: 2%; bottom: 22%; width: 7vmin; rotate: -18deg; }
+@media (max-aspect-ratio: 6/5) {
+  .decor .doree { top: 24%; }
+  .decor .musique { top: 22%; }
+  .decor .timbre { bottom: 24%; }
+}
+@media (max-width: 760px) {
+
+  .decor .doree, .decor .musique, .decor .timbre, .decor .roses { width: 8vw; }
+  .decor .noeud { right: 6%; }
+  .decor .lettre { right: 5%; }
+}
+.decor .love { left: 3%; top: 5%; width: 5vmin; rotate: -16deg; }
+.decor .duo { right: 3%; top: 6%; width: 5vmin; rotate: 14deg; }
+.decor .concert { left: 2%; bottom: 30%; width: 6vmin; rotate: 12deg; }
+.decor .etoile-rose { right: 3%; bottom: 5%; width: 4vmin; rotate: -16deg; }
+.decor .courrier { left: 47%; bottom: 2%; width: 6vmin; rotate: 9deg; }
+.decor .bisous { left: 46%; top: 3%; width: 8vmin; rotate: -8deg; }
+@media (max-width: 760px) {
+  .decor .love, .decor .duo { top: 2%; }
+  .decor .concert { bottom: 33%; }
+  .decor .etoile-rose { bottom: 2%; }
+  .decor .bisous { left: 45%; top: 14%; }
+}

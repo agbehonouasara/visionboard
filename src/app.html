@@ -1,5 +1,17 @@
 @if (espace === null) {
-  <app-connexion (connexionReussie)="espace = $event"></app-connexion>
+  @defer (when connexionDemandee) {
+    @if (transitionTerminee) {
+      <app-connexion (connexionReussie)="espace = $event"></app-connexion>
+    } @else {
+      <app-accueil etat="termine" (termine)="transitionTerminee = true"></app-accueil>
+    }
+  } @placeholder {
+    <app-accueil (termine)="connexionDemandee = true"></app-accueil>
+  } @loading (minimum 2s) {
+    <app-accueil etat="chargement"></app-accueil>
+  } @error {
+    <app-accueil etat="erreur"></app-accueil>
+  }
 } @else {
   <nav [class.utilisateur]="espace === 'user'">
     <strong>{{ espace === 'admin' ? 'Administration' : 'Espace utilisateur' }}</strong>

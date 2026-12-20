@@ -1,24 +1,49 @@
 <main>
-  <header>
-    <h1>{{ titre }}</h1>
-    <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
-    <button (click)="champ.click()">＋ Ajouter des photos</button>
-  </header>
+  @if (accueil) {
+    <section class="accueil">
+      <strong>Accueil</strong>
+      <h1>{{ titre }}</h1>
+      <p>{{ photos.length }} photo{{ photos.length > 1 ? 's' : '' }} sur ton tableau</p>
+      <button (click)="accueil = false">{{ photos.length ? 'Reprendre mon tableau' : 'Ouvrir mon tableau' }}</button>
+    </section>
+  }
 
-  <section class="tableau" aria-label="Tableau de photos">
-    @for (photo of photos; track photo.url) {
-      <article cdkDrag cdkDragBoundary=".tableau"
-               [style.left.%]="5 + (photo.position % 3) * 31"
-               [style.top.%]="6 + (photo.position % 5) * 10">
-        <img [src]="photo.url" [alt]="photo.nom" draggable="false">
-        <button (click)="retirerPhoto(photo)" [attr.aria-label]="'Retirer ' + photo.nom">×</button>
-      </article>
-    } @empty {
-      <div>
-        <strong>Qu’est-ce qui t’inspire ?</strong>
-        <p>Ajoute tes photos, puis fais-les glisser sur le tableau.</p>
+  <!-- Le tableau reste en mémoire pendant la visite de l’accueil. -->
+  <div [hidden]="accueil">
+    <header>
+      <button class="retour" (click)="selection = null; accueil = true">← Accueil</button>
+      <h1>{{ titre }}</h1>
+      <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
+      <button (click)="champ.click()">＋ Ajouter des photos</button>
+    </header>
+
+    @if (selection; as photo) {
+      <div class="outils">
+        <button (click)="tourner(photo)" aria-label="Tourner de 90 degrés vers la droite">↻ 90°</button>
+        <span aria-live="polite">{{ photo.angle }}°</span>
+        <button (click)="selection = null">✓ Confirmer</button>
+        <button class="retour" (click)="retirerPhoto(photo)">Retirer</button>
       </div>
+    } @else if (photos.length) {
+      <p class="aide">Sélectionne une photo pour la tourner ou la retirer.</p>
     }
-  </section>
-  <p>Les photos restent sur ton appareil et disparaissent du tableau à la déconnexion ou au rechargement.</p>
+
+    <section class="tableau" aria-label="Tableau de photos">
+      @for (photo of photos; track photo.url) {
+        <article cdkDrag cdkDragBoundary=".tableau" [class.active]="selection === photo"
+                 [style.left.%]="5 + (photo.position % 3) * 31"
+                 [style.top.%]="6 + (photo.position % 5) * 10">
+          <button class="photo" (click)="selection = photo" [attr.aria-pressed]="selection === photo">
+            <img [src]="photo.url" [alt]="photo.nom" draggable="false" [style.rotate.deg]="photo.angle">
+          </button>
+        </article>
+      } @empty {
+        <div class="vide">
+          <strong>Qu’est-ce qui t’inspire ?</strong>
+          <p>Ajoute tes photos, puis fais-les glisser sur le tableau.</p>
+        </div>
+      }
+    </section>
+    <p>Les photos restent sur ton appareil et disparaissent du tableau à la déconnexion ou au rechargement.</p>
+  </div>
 </main>

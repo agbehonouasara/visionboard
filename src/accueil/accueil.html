@@ -1,0 +1,52 @@
+<main>
+  <div class="decor" aria-hidden="true">
+    <i #motif class="camera"></i>
+    <i class="noeud"></i>
+    <i class="vinyle"></i>
+    <i class="lettre"></i>
+    <i class="cerise"></i>
+    <i class="clap"></i>
+    <i class="boule"></i>
+    <i class="casque"></i>
+    <i class="ourson"></i>
+    <i class="gateau"></i>
+    <i class="doree"></i>
+    <i class="musique"></i>
+    <i class="timbre"></i>
+    <i class="roses"></i>
+    <i class="love"></i>
+    <i class="duo"></i>
+    <i class="concert"></i>
+    <i class="etoile-rose"></i>
+    <i class="courrier"></i>
+    <i class="bisous"></i>
+  </div>
+  <section>
+    <div class="etoiles" aria-hidden="true">✦ ✧ ✦</div>
+    <div class="titre">
+      <h1>Vision Board</h1>
+      <div class="decor" aria-hidden="true">
+        <i class="coeur"></i>
+        <i class="etoile"></i>
+        <i class="bisou"></i>
+        <i class="fleurs"></i>
+      </div>
+    </div>
+    <p>Rassemble tes inspirations et donne vie à tes projets.</p>
+    <div class="action">
+      @if (etat === 'erreur' || erreurImage()) {
+        <div>
+          <p role="alert">Impossible de charger la page de connexion.</p>
+          <button (click)="reessayer()">Recharger la page</button>
+        </div>
+      } @else if (preparation() || etat !== 'pret') {
+        <div class="chargement">
+          <label for="barre">Chargement <span>{{ progression() }} %</span></label>
+          <progress id="barre" max="100" [value]="progression()"></progress>
+        </div>
+      } @else {
+        <button (click)="commencer(motif)">Commencer <span aria-hidden="true">→</span></button>
+      }
+    </div>
+  </section>
+</main>

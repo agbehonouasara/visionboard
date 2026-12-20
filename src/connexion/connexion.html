@@ -1,39 +1,64 @@
-<main>
-  <aside aria-hidden="true">
-    <div class="carte"><div class="paysage"></div></div>
-    <div class="note">Mes rêves,<br>à mon rythme.</div>
+<main [class.inscription]="inscription">
+  <aside>
+    <div class="pluie" aria-hidden="true">
+      @for (motif of autocollants; track $index; let i = $index) {
+        <span [class]="motif" [style.left.%]="4 + (i % 15) * 6.55"
+              [style.animation-delay.s]="-((i * 17 + 31) % 75)"></span>
+      }
+    </div>
+    <div class="illustration" aria-hidden="true">
+      <div class="carte"><div class="paysage"></div></div>
+      <div class="note">Mes rêves,<br>à mon rythme.</div>
+    </div>
+    <h2>{{ inscription ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}</h2>
+    <button type="button" (click)="secret.value = ''; changerMode(); email.focus()">
+      {{ inscription ? 'Se connecter' : 'S’inscrire' }}
+    </button>
   </aside>
 
   <section>
-    <form (submit)="$event.preventDefault(); seConnecter(email.value, secret.value)"
-          (input)="erreur = ''">
+    <div class="pluie" aria-hidden="true">
+      @for (motif of autocollants; track $index; let i = $index) {
+        <span [class]="motif" [style.left.%]="4 + (i % 15) * 6.55"
+              [style.animation-delay.s]="-((i * 17) % 75)"></span>
+      }
+    </div>
+    <form (submit)="$event.preventDefault(); inscription ? inscrire(email.value) : seConnecter(email.value, secret.value)"
+          (input)="erreur = ''; message = ''">
       <div class="marque">✳ Vision Board</div>
-      <h1>Connexion</h1>
-      <p>Connecte-toi pour retrouver ton espace.</p>
+      <h1 aria-live="polite">{{ inscription ? 'Inscription' : 'Connexion' }}</h1>
+      <p>{{ inscription ? 'Crée ton profil pour commencer ton tableau.' : 'Connecte-toi pour retrouver ton espace.' }}</p>
 
       <label for="email">Adresse e-mail</label>
       <input id="email" type="email" #email autocomplete="username" required
              placeholder="prenom@example.com">
 
-      <label for="secret">Mot de passe</label>
-      <div class="secret">
-        <input id="secret" #secret [type]="afficherMotDePasse ? 'text' : 'password'"
-               autocomplete="current-password" required>
-        <button type="button" (click)="afficherMotDePasse = !afficherMotDePasse">
-          {{ afficherMotDePasse ? 'Masquer' : 'Afficher' }}
-        </button>
+      <div [hidden]="inscription">
+        <label for="secret">Mot de passe</label>
+        <div class="secret">
+          <input id="secret" #secret [type]="afficherMotDePasse ? 'text' : 'password'"
+                 autocomplete="current-password" [disabled]="inscription" required>
+          <button type="button" (click)="afficherMotDePasse = !afficherMotDePasse">
+            {{ afficherMotDePasse ? 'Masquer' : 'Afficher' }}
+          </button>
+        </div>
       </div>
 
-      @if (erreur) {
-        <p role="alert">{{ erreur }}</p>
-      }
-      <button type="submit">Se connecter</button>
+      @if (erreur) { <p role="alert">{{ erreur }}</p> }
+      @if (message) { <p role="status">{{ message }}</p> }
+      <button type="submit">{{ inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
 
       <div class="demo">
-        <strong>Démo locale · Utilise ces identifiants fictifs</strong>
-        <div>Utilisateur · user&#64;example.com</div>
-        <div>Admin · admin&#64;example.com</div>
-        <div>Mot de passe commun · <b>demo</b></div>
+        @if (inscription) {
+          <strong>Inscription de démonstration</strong>
+          Utilise une adresse fictive. Ton profil aura le mot de passe <b>demo</b>
+          et disparaîtra au rechargement de la page.
+        } @else {
+          <strong>Démo locale · Comptes fictifs</strong>
+          <div>Utilisateur · user&#64;example.com</div>
+          <div>Admin · admin&#64;example.com</div>
+          <div>Mot de passe commun · <b>demo</b></div>
+        }
       </div>
     </form>
   </section>

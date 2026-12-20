@@ -5,6 +5,7 @@ interface Photo {
   nom: string;
   url: string;
   position: number;
+  angle: number;
 }
 
 @Component({
@@ -18,6 +19,13 @@ export class User {
 
   photos: Photo[] = [];
 
+  accueil = false;
+  selection: Photo | null = null;
+
+  tourner(photo: Photo) {
+    photo.angle = (photo.angle + 90) % 360;
+  }
+
   ajouterPhotos(champ: HTMLInputElement) {
     if (!champ.files) return;
 
@@ -25,7 +33,9 @@ export class User {
       if (fichier.type.startsWith('image/')) {
         // Cette adresse permet au navigateur de lire la photo localement.
         const url = URL.createObjectURL(fichier);
-        this.photos.push({ nom: fichier.name, url, position: this.photos.length });
+        const photo = { nom: fichier.name, url, position: this.photos.length, angle: 0 };
+        this.photos.push(photo);
+        this.selection = photo;
       }
     }
 
@@ -41,6 +51,7 @@ export class User {
   }
 
   retirerPhoto(photo: Photo) {
+    this.selection = null;
     this.photos = this.photos.filter(element => element !== photo);
     URL.revokeObjectURL(photo.url);
   }

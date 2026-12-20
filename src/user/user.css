@@ -36,28 +36,46 @@ button:hover { background: #392721; }
   place-items: center;
   text-align: center;
 }
-div { padding: 24px; }
+.vide { padding: 24px; }
 p { font-size: 14px; }
 article {
   position: absolute;
-  width: min(27%, 220px);
+  width: min(27%, 220px, 30vh);
   box-sizing: border-box;
   background: #FFFFFF;
   padding: 7px 7px 20px;
   box-shadow: 0 5px 16px #A77C7840;
   cursor: grab;
 }
-article.cdk-drag-dragging { cursor: grabbing; z-index: 1; }
-img { display: block; width: 100%; max-height: 30vh; object-fit: contain; }
-article button {
-  position: absolute;
-  right: -6px;
-  top: -6px;
+article.active { outline: 3px solid #CE688F; z-index: 1; }
+article.cdk-drag-dragging { z-index: 2; }
+.photo {
+  display: block;
+  width: 100%;
   padding: 0;
-  width: 28px;
-  height: 28px;
-  font-size: 20px;
+  border-radius: 0;
+  background: #FFFFFF;
+  cursor: grab;
 }
+.photo:active { cursor: grabbing; }
+img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
 h1 { overflow-wrap: anywhere; }
-
 button:focus-visible { outline: 3px solid #CE688F; outline-offset: 3px; }
+.retour { background: #F2D8DD; color: #790E25; }
+.retour:hover { background: #DCA3B1; }
+.outils, .aide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 48px;
+  margin: 0 0 16px;
+  text-align: center;
+}
+.outils button { padding: 12px; font-size: 14px; }
+.outils span { min-width: 40px; }
+.accueil { text-align: center; padding: 15vh 0; }
+.accueil strong { font: 600 16px system-ui; }
+.accueil h1 { margin: 24px 0; }
+.accueil p { margin-bottom: 32px; }

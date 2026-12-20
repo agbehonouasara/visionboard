@@ -1,0 +1,164 @@
+.noeud {
+  aspect-ratio: 134 / 160;
+  background-size: 549.254% 817.500%;
+  background-position: 57.309% 0.523%;
+  clip-path: polygon(0 6%,37% 21%,55% 21%,83% 0,95% 0,100% 25%,94% 31%,74% 36%,77% 65%,67% 95%,60% 94%,63% 65%,51% 42%,44% 64%,40% 100%,15% 95%,25% 80%,26% 52%,34% 39%,12% 41%,0 35%);
+}
+.vinyle {
+  aspect-ratio: 138 / 138;
+  background-size: 533.333% 947.826%;
+  background-position: 85.452% 1.368%;
+  clip-path: circle(50%);
+}
+.camera {
+  aspect-ratio: 144 / 79;
+  background-size: 511.111% 1655.696%;
+  background-position: 84.797% 23.922%;
+  clip-path: inset(0 round 12%);
+}
+.lettre {
+  aspect-ratio: 102 / 122;
+  background-size: 721.569% 1072.131%;
+  background-position: 49.211% 94.772%;
+  clip-path: polygon(0 42%,50% 0,100% 42%,100% 100%,0 100%);
+}
+
+.fleurs {
+  aspect-ratio: 178 / 189;
+  background-size: 413.483% 692.063%;
+  background-position: 85.484% 34.048%;
+  clip-path: polygon(3% 12%,24% 10%,32% 1%,49% 0,65% 11%,69% 25%,82% 24%,100% 30%,100% 85%,74% 85%,66% 74%,47% 100%,24% 100%,18% 89%,0 82%,0 64%,14% 49%,0 41%);
+}
+
+.bisou {
+  aspect-ratio: 61 / 56;
+  background-size: 1206.557% 2335.714%;
+  background-position: 46.519% 71.406%;
+  clip-path: polygon(0 22%,41% 0,75% 4%,100% 36%,89% 78%,65% 100%,19% 91%,0 60%);
+}
+
+.etoile {
+  aspect-ratio: 57 / 58;
+  background-size: 1291.228% 2255.172%;
+  background-position: 13.697% 25.520%;
+  clip-path: polygon(31% 0,57% 23%,100% 13%,79% 46%,100% 83%,59% 73%,34% 100%,32% 66%,0 44%,32% 34%);
+}
+
+.coeur {
+  aspect-ratio: 125 / 130;
+  background-size: 588.800% 1006.154%;
+  background-position: 5.565% 68.591%;
+  clip-path: polygon(0 20%,6% 6%,23% 0,37% 5%,48% 20%,66% 2%,84% 0,100% 11%,100% 39%,85% 63%,26% 100%,20% 77%,0 40%);
+}
+
+.ourson {
+  aspect-ratio: 79 / 93;
+  background-size: 931.646% 1406.452%;
+  background-position: 0.457% 13.663%;
+  clip-path: polygon(12% 0,92% 0,98% 20%,80% 47%,100% 76%,100% 100%,0 100%,0 63%,25% 40%,11% 22%);
+}
+
+.boule {
+  aspect-ratio: 86 / 86;
+  background-size: 855.814% 1520.930%;
+  background-position: 1.846% 31.833%;
+  clip-path: circle(50%);
+}
+
+.clap {
+  aspect-ratio: 132 / 129;
+  background-size: 557.576% 1013.953%;
+  background-position: 84.603% 13.656%;
+  clip-path: polygon(0 29%,85% 0,90% 11%,30% 31%,92% 20%,100% 89%,12% 100%);
+}
+
+.cerise {
+  aspect-ratio: 38 / 58;
+  background-size: 1936.842% 2255.172%;
+  background-position: 20.201% 7.280%;
+  clip-path: inset(0 round 10%);
+}
+
+.casque {
+  aspect-ratio: 82 / 89;
+  background-size: 897.561% 1469.663%;
+  background-position: 34.098% 30.025%;
+  clip-path: polygon(0% 51%, 35% 10%, 72% 0%, 100% 10%, 100% 54%, 74% 100%, 36% 98%, 0% 78%);
+}
+
+.gateau {
+  aspect-ratio: 57 / 71;
+  background-size: 1291.228% 1842.254%;
+  background-position: 18.999% 39.693%;
+  clip-path: polygon(0% 46%, 33% 0%, 100% 0%, 100% 50%, 73% 100%, 0% 100%);
+}
+
+.doree {
+  aspect-ratio: 43 / 43;
+  background-size: 1711.628% 3041.860%;
+  background-position: 27.706% 18.656%;
+  clip-path: circle(50%);
+}
+
+.musique {
+  aspect-ratio: 65 / 85;
+  background-size: 1132.308% 1538.824%;
+  background-position: 46.945% 59.444%;
+  clip-path: polygon(0% 31%, 41% 0%, 100% 17%, 78% 95%, 23% 100%, 34% 66%, 55% 66%, 70% 34%, 52% 19%, 24% 48%);
+}
+
+.timbre {
+  aspect-ratio: 65 / 64;
+  background-size: 1132.308% 2043.750%;
+  background-position: 13.562% 35.450%;
+  clip-path: polygon(0% 31%, 66% 0%, 100% 71%, 33% 100%);
+}
+
+.roses {
+  aspect-ratio: 84 / 110;
+  background-size: 876.190% 1189.091%;
+  background-position: 33.742% 7.846%;
+  clip-path: polygon(79% 0%, 97% 3%, 79% 35%, 100% 54%, 85% 95%, 50% 100%, 20% 87%, 0% 62%, 24% 44%, 60% 38%);
+}
+
+.love {
+  aspect-ratio: 72 / 70;
+  background-size: 1022.222% 1868.571%;
+  background-position: 36.446% 1.292%;
+  clip-path: polygon(0 12%,24% 0,48% 10%,80% 0,100% 12%,100% 54%,60% 100%,6% 65%);
+}
+
+.duo {
+  aspect-ratio: 45 / 52;
+  background-size: 1635.556% 2515.385%;
+  background-position: 11.722% 12.978%;
+  clip-path: inset(0 round 10%);
+}
+
+.concert {
+  aspect-ratio: 89 / 69;
+  background-size: 826.966% 1895.652%;
+  background-position: 0.309% 39.952%;
+  clip-path: polygon(0% 0%, 75% 0%, 100% 100%, 0% 100%);
+}
+
+.etoile-rose {
+  aspect-ratio: 47 / 49;
+  background-size: 1565.957% 2669.388%;
+  background-position: 64.296% 12.947%;
+  clip-path: polygon(50% 0,62% 34%,100% 38%,71% 60%,81% 100%,50% 76%,12% 100%,28% 60%,0 35%,37% 33%);
+}
+
+.courrier {
+  aspect-ratio: 102 / 94;
+  background-size: 721.569% 1391.489%;
+  background-position: 92.587% 77.512%;
+  clip-path: polygon(0% 46%, 67% 0%, 100% 44%, 69% 100%, 0% 88%);
+}
+
+.bisous {
+  aspect-ratio: 108 / 38;
+  background-size: 681.481% 3442.105%;
+  background-position: 51.115% 82.756%;
+  clip-path: inset(0 round 10%);
+}
