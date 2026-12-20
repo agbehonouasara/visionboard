@@ -1,0 +1,62 @@
+﻿<svg viewBox="0 0 600 900" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
+  <rect width="600" height="900" [attr.fill]="theme.fond"/>
+  @for (c of cadres; track $index; let i = $index) {
+    @let photo = photos[i];
+    @let quart = photo?.angle === 90 || photo?.angle === 270;
+    @let w = quart ? c.hauteur : c.largeur;
+    @let h = quart ? c.largeur : c.hauteur;
+    <g [attr.transform]="'translate(' + (c.x+c.largeur/2) + ' ' + (c.y+c.hauteur/2) + ') rotate(' + c.angle + ')'"
+       [class.case]="interactif" [attr.role]="interactif ? 'button' : null"
+       [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="photo?.nom || 'Ajouter une photo dans la case ' + (i+1)"
+       (click)="choisir.emit(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
+      <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
+            [attr.fill]="theme.couleurs[i % theme.couleurs.length]"/>
+      @if (photo?.url) {
+        <image [attr.href]="photo.url" [attr.transform]="'rotate(' + photo.angle + ')'"
+               [attr.x]="-w/2" [attr.y]="-h/2" [attr.width]="w" [attr.height]="h" preserveAspectRatio="xMidYMid slice"/>
+      } @else {
+        <text fill="white" font-size="38" y="12">+</text>
+      }
+      <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
+            fill="transparent" [attr.stroke]="photo && selection === photo ? '#ffda61' : theme.fond"
+            [attr.stroke-width]="photo && selection === photo ? 7 : 2"/>
+    </g>
+  }
+  <g pointer-events="none">
+    @switch (theme.id) {
+      @case ('mosaique') {
+        <text x="302" y="467" font-size="106" font-style="italic" fill="#392721" opacity=".55">{{ annee }}</text>
+        <text x="300" y="463" font-size="106" font-style="italic" fill="white">{{ annee }}</text>
+        <rect x="48" y="655" width="172" height="48" fill="#f3e5e2"/>
+        <text x="134" y="686" font-size="20" fill="#392721">DISCIPLINE</text>
+      }
+      @case ('carnet') {
+        <g fill="#f6db75" font-size="62">
+          <text x="380" y="81">★</text><text x="168" y="319">★</text>
+          <text x="407" y="575">★</text><text x="145" y="861">★</text>
+          <ellipse cx="288" cy="425" rx="113" ry="146"/>
+        </g>
+        <g fill="#435642" font-family="cursive" font-weight="bold" font-size="49" transform="rotate(-5 288 425)">
+          <text x="288" y="390">{{ annee }}</text>
+          <text x="288" y="450">VISION</text><text x="288" y="510">BOARD</text>
+        </g>
+        <text x="292" y="653" fill="#ffe489" font-size="26" font-style="italic" transform="rotate(-8 292 653)">Oser rêver</text>
+      }
+      @case ('coeur') {
+        <path d="M300 527 C242 474 149 410 190 350 Q228 298 300 358 Q372 298 410 350 C451 410 358 474 300 527"
+              fill="#790E25" stroke="#f2d8dd" stroke-width="5"/>
+        <text x="300" y="420" fill="white" font-size="60">{{ annee }}</text>
+        <text x="300" y="453" fill="white" font-size="22" font-style="italic">mon année</text>
+        <g fill="#9d1836" stroke="#f2d8dd" stroke-width="2" font-size="63">
+          <text x="148" y="177">♥</text><text x="456" y="316">♥</text>
+          <text x="164" y="575">♥</text><text x="420" y="753">♥</text>
+        </g>
+      }
+      @default {
+        <rect x="75" y="122" width="226" height="254" fill="#DCA3B1" transform="rotate(-9 188 249)"/>
+        <rect x="300" y="440" width="213" height="270" fill="#A77C78" transform="rotate(10 406 575)"/>
+        <text x="300" y="445" fill="#790E25" font-size="84" font-style="italic">{{ annee }}</text>
+      }
+    }
+  </g>
+</svg>

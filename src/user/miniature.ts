@@ -1,0 +1,83 @@
+export interface Photo {
+  nom: string;
+  url?: string;
+  x: number;
+  y: number;
+  angle: number;
+}
+
+// Une seule image pour tout le tableau, aux proportions de l’éditeur.
+export async function creerMiniature(photos: Photo[], largeur: number, hauteur: number, annee = '') {
+  const toile = document.createElement('canvas');
+  const echelle = 640 / Math.max(largeur, hauteur);
+  toile.width = Math.round(largeur * echelle);
+  toile.height = Math.round(hauteur * echelle);
+  const dessin = toile.getContext('2d');
+  if (!dessin) return undefined;
+
+  dessin.scale(echelle, echelle);
+  dessin.fillStyle = '#FFFFFF';
+  dessin.fillRect(0, 0, largeur, hauteur);
+  dessin.fillStyle = '#F2D8DD';
+  for (let x = 10; x < largeur; x += 20) {
+    for (let y = 10; y < hauteur; y += 20) dessin.fillRect(x, y, 2, 2);
+  }
+
+  const carte = Math.min(largeur * 0.27, 220, window.innerHeight * 0.30);
+  const cote = carte - 14;
+  for (const photo of photos) {
+    const x = (largeur - carte) * photo.x / 100;
+    const y = (hauteur - cote - 27) * photo.y / 100;
+    dessin.save();
+    dessin.fillStyle = '#FFFFFF';
+    dessin.shadowColor = '#39272144';
+    dessin.shadowBlur = 5;
+    dessin.fillRect(x, y, carte, cote + 27);
+    dessin.restore();
+
+    const image = new Image();
+    if (photo.url) {
+      image.src = photo.url;
+      await image.decode().catch(() => undefined);
+    }
+    if (!image.naturalWidth) {
+      dessin.fillStyle = '#F2D8DD';
+      dessin.fillRect(x + 7, y + 7, cote, cote);
+      continue;
+    }
+
+    const ratio = cote / Math.max(image.naturalWidth, image.naturalHeight);
+    const w = image.naturalWidth * ratio;
+    const h = image.naturalHeight * ratio;
+    dessin.save();
+    dessin.translate(x + carte / 2, y + 7 + cote / 2);
+    dessin.rotate(photo.angle * Math.PI / 180);
+    dessin.drawImage(image, -w / 2, -h / 2, w, h);
+    dessin.restore();
+  }
+  if (annee) {
+    dessin.fillStyle = '#790E25';
+    dessin.font = 'italic 28px Georgia';
+    dessin.fillText(annee, 16, 36);
+  }
+  return toile.toDataURL('image/jpeg', 0.8);
+}
+
+// Réutilise la disposition de l’éditeur avec les photos intégrées au SVG.
+export async function miniatureModele(svg: SVGSVGElement, photos: Photo[]) {
+  const copie = svg.cloneNode(true) as SVGSVGElement;
+  copie.setAttribute('width', '600');
+  copie.setAttribute('height', '900');
+  const images = photos.filter(photo => photo.url);
+  copie.querySelectorAll('image').forEach((image, i) => {
+    image.setAttribute('href', images[i].url!);
+  });
+  const image = new Image();
+  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copie));
+  await image.decode();
+  const toile = document.createElement('canvas');
+  toile.width = 400;
+  toile.height = 600;
+  toile.getContext('2d')!.drawImage(image, 0, 0, 400, 600);
+  return toile.toDataURL('image/jpeg', 0.82);
+}

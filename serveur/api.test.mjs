@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { creerServeur, stockage } from './api.mjs';
@@ -16,6 +16,9 @@ test('Comptes, persistance, sessions et droits', async t => {
   const arreter = () => new Promise(resolve => serveur.close(resolve));
   t.after(async () => {
     if (serveur.listening) await arreter();
+    for (const nom of readdirSync(dossier)) {
+      if (/^tableau-[a-f0-9]{64}\.json$/.test(nom)) unlinkSync(join(dossier, nom));
+    }
     unlinkSync(fichier);
     rmdirSync(dossier);
   });
@@ -37,6 +40,9 @@ test('Comptes, persistance, sessions et droits', async t => {
   }
 
   await demarrer();
+  await requete('tableau', {}, 401);
+  await requete('tableau/ouvrir', {}, 401);
+  await requete('tableau/enregistrer', { photos: [] }, 401);
   await requete('inscription', profil, 403, 'https://example.org');
   await requete('inscription', { ...profil, motDePasse: 'court' }, 400);
   await requete('inscription', profil);
@@ -49,7 +55,49 @@ test('Comptes, persistance, sessions et droits', async t => {
   await requete('connexion', { ...profil, motDePasse: 'demo' }, 401);
   assert.equal((await requete('connexion', profil)).role, 'user');
   assert.equal((await requete('session')).role, 'user');
+  const photo = {
+    nom: 'image.png', x: 14.5, y: 80, angle: 90,
+    url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
+  };
+  const miniature = 'data:image/jpeg;base64,/9j/2Q==';
+  await requete('tableau/enregistrer', { titre: 'Test', photos: [], miniature: 'https://example.com' }, 400);
+  const premier = await requete('tableau/enregistrer', { titre: 'Voyage', photos: [photo], miniature });
+  assert.deepEqual(premier, { id: premier.id, titre: 'Voyage', nombre: 1, miniature });
+  const second = await requete('tableau/enregistrer', { titre: 'Maison', photos: [] });
+  assert.notEqual(premier.id, second.id);
+  const tableau = { tableaux: [second, premier] };
+  const nom = readdirSync(dossier).find(n => n.startsWith('tableau-'));
+  assert.deepEqual(JSON.parse(readFileSync(join(dossier, nom), 'utf8')).tableaux[1].photos, [photo]);
+  await requete('tableau/enregistrer', { titre: 'Test', photos: [{ ...photo, url: 'https://example.com' }] }, 400);
+  await requete('tableau/enregistrer', { titre: 'Test', photos: [{ ...photo, x: -1 }] }, 400);
+  await arreter();
+  await demarrer();
+  await requete('connexion', profil);
+  assert.deepEqual(await requete('tableau'), tableau);
+  assert.deepEqual((await requete('tableau/ouvrir', { id: premier.id })).photos, [photo]);
   const sauvegarde = autorisation;
+  autorisation = '';
+  const autre = { ...profil, email: 'autre@example.com' };
+  await requete('inscription', autre);
+  await requete('connexion', autre);
+  assert.deepEqual(await requete('tableau', { email: profil.email }), { tableaux: [] });
+  await requete('tableau/ouvrir', { id: premier.id }, 404);
+  await requete('tableau/enregistrer', { ...premier, photos: [] }, 404);
+  autorisation = sauvegarde;
+  assert.deepEqual(await requete('tableau'), tableau);
+  const modifie = await requete('tableau/enregistrer', { ...premier, titre: 'Vacances', photos: [], miniature: undefined });
+  assert.equal(modifie.id, premier.id);
+  assert.deepEqual(await requete('tableau'), { tableaux: [modifie, second] });
+  for (const [theme, nombre] of [['libre', 0], ['mosaique', 22], ['carnet', 12], ['coeur', 20]]) {
+    const photos = Array.from({ length: nombre }, () => ({ nom: '', angle: 0, x: 0, y: 0 }));
+    const modele = { titre: 'Test', theme, annee: '2031', photos };
+    await requete('tableau/enregistrer', { ...modele, annee: 'abc' }, 400);
+    const cree = await requete('tableau/enregistrer', modele);
+    const ouvert = await requete('tableau/ouvrir', { id: cree.id });
+    assert.equal(ouvert.theme, theme);
+    assert.equal(ouvert.annee, '2031');
+    assert.equal(ouvert.photos.length, nombre);
+  }
   autorisation = '';
   await requete('session', {}, 401);
   autorisation = sauvegarde;

@@ -1,5 +1,5 @@
 import { api, cleSession, Session } from './api';
-import { Component, ChangeDetectorRef, inject, signal } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChild, inject, signal } from '@angular/core';
 import { Accueil } from './accueil/accueil';
 import { Connexion } from './connexion/connexion';
 import { User } from './user/user';
@@ -50,7 +50,11 @@ export class App {
     this.vue.markForCheck();
   }
 
+  @ViewChild(User) utilisateur?: User;
+
   async deconnecter() {
+    if (this.utilisateur?.occupe()) return;
+    if (this.utilisateur?.modifie && !confirm('Quitter sans enregistrer les modifications du tableau ?')) return;
     try {
       await api('deconnexion');
       this.fermerEspace();

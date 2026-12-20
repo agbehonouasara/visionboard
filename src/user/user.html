@@ -1,84 +1,133 @@
+@if (chargement()) {
+  <main role="status">Ouverture du tableau…</main>
+} @else if (erreurLecture()) {
+  <main>
+    <p role="alert">Impossible de récupérer ton tableau.</p>
+    <button (click)="charger()">Réessayer</button>
+  </main>
+} @else {
 <main>
-  <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
-  @if (accueil) {
-    <section class="dashboard">
+  @if (creation) {
+    <form class="creation" (submit)="$event.preventDefault(); ouvrirTableau()">
+      <header>
+        <button type="button" class="retour" (click)="creation = false">← Tableau de bord</button>
+        <h1>Nouveau tableau</h1>
+      </header>
+      <label for="annee">Pour quelle année crées-tu ton tableau ?</label>
+      <input id="annee" #champAnnee type="text" inputmode="numeric" required pattern="[1-9][0-9]{3}"
+             maxlength="4" placeholder="Ex. 2027" (input)="anneeChoisie = champAnnee.value">
+      <h2>Choisis ta disposition</h2>
+      <div class="modeles">
+        @for (modele of themes; track modele.id) {
+          <button type="button" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
+            <app-modele aria-hidden="true" [theme]="modele" [annee]="anneeChoisie || '••••'"></app-modele>
+            {{ modele.nom }}
+          </button>
+        }
+      </div>
+      <button type="submit">Créer mon tableau →</button>
+    </form>
+  } @else if (accueil) {
+    <section class="dashboard" [attr.inert]="occupe() ? '' : null">
       <header>
         <h1>Tableau de bord</h1>
-        <button (click)="champ.click()">＋ Ajouter des photos</button>
+        <button (click)="nouveau()">＋ Nouveau tableau</button>
       </header>
-
       <section class="apercu">
         <div>
           <span class="rubrique">Mon espace créatif</span>
-          <h2>{{ titre }}</h2>
-          <p>{{ photos.length }} photo{{ photos.length > 1 ? 's' : '' }} sur le tableau</p>
-          <button (click)="ouvrirTableau()">{{ photos.length ? 'Reprendre' : 'Ouvrir' }} mon tableau →</button>
-        </div>
-        <div class="pile" aria-hidden="true">
-          @for (photo of photos.slice(-3); track photo.url) {
-            <div class="tirage">
-              <img [src]="photo.url" alt="" [style.rotate.deg]="photo.angle">
-            </div>
-          } @empty {
-            <i class="camera"></i><i class="noeud"></i>
+          <h2>{{ nom || titre }}</h2>
+          <p>{{ tableaux.length }} tableau{{ tableaux.length > 1 ? 'x' : '' }} enregistré{{ tableaux.length > 1 ? 's' : '' }}</p>
+          @if (nom || modifie) {
+            <button (click)="accueil = false">Reprendre {{ modifie ? 'mon brouillon' : 'mon tableau' }} →</button>
+          } @else if (tableaux.length) {
+            <button (click)="ouvrirTableau(tableaux[0])">Ouvrir le dernier tableau →</button>
+          } @else {
+            <button (click)="nouveau()">Créer mon premier tableau →</button>
           }
         </div>
+        <div class="pile" aria-hidden="true"><i class="camera"></i><i class="noeud"></i></div>
       </section>
-
       <section class="collection">
         <header>
-          <h2>Mes photos</h2>
-          @if (photos.length) {
-            <input type="search" aria-label="Rechercher une photo par nom" placeholder="Rechercher par nom"
+          <h2>Mes tableaux</h2>
+          @if (tableaux.length) {
+            <input type="search" aria-label="Rechercher un tableau" placeholder="Rechercher par titre ou année"
                    #filtre [value]="recherche" (input)="recherche = filtre.value">
           }
         </header>
-        @if (photos.length) {
-          <p>Choisis une photo pour la modifier sur ton tableau.</p>
-          <div class="galerie">
-            @for (photo of galerie; track photo.url) {
-              <button (click)="ouvrirTableau(photo)" [title]="photo.nom">
-                <img [src]="photo.url" alt="" loading="lazy" [style.rotate.deg]="photo.angle">
-                <span>{{ photo.nom }}</span>
-              </button>
-            } @empty {
-              <p>Aucune photo trouvée.</p>
-            }
-          </div>
-        } @else {
-          <button class="import" (click)="champ.click()">＋ Ajoute ta première photo</button>
-        }
+        <p role="status">{{ message() || "Ouvre un tableau pour voir ses photos." }}</p>
+        <div class="liste-tableaux">
+          @for (t of galerie; track t.id) {
+            <button (click)="id === t.id ? accueil = false : ouvrirTableau(t)">
+              <div class="miniature">
+                @if (t.miniature && (t.nombre || t.annee)) {
+                  <img [src]="t.miniature" alt="" loading="lazy">
+                } @else {
+                  <span>{{ t.nombre ? 'Aperçu indisponible' : 'Tableau vide' }}</span>
+                }
+              </div>
+              <span>{{ t.titre }}</span>
+              <small>{{ t.annee ? t.annee + ' · ' : '' }}{{ t.nombre }} photo{{ t.nombre > 1 ? 's' : '' }}</small>
+            </button>
+          } @empty {
+            <p>{{ tableaux.length ? 'Aucun résultat.' : 'Tes futurs tableaux apparaîtront ici.' }}</p>
+          }
+        </div>
       </section>
-      <p>Les photos restent sur cet appareil jusqu’à la déconnexion ou au rechargement de la page.</p>
     </section>
-  }
-
-  <!-- Le tableau reste en mémoire pendant la visite de l’accueil. -->
-  <div [hidden]="accueil">
+  } @else {
+    <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
+    <input hidden #casePhoto type="file" accept="image/*" (change)="associer(casePhoto, cible)">
+    <input hidden #liens type="file" accept="image/*" multiple (change)="associer(liens)">
     <header>
-      <button class="retour" (click)="selection = null; accueil = true">← Tableau de bord</button>
-      <h1>{{ titre }}</h1>
-      <button (click)="champ.click()">＋ Ajouter des photos</button>
+      <button class="retour" [disabled]="occupe()" (click)="selection = null; accueil = true">← Tableau de bord</button>
+      <input class="nom" aria-label="Nom du tableau" placeholder="Nom du tableau" maxlength="60"
+             #nomTableau [value]="nom" (input)="nom = nomTableau.value; modifier()" [disabled]="occupe()">
+      <button (click)="enregistrer(zone)" [disabled]="occupe() || !modifie || !nom.trim()">Enregistrer le tableau</button>
     </header>
+    <div [attr.inert]="occupe() ? '' : null">
+    <div class="outils">
+      @if (theme.id !== 'libre') {
+        <span>{{ theme.nom }} · {{ photos.length - manquantes.length }} / {{ photos.length }} cases remplies</span>
+      }
+      <button (click)="champ.click()" [disabled]="theme.id !== 'libre' && !manquantes.length">＋ Ajouter des photos</button>
+      @if (theme.id === 'libre' && manquantes.length) {
+        <button class="retour" (click)="liens.click()">Réassocier les photos ({{ manquantes.length }})</button>
+      }
+    </div>
+    <p role="status" class="etat">{{ message() }} {{ modifie && !occupe() ? '• Non enregistré' : '' }}</p>
 
     @if (selection; as photo) {
       <div class="outils">
+        <input hidden #remplacement type="file" accept="image/*" (change)="associer(remplacement, photo)">
+        <button class="retour" (click)="remplacement.click()">Choisir une photo</button>
         <button (click)="tourner(photo)" aria-label="Tourner de 90 degrés vers la droite">↻ 90°</button>
         <span aria-live="polite">{{ photo.angle }}°</span>
         <button (click)="selection = null">✓ Confirmer</button>
         <button class="retour" (click)="retirerPhoto(photo)">Retirer</button>
       </div>
     } @else if (photos.length) {
-      <p class="aide">Sélectionne une photo pour la tourner ou la retirer.</p>
+      <p class="aide">{{ theme.id === 'libre' ? 'Sélectionne une photo pour la tourner ou la retirer.' : 'Clique sur une case pour la remplir ou sur une photo pour la modifier.' }}</p>
     }
 
-    <section class="tableau" aria-label="Tableau de photos">
-      @for (photo of photos; track photo.url) {
+    <section #zone [class.tableau]="theme.id === 'libre'" [class.portrait]="theme.id !== 'libre'" aria-label="Tableau de photos">
+      @if (theme.id !== 'libre') {
+        <app-modele [theme]="theme" [annee]="annee" [photos]="photos" [selection]="selection"
+                    [interactif]="true" (choisir)="choisirCase($event, casePhoto)"></app-modele>
+      } @else {
+      <span class="millesime">{{ annee }}</span>
+      @for (photo of photos; track photo) {
         <article cdkDrag cdkDragBoundary=".tableau" [class.active]="selection === photo"
-                 [style.left.%]="5 + (photo.position % 3) * 31"
-                 [style.top.%]="6 + (photo.position % 5) * 10">
+                 (cdkDragEnded)="deplacer(photo, $event)"
+                 [style.left.%]="photo.x" [style.top.%]="photo.y"
+                 [style.translate]="-photo.x + '% ' + -photo.y + '%'">
           <button class="photo" (click)="selection = photo" [attr.aria-pressed]="selection === photo">
-            <img [src]="photo.url" [alt]="photo.nom" draggable="false" [style.rotate.deg]="photo.angle">
+            @if (photo.url) {
+              <img [src]="photo.url" [alt]="photo.nom" draggable="false" [style.rotate.deg]="photo.angle">
+            } @else {
+              <span class="absente">{{ photo.nom }}</span>
+            }
           </button>
         </article>
       } @empty {
@@ -87,7 +136,10 @@
           <p>Ajoute tes photos, puis fais-les glisser sur le tableau.</p>
         </div>
       }
+      }
     </section>
-    <p>Les photos restent sur ton appareil et disparaissent du tableau à la déconnexion ou au rechargement.</p>
-  </div>
+    <p>Les photos sont enregistrées sur le serveur avec leur position et leur rotation. Le tableau de bord affiche une miniature de la composition.</p>
+    </div>
+  }
 </main>
+}

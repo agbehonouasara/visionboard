@@ -9,7 +9,15 @@ Les anciens comptes de démonstration sont supprimés.
 Le premier compte crée le fichier `%USERPROFILE%\.visionboard\comptes.json` sous Windows.
 Il contient les adresses e-mail, les rôles, les sels, les empreintes scrypt et le titre du tableau.
 Garde ce fichier privé. Il ne contient ni mots de passe en clair, ni photos, ni jetons de session.
-Les photos disparaissent au rechargement ou à la déconnexion.
+Chaque compte peut créer plusieurs tableaux. Les images et leur disposition sont
+enregistrées dans un fichier tableau-….json privé par utilisateur, dans le même dossier.
+Les images sont encodées en base64, sans chiffrement. La requête de sauvegarde
+est limitée à 32 Mio, soit un peu moins de 24 Mio de photos par tableau.
+Le dashboard reçoit une miniature JPEG du tableau complet avec son titre et le nombre d’emplacements.
+Pour les tableaux sans miniature, le navigateur charge les images pour calculer l’aperçu.
+Le prochain enregistrement conserve la miniature côté serveur.
+Pour les anciens emplacements sans image, réassocie les originaux et enregistre une fois.
+Les modifications non enregistrées sont perdues au rechargement ou à la déconnexion.
 
 Les sessions restent en mémoire sur le serveur. Seule une clé aléatoire est gardée
 dans sessionStorage pour cet onglet. Aucun cookie. À chaque rechargement, Angular
