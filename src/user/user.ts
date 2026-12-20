@@ -19,7 +19,18 @@ export class User {
 
   photos: Photo[] = [];
 
-  accueil = false;
+  accueil = true;
+  recherche = '';
+
+  get galerie() {
+    const texte = this.recherche.trim().toLowerCase();
+    return this.photos.filter(photo => photo.nom.toLowerCase().includes(texte)).reverse();
+  }
+
+  ouvrirTableau(photo: Photo | null = null) {
+    this.selection = photo;
+    this.accueil = false;
+  }
   selection: Photo | null = null;
 
   tourner(photo: Photo) {
@@ -34,6 +45,7 @@ export class User {
         // Cette adresse permet au navigateur de lire la photo localement.
         const url = URL.createObjectURL(fichier);
         const photo = { nom: fichier.name, url, position: this.photos.length, angle: 0 };
+        this.recherche = '';
         this.photos.push(photo);
         this.selection = photo;
       }

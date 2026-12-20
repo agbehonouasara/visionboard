@@ -1,7 +1,5 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-
-// Ces profils fictifs restent en mémoire jusqu’au rechargement de la page.
-const utilisateurs = ['user@example.com'];
+import { Component, EventEmitter, Output, signal } from '@angular/core';
+import { api, Session } from '../api';
 
 @Component({
   selector: 'app-connexion',
@@ -9,7 +7,7 @@ const utilisateurs = ['user@example.com'];
   styleUrl: './connexion.css'
 })
 export class Connexion {
-  @Output() connexionReussie = new EventEmitter<'user' | 'admin'>();
+  @Output() connexionReussie = new EventEmitter<Session>();
   // Chaque autocollant traverse le volet à son propre rythme.
   autocollants = [
     'noeud', 'vinyle', 'coeur', 'camera', 'fleurs',
@@ -40,26 +38,31 @@ export class Connexion {
     this.message = '';
   }
 
-  inscrire(email: string) {
-    const adresse = email.trim().toLowerCase();
-    if (adresse === 'admin@example.com' || utilisateurs.includes(adresse)) {
-      this.erreur = 'Cette adresse est déjà utilisée. Essaie de te connecter.';
-      return;
-    }
+  enCours = signal(false);
 
-    utilisateurs.push(adresse);
-    this.changerMode();
-    this.message = 'Profil créé ! Connecte-toi avec le mot de passe demo.';
-  }
-
-  seConnecter(email: string, motDePasse: string) {
-    const adresse = email.trim().toLowerCase();
-    if (utilisateurs.includes(adresse) && motDePasse === 'demo') {
-      this.connexionReussie.emit('user');
-    } else if (adresse === 'admin@example.com' && motDePasse === 'demo') {
-      this.connexionReussie.emit('admin');
-    } else {
-      this.erreur = 'Adresse e-mail ou mot de passe incorrect.';
+  async envoyer(email: string, champ: HTMLInputElement) {
+    if (this.enCours()) return;
+    this.enCours.set(true);
+    this.erreur = '';
+    this.message = '';
+    const donnees = { email: email.trim(), motDePasse: champ.value };
+    try {
+      if (this.inscription) {
+        await api('inscription', donnees);
+        this.changerMode();
+        this.message = 'Si cette adresse était disponible, ton compte est créé. Tu peux te connecter.';
+      } else {
+        const session: Session = await api('connexion', donnees);
+        this.connexionReussie.emit(session);
+      }
+      champ.value = '';
+    } catch (code) {
+      if (code === 401) this.erreur = 'Adresse ou mot de passe incorrect.';
+      else if (code === 429) this.erreur = 'Trop de tentatives. Réessaie dans une minute.';
+      else if (code === 400) this.erreur = 'Vérifie ton adresse et la longueur du mot de passe.';
+      else this.erreur = 'Serveur indisponible. Réessaie dans un instant.';
+    } finally {
+      this.enCours.set(false);
     }
   }
 }

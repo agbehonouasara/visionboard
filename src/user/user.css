@@ -1,3 +1,5 @@
+@import '../connexion/motifs.css';
+
 main {
   padding: 4vw;
   background: #F8F0E3;
@@ -75,7 +77,52 @@ button:focus-visible { outline: 3px solid #CE688F; outline-offset: 3px; }
 }
 .outils button { padding: 12px; font-size: 14px; }
 .outils span { min-width: 40px; }
-.accueil { text-align: center; padding: 15vh 0; }
-.accueil strong { font: 600 16px system-ui; }
-.accueil h1 { margin: 24px 0; }
-.accueil p { margin-bottom: 32px; }
+.dashboard { max-width: 1160px; margin: auto; }
+.dashboard h1 { font-size: clamp(36px, 4vw, 52px); }
+.dashboard h2 { margin: 0; font: 32px Georgia, serif; color: #790E25; overflow-wrap: anywhere; }
+.apercu, .collection { padding: clamp(20px, 3vw, 40px); border-radius: 24px; }
+.apercu {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) 2fr;
+  align-items: center;
+  background: radial-gradient(#DCA3B188 1px, transparent 1px) 0 0 / 18px 18px #F2D8DD;
+}
+.rubrique { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+.apercu h2 { font-size: clamp(34px, 4vw, 58px); margin-top: 12px; }
+.apercu p { margin: 12px 0 24px; }
+.pile { display: flex; justify-content: center; align-items: center; }
+.pile i { background-image: url('../connexion/autocollants.jpg'); background-repeat: no-repeat; }
+.pile .camera { width: 52%; rotate: -10deg; }
+.pile .noeud { width: 25%; rotate: 14deg; margin-left: -5%; }
+.tirage {
+  width: 40%;
+  padding: 2% 2% 6%;
+  background: white;
+  box-shadow: 0 6px 14px #39272130;
+  rotate: -10deg;
+}
+.tirage + .tirage { margin-left: -19%; rotate: 5deg; }
+.tirage:nth-child(3) { rotate: 14deg; }
+.tirage img, .galerie img { object-fit: cover; }
+.collection { background: white; margin-top: 24px; }
+.collection header { margin-bottom: 12px; }
+.collection input {
+  border-radius: 24px;
+  padding: 12px 18px;
+  border: 1px solid #DCA3B1;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.import { width: 100%; padding: 36px 12px; border: 2px dashed #DCA3B1; border-radius: 16px; }
+.import, .galerie button { background: #F8F0E3; color: #790E25; }
+.import:hover, .galerie button:hover { background: #F2D8DD; }
+.galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr)); gap: 16px; }
+.galerie button { min-width: 0; padding: 8px; border-radius: 12px; }
+.galerie img { border-radius: 8px; }
+.galerie span { display: block; margin: 8px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
+@media (max-width: 620px) {
+  .apercu { grid-template-columns: 1fr; gap: 24px; }
+  .pile { width: 65%; justify-self: center; }
+  .galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

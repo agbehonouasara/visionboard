@@ -1,7 +1,9 @@
-@if (espace === null) {
+@if (verification()) {
+  <p role="status">Vérification de la session…</p>
+} @else if (espace === null) {
   @defer (when connexionDemandee) {
     @if (transitionTerminee) {
-      <app-connexion (connexionReussie)="espace = $event"></app-connexion>
+      <app-connexion (connexionReussie)="connecter($event)"></app-connexion>
     } @else {
       <app-accueil etat="termine" (termine)="transitionTerminee = true"></app-accueil>
     }
@@ -15,12 +17,13 @@
 } @else {
   <nav [class.utilisateur]="espace === 'user'">
     <strong>{{ espace === 'admin' ? 'Administration' : 'Espace utilisateur' }}</strong>
-    <button (click)="espace = null">Se déconnecter</button>
+    <button (click)="deconnecter()">Se déconnecter</button>
   </nav>
+  @if (erreur()) { <p role="alert">{{ erreur() }}</p> }
 
   @if (espace === 'user') {
     <app-user [titre]="titre"></app-user>
   } @else {
-    <app-admin [titre]="titre" (titreModifie)="titre = $event"></app-admin>
+    <app-admin [titre]="titre" (titreModifie)="enregistrerTitre($event)"></app-admin>
   }
 }

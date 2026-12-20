@@ -11,7 +11,7 @@
       <div class="note">Mes rêves,<br>à mon rythme.</div>
     </div>
     <h2>{{ inscription ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}</h2>
-    <button type="button" (click)="secret.value = ''; changerMode(); email.focus()">
+    <button type="button" [disabled]="enCours()" (click)="secret.value = ''; changerMode(); email.focus()">
       {{ inscription ? 'Se connecter' : 'S’inscrire' }}
     </button>
   </aside>
@@ -23,7 +23,7 @@
               [style.animation-delay.s]="-((i * 17) % 75)"></span>
       }
     </div>
-    <form (submit)="$event.preventDefault(); inscription ? inscrire(email.value) : seConnecter(email.value, secret.value)"
+    <form (submit)="$event.preventDefault(); envoyer(email.value, secret)"
           (input)="erreur = ''; message = ''">
       <div class="marque">✳ Vision Board</div>
       <h1 aria-live="polite">{{ inscription ? 'Inscription' : 'Connexion' }}</h1>
@@ -33,33 +33,22 @@
       <input id="email" type="email" #email autocomplete="username" required
              placeholder="prenom@example.com">
 
-      <div [hidden]="inscription">
+      <div>
         <label for="secret">Mot de passe</label>
         <div class="secret">
           <input id="secret" #secret [type]="afficherMotDePasse ? 'text' : 'password'"
-                 autocomplete="current-password" [disabled]="inscription" required>
+                 [autocomplete]="inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="inscription ? 15 : null" required>
           <button type="button" (click)="afficherMotDePasse = !afficherMotDePasse">
             {{ afficherMotDePasse ? 'Masquer' : 'Afficher' }}
           </button>
         </div>
       </div>
 
+      @if (inscription) { <p>Choisis un mot de passe unique de 15 à 128 caractères.</p> }
       @if (erreur) { <p role="alert">{{ erreur }}</p> }
       @if (message) { <p role="status">{{ message }}</p> }
-      <button type="submit">{{ inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
+      <button type="submit" [disabled]="enCours()">{{ inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
 
-      <div class="demo">
-        @if (inscription) {
-          <strong>Inscription de démonstration</strong>
-          Utilise une adresse fictive. Ton profil aura le mot de passe <b>demo</b>
-          et disparaîtra au rechargement de la page.
-        } @else {
-          <strong>Démo locale · Comptes fictifs</strong>
-          <div>Utilisateur · user&#64;example.com</div>
-          <div>Admin · admin&#64;example.com</div>
-          <div>Mot de passe commun · <b>demo</b></div>
-        }
-      </div>
     </form>
   </section>
 </main>

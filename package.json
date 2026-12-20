@@ -1,7 +1,7 @@
 {
   "name": "visionboard",
   "private": true,
-  "scripts": { "start": "ng serve", "build": "ng build" },
+  "scripts": { "start": "node serveur/start.mjs", "admin": "node serveur/admin.mjs", "test": "node --test serveur/api.test.mjs", "build": "ng build" },
   "dependencies": {
     "@angular/cdk": "^21.0.0",
     "@angular/common": "^21.0.0",

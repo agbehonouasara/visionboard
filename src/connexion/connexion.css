@@ -73,8 +73,6 @@ button { border: none; cursor: pointer; font-weight: 600; }
 button[type="submit"] { background: #790E25; color: white; width: 100%; margin-top: 24px; }
 button[type="submit"]:hover { background: #392721; }
 [role="alert"] { color: #9c3224; margin-bottom: 0; }
-.demo { margin-top: 24px; padding: 16px; background: #F2D8DD; border-radius: 12px; font: 14px/1.7 system-ui; }
-.demo strong { display: block; margin-bottom: 6px; }
 /* Les deux volets se déplacent en sens opposés. */
 main { overflow-x: clip; }
 aside, section { transition: transform 650ms cubic-bezier(.65, 0, .35, 1); }
@@ -481,3 +479,5 @@ section .pluie span { scale: -1 1; }
 @media (prefers-reduced-motion: reduce) {
   .pluie { display: none; }
 }
+
+button:disabled { opacity: .65; cursor: wait; }

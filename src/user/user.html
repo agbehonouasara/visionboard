@@ -1,19 +1,63 @@
 <main>
+  <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
   @if (accueil) {
-    <section class="accueil">
-      <strong>Accueil</strong>
-      <h1>{{ titre }}</h1>
-      <p>{{ photos.length }} photo{{ photos.length > 1 ? 's' : '' }} sur ton tableau</p>
-      <button (click)="accueil = false">{{ photos.length ? 'Reprendre mon tableau' : 'Ouvrir mon tableau' }}</button>
+    <section class="dashboard">
+      <header>
+        <h1>Tableau de bord</h1>
+        <button (click)="champ.click()">＋ Ajouter des photos</button>
+      </header>
+
+      <section class="apercu">
+        <div>
+          <span class="rubrique">Mon espace créatif</span>
+          <h2>{{ titre }}</h2>
+          <p>{{ photos.length }} photo{{ photos.length > 1 ? 's' : '' }} sur le tableau</p>
+          <button (click)="ouvrirTableau()">{{ photos.length ? 'Reprendre' : 'Ouvrir' }} mon tableau →</button>
+        </div>
+        <div class="pile" aria-hidden="true">
+          @for (photo of photos.slice(-3); track photo.url) {
+            <div class="tirage">
+              <img [src]="photo.url" alt="" [style.rotate.deg]="photo.angle">
+            </div>
+          } @empty {
+            <i class="camera"></i><i class="noeud"></i>
+          }
+        </div>
+      </section>
+
+      <section class="collection">
+        <header>
+          <h2>Mes photos</h2>
+          @if (photos.length) {
+            <input type="search" aria-label="Rechercher une photo par nom" placeholder="Rechercher par nom"
+                   #filtre [value]="recherche" (input)="recherche = filtre.value">
+          }
+        </header>
+        @if (photos.length) {
+          <p>Choisis une photo pour la modifier sur ton tableau.</p>
+          <div class="galerie">
+            @for (photo of galerie; track photo.url) {
+              <button (click)="ouvrirTableau(photo)" [title]="photo.nom">
+                <img [src]="photo.url" alt="" loading="lazy" [style.rotate.deg]="photo.angle">
+                <span>{{ photo.nom }}</span>
+              </button>
+            } @empty {
+              <p>Aucune photo trouvée.</p>
+            }
+          </div>
+        } @else {
+          <button class="import" (click)="champ.click()">＋ Ajoute ta première photo</button>
+        }
+      </section>
+      <p>Les photos restent sur cet appareil jusqu’à la déconnexion ou au rechargement de la page.</p>
     </section>
   }
 
   <!-- Le tableau reste en mémoire pendant la visite de l’accueil. -->
   <div [hidden]="accueil">
     <header>
-      <button class="retour" (click)="selection = null; accueil = true">← Accueil</button>
+      <button class="retour" (click)="selection = null; accueil = true">← Tableau de bord</button>
       <h1>{{ titre }}</h1>
-      <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
       <button (click)="champ.click()">＋ Ajouter des photos</button>
     </header>
 
