@@ -17,7 +17,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   t.after(async () => {
     if (serveur.listening) await arreter();
     for (const nom of readdirSync(dossier)) {
-      if (/^tableau-[a-f0-9]{64}\.json$/.test(nom)) unlinkSync(join(dossier, nom));
+      if (/^tableau-[a-f0-9]{64}\.json(\.versions\.json)?$/.test(nom) || ['messages.json', 'medias.json'].includes(nom)) unlinkSync(join(dossier, nom));
     }
     unlinkSync(fichier);
     rmdirSync(dossier);
@@ -66,7 +66,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   const second = await requete('tableau/enregistrer', { titre: 'Maison', photos: [] });
   assert.notEqual(premier.id, second.id);
   const tableau = { tableaux: [second, premier] };
-  const nom = readdirSync(dossier).find(n => n.startsWith('tableau-'));
+  const nom = readdirSync(dossier).find(n => n.startsWith('tableau-') && !n.endsWith('.versions.json'));
   assert.deepEqual(JSON.parse(readFileSync(join(dossier, nom), 'utf8')).tableaux[1].photos, [photo]);
   await requete('tableau/enregistrer', { titre: 'Test', photos: [{ ...photo, url: 'https://example.com' }] }, 400);
   await requete('tableau/enregistrer', { titre: 'Test', photos: [{ ...photo, x: -1 }] }, 400);
@@ -80,23 +80,46 @@ test('Comptes, persistance, sessions et droits', async t => {
   const autre = { ...profil, email: 'autre@example.com' };
   await requete('inscription', autre);
   await requete('connexion', autre);
-  assert.deepEqual(await requete('tableau', { email: profil.email }), { tableaux: [] });
+  const aide = await requete('messages/envoyer', { sujet: 'Tableau perdu', texte: 'Mon tableau', email: profil.email });
+  const perdu = await requete('tableau/enregistrer', { titre: 'Souvenirs', photos: [photo] });
+  for (let i = 0; i < 3; i++) {
+    await requete('tableau/enregistrer', { id: perdu.id, titre: 'Modifié', photos: [] });
+  }
+  await requete('admin/vue', {}, 403);
+  await requete('admin/restaurer', {}, 403);
+  await requete('messages/statut', { id: aide.id, resolu: true }, 403);
+  assert.equal((await requete('tableau', { email: profil.email })).tableaux[0].id, perdu.id);
   await requete('tableau/ouvrir', { id: premier.id }, 404);
   await requete('tableau/enregistrer', { ...premier, photos: [] }, 404);
   autorisation = sauvegarde;
+  assert.deepEqual(await requete('messages'), []);
+  await requete('messages/envoyer', { id: aide.id, texte: 'Privé' }, 404);
   assert.deepEqual(await requete('tableau'), tableau);
   const modifie = await requete('tableau/enregistrer', { ...premier, titre: 'Vacances', photos: [], miniature: undefined });
   assert.equal(modifie.id, premier.id);
   assert.deepEqual(await requete('tableau'), { tableaux: [modifie, second] });
   for (const [theme, nombre] of [['libre', 0], ['mosaique', 22], ['carnet', 12], ['coeur', 20]]) {
     const photos = Array.from({ length: nombre }, () => ({ nom: '', angle: 0, x: 0, y: 0 }));
-    const modele = { titre: 'Test', theme, annee: '2031', photos };
+    const decor = { nom: '', angle: 17, taille: 125, x: 52, y: 47 };
+    if (nombre) Object.assign(photos[0], { angle: 37, taille: 144, plan: 3, x: 15, y: 25 });
+    const modele = { titre: 'Test', theme, annee: '2031', photos, decor };
+    await requete('tableau/enregistrer', { ...modele, decor: { ...decor, taille: 500 } }, 400);
     await requete('tableau/enregistrer', { ...modele, annee: 'abc' }, 400);
     const cree = await requete('tableau/enregistrer', modele);
     const ouvert = await requete('tableau/ouvrir', { id: cree.id });
     assert.equal(ouvert.theme, theme);
     assert.equal(ouvert.annee, '2031');
-    assert.equal(ouvert.photos.length, nombre);
+    assert.deepEqual(ouvert.photos, photos);
+    assert.deepEqual(ouvert.decor, decor);
+    if (theme !== 'libre') {
+      const cases = photos.map((p, caseId) => ({ ...p, caseId }));
+      cases.push({ ...photo, caseId: nombre });
+      for (const liste of [cases, cases.slice(-1), []]) {
+        await requete('tableau/enregistrer', { ...modele, id: cree.id, photos: liste });
+        const relu = await requete('tableau/ouvrir', { id: cree.id });
+        assert.deepEqual(relu.photos, liste);
+      }
+    }
   }
   autorisation = '';
   await requete('session', {}, 401);
@@ -112,6 +135,42 @@ test('Comptes, persistance, sessions et droits', async t => {
   assert.equal((await requete('connexion', profil)).role, 'admin');
   await requete('titre', { titre: 'Test' });
   assert.equal(stockage(dossier).donnees.titre, 'Test');
+  const admin = autorisation;
+  const vue = await requete('admin/vue');
+  assert.equal(vue.demandes, 1);
+  assert.equal(vue.utilisateurs.length, 1);
+  assert.ok(!JSON.stringify(vue).includes('empreinte'));
+  assert.equal((await requete('messages'))[0].email, autre.email);
+  const historique = await requete('admin/versions', { email: autre.email });
+  assert.equal(historique.length, 4);
+  const version = historique.find(v => v.titre === 'Souvenirs');
+  await requete('admin/restaurer', { email: autre.email, id: version.id });
+  await requete('messages/envoyer', { id: aide.id, texte: 'Tableau restauré.' });
+  await requete('messages/statut', { id: aide.id, resolu: true });
+  assert.equal((await requete('admin/vue')).demandes, 0);
+  await requete('admin/modele', { theme: 'coeur', masquer: true });
+  await requete('admin/media', { nom: 'partage.png', url: photo.url });
+  await requete('connexion', autre);
+  const utilisateur = autorisation;
+  const contenu = await requete('bibliotheque');
+  assert.deepEqual(contenu.masques, ['coeur']);
+  assert.equal(contenu.medias[0].url, photo.url);
+  await requete('tableau/enregistrer', { titre: 'Test', theme: 'coeur', annee: '2031', photos: [] }, 403);
+  const echanges = await requete('messages');
+  assert.equal(echanges[0].messages[1].texte, 'Tableau restauré.');
+  assert.equal(echanges[0].resolu, true);
+  const liste = (await requete('tableau')).tableaux;
+  assert.equal(liste.length, 2);
+  assert.equal(liste[1].id, perdu.id);
+  assert.deepEqual((await requete('tableau/ouvrir', { id: liste[0].id })).photos, [photo]);
+  autorisation = admin;
+  await requete('admin/utilisateur', { email: autre.email, nom: 'Test', suspendu: true });
+  autorisation = utilisateur;
+  await requete('session', {}, 401);
+  await requete('connexion', autre, 403);
+  autorisation = admin;
+  await requete('admin/utilisateur', { email: autre.email, nom: 'Test', suspendu: false });
+  await requete('connexion', autre);
 });
 import { creerGestionSessions } from './sessions.mjs';
 

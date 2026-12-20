@@ -51,6 +51,7 @@
       <section class="collection">
         <header>
           <h2>Mes tableaux</h2>
+          <button class="retour" (click)="charger()">Actualiser</button>
           @if (tableaux.length) {
             <input type="search" aria-label="Rechercher un tableau" placeholder="Rechercher par titre ou année"
                    #filtre [value]="recherche" (input)="recherche = filtre.value">
@@ -89,37 +90,70 @@
     <div [attr.inert]="occupe() ? '' : null">
     <div class="outils">
       @if (theme.id !== 'libre') {
+        <button class="retour" (click)="selection = decor">Modifier le décor</button>
+        <button class="retour" (click)="ajouterCase()">＋ Ajouter une case</button>
+        @if (casesVides.length) {
+          <button class="retour" (click)="retirerCasesVides()">Retirer les cases vides ({{ casesVides.length }})</button>
+        }
         <span>{{ theme.nom }} · {{ photos.length - manquantes.length }} / {{ photos.length }} cases remplies</span>
       }
-      <button (click)="champ.click()" [disabled]="theme.id !== 'libre' && !manquantes.length">＋ Ajouter des photos</button>
+      <button (click)="champ.click()">＋ Ajouter des photos</button>
+      <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button>
       @if (theme.id === 'libre' && manquantes.length) {
         <button class="retour" (click)="liens.click()">Réassocier les photos ({{ manquantes.length }})</button>
       }
     </div>
+    @if (voirMedias) {
+      <div class="outils">
+        @for (media of medias(); track media.id) {
+          <button class="retour media" (click)="insererMedia(media)" [title]="media.nom">
+            <img [src]="media.url" [alt]="media.nom">
+          </button>
+        } @empty { <p>Aucune image partagée pour le moment.</p> }
+      </div>
+    }
     <p role="status" class="etat">{{ message() }} {{ modifie && !occupe() ? '• Non enregistré' : '' }}</p>
 
     @if (selection; as photo) {
-      <div class="outils">
-        <input hidden #remplacement type="file" accept="image/*" (change)="associer(remplacement, photo)">
-        <button class="retour" (click)="remplacement.click()">Choisir une photo</button>
-        <button (click)="tourner(photo)" aria-label="Tourner de 90 degrés vers la droite">↻ 90°</button>
-        <span aria-live="polite">{{ photo.angle }}°</span>
+      <div class="outils reglages">
+        @if (!estDecor) {
+          <input hidden #remplacement type="file" accept="image/*" (change)="associer(remplacement, photo)">
+          <button class="retour" (click)="remplacement.click()">Choisir une photo</button>
+        }
+        <label>Taille · {{ photo.taille ?? 100 }} %
+          <input type="range" min="30" max="200" #taille [value]="photo.taille ?? 100"
+                 (input)="ajuster(photo, 'taille', taille.valueAsNumber)">
+        </label>
+        <label>Rotation · {{ photo.angle }}°
+          <input type="range" min="0" max="360" #angle [value]="photo.angle"
+                 (input)="ajuster(photo, 'angle', angle.valueAsNumber)">
+        </label>
+        @if (!estDecor) {
+          <button class="retour" (click)="premierPlan(photo)">Au premier plan</button>
+        }
+        <button class="retour" (click)="reinitialiser(photo)">Réinitialiser</button>
+        @if (!estDecor && (photo.url || theme.id === 'libre')) {
+          <button class="retour" (click)="retirerPhoto(photo)">Retirer la photo</button>
+        }
+        @if (!estDecor && theme.id !== 'libre') {
+          <button class="retour" (click)="supprimerCase(photo)">Supprimer la case</button>
+        }
         <button (click)="selection = null">✓ Confirmer</button>
-        <button class="retour" (click)="retirerPhoto(photo)">Retirer</button>
       </div>
     } @else if (photos.length) {
-      <p class="aide">{{ theme.id === 'libre' ? 'Sélectionne une photo pour la tourner ou la retirer.' : 'Clique sur une case pour la remplir ou sur une photo pour la modifier.' }}</p>
+      <p class="aide">{{ theme.id === 'libre' ? 'Sélectionne une photo pour la tourner ou la retirer.' : 'Fais glisser une case pour la déplacer. Clique dessus pour la remplir ou la modifier.' }}</p>
     }
 
     <section #zone [class.tableau]="theme.id === 'libre'" [class.portrait]="theme.id !== 'libre'" aria-label="Tableau de photos">
       @if (theme.id !== 'libre') {
         <app-modele [theme]="theme" [annee]="annee" [photos]="photos" [selection]="selection"
-                    [interactif]="true" (choisir)="choisirCase($event, casePhoto)"></app-modele>
+                    [decor]="decor" (changement)="premierPlan($event)" [interactif]="true" (choisir)="choisirCase($event, casePhoto)"></app-modele>
       } @else {
       <span class="millesime">{{ annee }}</span>
       @for (photo of photos; track photo) {
         <article cdkDrag cdkDragBoundary=".tableau" [class.active]="selection === photo"
                  (cdkDragEnded)="deplacer(photo, $event)"
+                 [style.z-index]="photo.plan ?? 0" [style.--taille]="(photo.taille ?? 100) / 100"
                  [style.left.%]="photo.x" [style.top.%]="photo.y"
                  [style.translate]="-photo.x + '% ' + -photo.y + '%'">
           <button class="photo" (click)="selection = photo" [attr.aria-pressed]="selection === photo">

@@ -1,11 +1,138 @@
-<main>
-  <h1>Administration</h1>
-  <section>
-    <h2>Réglages du tableau</h2>
-    <label for="titre">Titre affiché dans l’espace utilisateur</label>
-    <input id="titre" #champ [value]="titre" maxlength="60" (keyup.enter)="appliquerTitre(champ)">
-    <button (click)="appliquerTitre(champ)">Appliquer le titre</button>
-    <p aria-live="polite">Titre actuel → {{ titre }}</p>
-    <small>Le titre est enregistré pour tous les utilisateurs.</small>
-  </section>
+﻿<main>
+  <div class="studio">
+    <nav aria-label="Administration">
+      @for (lien of pages; track lien) {
+        <button [attr.aria-current]="page === lien ? 'page' : null" (click)="aller(lien)">{{ lien }}</button>
+      }
+    </nav>
+    <header>
+      <h1>{{ page === pages[0] ? 'Dashboard' : page }}</h1>
+      @if (page === pages[0]) { <button (click)="actualiser()">Actualiser</button> }
+    </header>
+    <p role="status">{{ info() }}</p>
+    @switch (page) {
+      @case ('Vue d’ensemble') {
+        <div class="grille">
+          <button class="carte" (click)="aller('Utilisateurs')">
+            <h2>Vue d’ensemble</h2>Utilisateurs {{ utilisateurs().length }} &nbsp; / &nbsp; Tableaux {{ total }}
+          </button>
+          <button class="carte" (click)="aller('Messagerie', 'ouverts')">
+            <h2>Messagerie</h2>{{ demandes() }} demande(s) à traiter
+          </button>
+          <button class="carte" (click)="aller('Utilisateurs')">
+            <h2>Gestion et récupération</h2>Comptes · Tableaux · Versions sauvegardées
+          </button>
+          <button class="carte" (click)="aller('Bibliothèque')">
+            <h2>Bibliothèque</h2>Médias partagés · Modèles
+          </button>
+          <button class="carte" (click)="aller('Messagerie', 'Signalement')">
+            <h2>Modération</h2>{{ signalements() }} signalement(s) en cours
+          </button>
+          <button class="carte" (click)="aller('Paramètres')">
+            <h2>Activité</h2>{{ photos }} photo(s) · {{ suspendus }} compte(s) suspendu(s)
+          </button>
+        </div>
+      }
+      @case ('Utilisateurs') {
+        @if (selection(); as u) {
+          <button (click)="selection.set(null); info.set('')">← Tous les utilisateurs</button>
+          <section>
+            <h2>{{ u.email }}</h2>
+            <p>Utilisateur · {{ u.suspendu ? 'Suspendu' : 'Actif' }}</p>
+            <label>Nom interne <input #nom [value]="u.nom" maxlength="60"></label>
+            <button [disabled]="occupe()" (click)="modifier(u, nom.value, u.suspendu)">Enregistrer le nom</button>
+            <button class="secondaire" [disabled]="occupe()" (click)="modifier(u, u.nom, !u.suspendu)">
+              {{ u.suspendu ? 'Réactiver' : 'Suspendre' }}
+            </button>
+          </section>
+          <section>
+            <h2>Tableaux actuels</h2>
+            @if (u.erreur) { <p>Fichier illisible. Vérifie la sauvegarde du serveur.</p> }
+            @for (t of u.tableaux; track $index) {
+              <p>{{ t.titre }} · {{ t.nombre }} photo(s)</p>
+            } @empty { <p>Aucun tableau accessible.</p> }
+          </section>
+          <section>
+            <h2>Récupération</h2>
+            <p>Chaque restauration ajoute une copie à l’espace de cet utilisateur.</p>
+            @for (v of versions(); track v.id) {
+              <div class="ligne">
+                <div><b>{{ v.titre }}</b> · {{ v.nombre }} photo(s)<br>{{ v.date | date:'dd/MM/yyyy HH:mm:ss' }}</div>
+                <button [disabled]="occupe()" (click)="restaurer(u,v)">Restaurer une copie</button>
+              </div>
+            } @empty { <p>Aucune version archivée pour ce compte.</p> }
+          </section>
+        } @else {
+          <section>
+            <h2>Recherche</h2>
+            <input type="search" aria-label="Rechercher un utilisateur" placeholder="Nom ou adresse e-mail"
+                   #texte [value]="recherche" (input)="recherche = texte.value">
+          </section>
+          <section>
+            <h2>Liste des utilisateurs</h2>
+            @for (u of resultats; track u.email) {
+              <div class="ligne">
+                <div><b>{{ u.nom || u.email }}</b>
+                  @if (u.nom) { <br>{{ u.email }} }
+                  <p>{{ u.suspendu ? 'Suspendu' : 'Actif' }} · {{ u.tableaux.length }} tableau(x)</p>
+                </div>
+                <button [disabled]="occupe()" (click)="consulter(u.email)">Consulter</button>
+              </div>
+            } @empty { <p>Aucun utilisateur trouvé.</p> }
+          </section>
+        }
+      }
+      @case ('Messagerie') {
+        <section>
+          <app-messagerie [admin]="true" [filtre]="filtre" (consulter)="consulter($event)"></app-messagerie>
+        </section>
+      }
+      @case ('Bibliothèque') {
+        <section>
+          <h2>Médias partagés</h2>
+          <p>Ces images seront accessibles à tous les utilisateurs.</p>
+          <input #image hidden type="file" accept="image/png,image/jpeg,image/webp" (change)="ajouter(image)">
+          <button [disabled]="occupe()" (click)="image.click()">＋ Ajouter une image</button>
+          @for (media of medias(); track media.id) {
+            <div class="ligne">
+              <img [src]="media.url" [alt]="media.nom">
+              <span>{{ media.nom }}</span>
+              <button [disabled]="occupe()" (click)="retirer(media)">Retirer</button>
+            </div>
+          }
+        </section>
+        <section>
+          <h2>Modèles</h2>
+          <p>La visibilité concerne les nouvelles créations. Le canevas libre reste accessible.</p>
+          @for (modele of modeles; track modele.id) {
+            <div class="ligne">
+              {{ modele.nom }}
+              <button [disabled]="occupe()" (click)="changerBibliotheque('modele', {theme: modele.id, masquer: !masques().includes(modele.id)})">
+                {{ masques().includes(modele.id) ? 'Afficher' : 'Masquer' }}
+              </button>
+            </div>
+          }
+        </section>
+        <button (click)="aller('Messagerie', 'Signalement')">Examiner les signalements</button>
+      }
+      @case ('Paramètres') {
+        <section>
+          <h2>Plateforme</h2>
+          <label>Titre par défaut <input #champ [value]="titre" maxlength="60" (keyup.enter)="appliquerTitre(champ)"></label>
+          <button (click)="appliquerTitre(champ)">Appliquer le titre</button>
+          <p>Titre actuel · {{ titre }}</p>
+        </section>
+        <section>
+          <h2>Accès</h2>
+          <p>Les administrateurs gèrent les comptes utilisateurs. L’attribution du rôle administrateur reste réservée au serveur.</p>
+          <button (click)="aller('Utilisateurs')">Gérer les accès</button>
+        </section>
+        <section>
+          <h2>Statistiques</h2>
+          <p>{{ utilisateurs().length }} utilisateurs · {{ total }} tableaux · {{ photos }} photos</p>
+          <p>{{ demandes() }} demandes en cours · {{ suspendus }} comptes suspendus</p>
+        </section>
+      }
+    }
+  </div>
 </main>

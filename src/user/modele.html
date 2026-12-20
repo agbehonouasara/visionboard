@@ -1,28 +1,37 @@
-﻿<svg viewBox="0 0 600 900" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
+<svg viewBox="0 0 600 900" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
   <rect width="600" height="900" [attr.fill]="theme.fond"/>
-  @for (c of cadres; track $index; let i = $index) {
+  @for (c of cadres; track c.index) {
+    @let i = c.index;
     @let photo = photos[i];
-    @let quart = photo?.angle === 90 || photo?.angle === 270;
-    @let w = quart ? c.hauteur : c.largeur;
-    @let h = quart ? c.largeur : c.hauteur;
-    <g [attr.transform]="'translate(' + (c.x+c.largeur/2) + ' ' + (c.y+c.hauteur/2) + ') rotate(' + c.angle + ')'"
+    <g [attr.transform]="transformation(photo, (photo ? photo.x*6 : c.x) + c.largeur/2, (photo ? photo.y*9 : c.y) + c.hauteur/2, c.angle)"
+       (pointerdown)="debut($event, photo)" (pointermove)="glisser($event, c.largeur, c.hauteur)"
+       (pointerup)="fin()" (pointercancel)="fin()"
        [class.case]="interactif" [attr.role]="interactif ? 'button' : null"
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="photo?.nom || 'Ajouter une photo dans la case ' + (i+1)"
-       (click)="choisir.emit(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
+       (click)="clic(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
       <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-            [attr.fill]="theme.couleurs[i % theme.couleurs.length]"/>
+            [attr.fill]="theme.couleurs[c.id % theme.couleurs.length]"/>
       @if (photo?.url) {
-        <image [attr.href]="photo.url" [attr.transform]="'rotate(' + photo.angle + ')'"
-               [attr.x]="-w/2" [attr.y]="-h/2" [attr.width]="w" [attr.height]="h" preserveAspectRatio="xMidYMid slice"/>
+        <image [attr.href]="photo.url" [attr.data-index]="i"
+               [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" preserveAspectRatio="xMidYMid slice"/>
       } @else {
         <text fill="white" font-size="38" y="12">+</text>
       }
       <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-            fill="transparent" [attr.stroke]="photo && selection === photo ? '#ffda61' : theme.fond"
-            [attr.stroke-width]="photo && selection === photo ? 7 : 2"/>
+            fill="transparent" [attr.stroke]="theme.fond" stroke-width="2"/>
+      @if (photo && selection === photo) {
+        <rect data-edition="" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
+              fill="none" stroke="#ffda61" stroke-width="6"/>
+      }
     </g>
   }
-  <g pointer-events="none">
+  <g [attr.transform]="decor ? transformation(decor, decor.x * 6, decor.y * 9, 0) + ' translate(-300 -450)' : null"
+     [attr.pointer-events]="decor && selection === decor ? 'visiblePainted' : 'none'"
+     [class.case]="decor && selection === decor"
+     (pointerdown)="debut($event, decor)" (pointermove)="glisser($event)" (pointerup)="fin()" (pointercancel)="fin()">
+    @if (decor && selection === decor) {
+      <rect data-edition="" x="100" y="290" width="400" height="300" fill="transparent" stroke="#ffda61" stroke-dasharray="8 5" stroke-width="3"/>
+    }
     @switch (theme.id) {
       @case ('mosaique') {
         <text x="302" y="467" font-size="106" font-style="italic" fill="#392721" opacity=".55">{{ annee }}</text>

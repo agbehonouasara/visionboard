@@ -1,3 +1,4 @@
+import { archiver, studio } from './studio.mjs';
 import { creerGestionSessions } from './sessions.mjs';
 import { createServer } from 'node:http';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -19,7 +20,10 @@ function emplacementValide(photo) {
   return photo && (photo.url === undefined || (typeof photo.url === 'string'
       && /^data:image\/(jpeg|png|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.url)))
     && typeof photo.nom === 'string' && photo.nom.length <= 512
-    && [0, 90, 180, 270].includes(photo.angle)
+    && Number.isFinite(photo.angle) && photo.angle >= 0 && photo.angle <= 360
+    && (photo.taille === undefined || (Number.isFinite(photo.taille) && photo.taille >= 30 && photo.taille <= 200))
+    && (photo.caseId === undefined || (Number.isSafeInteger(photo.caseId) && photo.caseId >= 0))
+    && (photo.plan === undefined || (Number.isSafeInteger(photo.plan) && photo.plan >= 0))
     && [photo.x, photo.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100);
 }
 
@@ -29,7 +33,7 @@ function resume(tableau) {
 }
 
 function emplacements(photos) {
-  return photos.map(({ nom, angle, x, y, url }) => ({ nom, angle, x, y, url }));
+  return photos.map(({ nom, angle, x, y, url, taille, plan, caseId }) => ({ nom, angle, x, y, url, taille, plan, caseId }));
 }
 
 export function lireTableaux(fichier, titre) {
@@ -73,6 +77,12 @@ export function creerServeur(repertoire = dossier) {
   const tentatives = new Map();
   const selFictif = aleatoire();
   let calculs = 0;
+  const chemin = email => fichierTableau(repertoire, email);
+  const contexte = {
+    repertoire, donnees, sauvegarder, sessions, chemin,
+    tableaux: email => lireTableaux(chemin(email), donnees.titre),
+    enregistrer: ecrireTableaux
+  };
 
   return createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -90,7 +100,9 @@ export function creerServeur(repertoire = dossier) {
     const id = req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     const sauvegarde = req.url === '/api/tableau/enregistrer';
     if (sauvegarde && !sessions.lire(id)) return envoyer(401);
-    const limiteCorps = sauvegarde ? 32 * 1024 * 1024 : 4096;
+    const ajoutMedia = req.url === '/api/admin/media';
+    if (ajoutMedia && sessions.lire(id)?.role !== 'admin') return envoyer(403);
+    const limiteCorps = sauvegarde ? 32 * 1024 * 1024 : ajoutMedia ? 3 * 1024 * 1024 : 4096;
     let corps;
     try {
       let texte = '';
@@ -106,6 +118,10 @@ export function creerServeur(repertoire = dossier) {
     try {
       const maintenant = Date.now();
       const session = sessions.lire(id);
+
+      if (req.url.startsWith('/api/admin/') || req.url.startsWith('/api/messages') || req.url === '/api/bibliotheque') {
+        return studio(contexte, req.url, session, corps, envoyer);
+      }
 
       if (req.url === '/api/deconnexion') {
         sessions.fermer(id);
@@ -126,20 +142,22 @@ export function creerServeur(repertoire = dossier) {
           return tableau ? envoyer(200, tableau) : envoyer(404);
         }
 
-        const { id, titre, photos, miniature, theme, annee } = corps;
-        const capacites = { mosaique: 22, carnet: 12, coeur: 20 };
+        const { id, titre, photos, miniature, theme, annee, decor } = corps;
+        if (decor !== undefined && (!emplacementValide(decor) || decor.url || decor.nom)) return envoyer(400);
+
         if (annee !== undefined && (typeof annee !== 'string' || !/^[1-9][0-9]{3}$/.test(annee))) return envoyer(400);
         if (theme !== undefined && theme !== 'libre' &&
-            (!annee || typeof theme !== 'string' || !Object.hasOwn(capacites, theme)
-              || photos?.length !== capacites[theme])) return envoyer(400);
+            (!annee || !['mosaique', 'carnet', 'coeur'].includes(theme))) return envoyer(400);
         if (miniature !== undefined && (typeof miniature !== 'string' || miniature.length > 700000 ||
             !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(miniature))) return envoyer(400);
         if (typeof titre !== 'string' || !titre.trim() || titre.length > 60 ||
             !Array.isArray(photos) || !photos.every(emplacementValide)) return envoyer(400);
         if (id != null && !tableaux.some(t => t.id === id)) return envoyer(404);
 
-        const tableau = { id: id ?? aleatoire(), titre: titre.trim(), theme, annee, miniature, photos: emplacements(photos) };
+        if (id == null && donnees.masques?.includes(theme)) return envoyer(403);
+        const tableau = { id: id ?? aleatoire(), titre: titre.trim(), theme, annee, miniature, decor: decor && emplacements([decor])[0], photos: emplacements(photos) };
         const autres = tableaux.filter(t => t.id !== tableau.id);
+        archiver(fichier, tableau, tableaux.find(t => t.id === tableau.id));
         ecrireTableaux(fichier, [tableau, ...autres]);
         return envoyer(200, resume(tableau));
       }
@@ -181,6 +199,8 @@ export function creerServeur(repertoire = dossier) {
         return envoyer(200);
       }
       if (!compte || !timingSafeEqual(hash, Buffer.from(compte.empreinte, 'hex'))) return envoyer(401);
+      const actuel = donnees.comptes.find(c => c.email === adresse);
+      if (actuel.suspendu) return envoyer(403);
       tentatives.delete(adresse);
       sessions.fermer(id);
       const idSession = sessions.ouvrir(compte);

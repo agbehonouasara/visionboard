@@ -31,6 +31,8 @@ button:hover { background: #392721; }
 .tableau {
   position: relative;
   height: max(440px, 68vh);
+  overflow: hidden;
+  isolation: isolate;
   border: 1px solid #DCA3B1;
   border-radius: 20px;
   background: radial-gradient(#F2D8DD 1px, transparent 1px) 0 0 / 20px 20px #FFFFFF;
@@ -42,7 +44,7 @@ button:hover { background: #392721; }
 p { font-size: 14px; }
 article {
   position: absolute;
-  width: min(27%, 220px, 30vh);
+  width: max(32px, calc(min(27%, 220px, 30vh) * var(--taille, 1)));
   box-sizing: border-box;
   background: #FFFFFF;
   padding: 7px 7px 20px;
@@ -183,7 +185,25 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
 .modeles button[aria-pressed="true"] { outline: 3px solid #790E25; background: #F2D8DD; }
 .modeles button:hover { box-shadow: 0 6px 18px #39272122; }
 .portrait { max-width: 610px; margin: auto; box-shadow: 0 8px 24px #39272126; }
-.millesime { position: absolute; top: 8px; left: 16px; font: italic 28px Georgia, serif; color: #790E25; z-index: 3; pointer-events: none; }
+.millesime { position: absolute; top: 8px; left: 16px; font: italic 28px Georgia, serif; color: #790E25; z-index: 2147483647; pointer-events: none; }
 @media (max-width: 720px) {
   .modeles { grid-template-columns: repeat(2, 1fr); }
 }
+
+.reglages {
+  position: sticky;
+  top: 6px;
+  z-index: 10;
+  padding: 10px;
+  border-radius: 18px;
+  background: #fffaf3;
+  box-shadow: 0 4px 16px #3927211c;
+}
+.reglages label { font-size: 13px; font-weight: 600; }
+.reglages input { display: block; accent-color: #790E25; cursor: pointer; }
+@media (max-width: 620px) {
+  .reglages button { font-size: 12px; padding: 8px; }
+  .reglages input { width: 106px; }
+}
+
+.media img { width: 80px; }

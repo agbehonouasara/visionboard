@@ -4,6 +4,9 @@ export interface Photo {
   x: number;
   y: number;
   angle: number;
+  taille?: number;
+  plan?: number;
+  caseId?: number;
 }
 
 // Une seule image pour tout le tableau, aux proportions de l’éditeur.
@@ -23,9 +26,10 @@ export async function creerMiniature(photos: Photo[], largeur: number, hauteur: 
     for (let y = 10; y < hauteur; y += 20) dessin.fillRect(x, y, 2, 2);
   }
 
-  const carte = Math.min(largeur * 0.27, 220, window.innerHeight * 0.30);
-  const cote = carte - 14;
-  for (const photo of photos) {
+  const base = Math.min(largeur * 0.27, 220, window.innerHeight * 0.30);
+  for (const photo of [...photos].sort((a,b) => (a.plan ?? 0) - (b.plan ?? 0))) {
+    const carte = Math.max(32, base * (photo.taille ?? 100) / 100);
+    const cote = carte - 14;
     const x = (largeur - carte) * photo.x / 100;
     const y = (hauteur - cote - 27) * photo.y / 100;
     dessin.save();
@@ -68,9 +72,9 @@ export async function miniatureModele(svg: SVGSVGElement, photos: Photo[]) {
   const copie = svg.cloneNode(true) as SVGSVGElement;
   copie.setAttribute('width', '600');
   copie.setAttribute('height', '900');
-  const images = photos.filter(photo => photo.url);
-  copie.querySelectorAll('image').forEach((image, i) => {
-    image.setAttribute('href', images[i].url!);
+  copie.querySelectorAll('[data-edition]').forEach(element => element.remove());
+  copie.querySelectorAll('image').forEach(image => {
+    image.setAttribute('href', photos[Number(image.getAttribute('data-index'))].url!);
   });
   const image = new Image();
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copie));

@@ -1,0 +1,59 @@
+﻿@if (!admin) {
+  <form (submit)="$event.preventDefault(); envoyer(question, sujet.value)">
+    <label>Objet de la demande
+      <select #sujet>
+        <option>Question</option>
+        <option>Problème technique</option>
+        <option>Tableau perdu</option>
+        <option>Signalement</option>
+      </select>
+    </label>
+    <label>Ton message
+      <textarea #question rows="4" required maxlength="1500" placeholder="Indique le nom du tableau et décris le problème."></textarea>
+    </label>
+    <small>Ne communique jamais ton mot de passe.</small>
+    <button [disabled]="envoi()">Envoyer à l’administration</button>
+  </form>
+  <h3>Mes échanges</h3>
+}
+<div class="ligne">
+  @if (admin) {
+    <select aria-label="Filtrer les demandes" [value]="filtre" (change)="filtre = tri.value" #tri>
+      <option value="">Tous les messages</option>
+      <option value="ouverts">À traiter</option>
+      <option>Tableau perdu</option>
+      <option>Problème technique</option>
+      <option>Signalement</option>
+      <option>Question</option>
+    </select>
+  }
+  <button (click)="actualiser()">Actualiser</button>
+</div>
+<p role="status">{{ erreur() || info() }}</p>
+@for (fil of visibles; track fil.id) {
+  <details>
+    <summary>{{ fil.sujet }} · {{ fil.resolu ? 'Résolu' : 'En cours' }}
+      @if (admin) { <small>{{ fil.email }}</small> }
+      <small>{{ fil.messages[fil.messages.length - 1].date | date:'dd/MM/yyyy HH:mm' }}</small>
+    </summary>
+    @if (admin) {
+      <div class="ligne">
+        <button (click)="consulter.emit(fil.email)">Compte et tableaux</button>
+        <button (click)="statut(fil)">{{ fil.resolu ? 'Rouvrir' : 'Marquer résolu' }}</button>
+      </div>
+    }
+    @for (message of fil.messages; track $index) {
+      <article>
+        <b>{{ message.auteur === 'admin' ? 'Administration' : 'Utilisateur' }}</b>
+        · {{ message.date | date:'dd/MM HH:mm' }}
+        <p>{{ message.texte }}</p>
+      </article>
+    }
+    <form (submit)="$event.preventDefault(); envoyer(reponse, undefined, fil.id)">
+      <textarea required #reponse aria-label="Réponse" placeholder="Écrire une réponse" maxlength="1500"></textarea>
+      <button [disabled]="envoi()">{{ fil.resolu ? 'Rouvrir et répondre' : 'Répondre' }}</button>
+    </form>
+  </details>
+} @empty {
+  <p>Aucune demande pour le moment.</p>
+}

@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Photo } from './miniature';
 
 export const themes = [
@@ -46,12 +46,20 @@ export function disposition(theme: string) {
   return [];
 }
 
+// Les cases ajoutées après celles du modèle sont libres de se superposer.
+export function cadrePour(base: ReturnType<typeof disposition>, id: number) {
+  if (base[id]) return base[id];
+  const n = id - base.length;
+  return { x: 25 + (n * 157) % 420, y: 30 + (n * 229) % 690, largeur: 150, hauteur: 170, angle: 0 };
+}
+
 @Component({
   selector: 'app-modele',
   templateUrl: './modele.html',
   styles: [`
     :host, svg { display: block; width: 100%; }
-    .case { cursor: pointer; }
+    .case { cursor: grab; touch-action: none; }
+    .case:active { cursor: grabbing; }
     .case:hover rect, .case:focus-visible rect { stroke: white; stroke-width: 7; }
     text { user-select: none; }
   `]
@@ -64,5 +72,55 @@ export class Modele {
   @Input() selection: Photo | null = null;
   @Output() choisir = new EventEmitter<number>();
 
-  get cadres() { return disposition(this.theme.id); }
+  @Input() decor!: Photo;
+  @Output() changement = new EventEmitter<Photo>();
+  private geste?: { photo: Photo; x: number; y: number; gauche: number; haut: number };
+  private deplace = false;
+
+  get cadres() {
+    const base = disposition(this.theme.id);
+    // Le numéro de case reste stable même si une autre case est supprimée.
+    const ids = this.interactif
+      ? this.photos.map((p, i) => p.caseId ?? i)
+      : base.map((_, i) => i);
+    return ids.map((id, index) => ({
+      ...cadrePour(base, id), id, index, plan: this.photos[index]?.plan ?? 0
+    })).sort((a,b) => a.plan - b.plan);
+  }
+
+  transformation(photo: Photo | undefined, x: number, y: number, angle: number) {
+    const taille = (photo?.taille ?? 100) / 100;
+    return 'translate(' + x + ' ' + y + ') rotate(' + (angle + (photo?.angle ?? 0)) + ') scale(' + taille + ')';
+  }
+
+  debut(event: PointerEvent, photo: Photo) {
+    if (!this.interactif || !event.isPrimary || event.button !== 0) return;
+    const groupe = event.currentTarget as SVGGElement;
+    groupe.setPointerCapture(event.pointerId);
+    this.deplace = false;
+    this.geste = { photo, x: event.clientX, y: event.clientY, gauche: photo.x, haut: photo.y };
+  }
+
+  glisser(event: PointerEvent, largeur = 0, hauteur = 0) {
+    const geste = this.geste;
+    if (!geste || !event.isPrimary) return;
+    const dx = event.clientX - geste.x;
+    const dy = event.clientY - geste.y;
+    if (!this.deplace && Math.hypot(dx, dy) < 4) return;
+    const svg = (event.currentTarget as SVGGElement).ownerSVGElement!;
+    const cadre = svg.getBoundingClientRect();
+    this.deplace = true;
+    geste.photo.x = Math.max(0, Math.min(100 - largeur / 6, geste.gauche + dx * 100 / cadre.width));
+    geste.photo.y = Math.max(0, Math.min(100 - hauteur / 9, geste.haut + dy * 100 / cadre.height));
+  }
+
+  fin() {
+    if (this.geste && this.deplace) this.changement.emit(this.geste.photo);
+    this.geste = undefined;
+  }
+
+  clic(i: number) {
+    if (!this.deplace) this.choisir.emit(i);
+    this.deplace = false;
+  }
 }

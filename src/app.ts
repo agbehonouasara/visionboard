@@ -1,3 +1,4 @@
+import { Messagerie } from './messagerie/messagerie';
 import { api, cleSession, Session } from './api';
 import { Component, ChangeDetectorRef, ViewChild, inject, signal } from '@angular/core';
 import { Accueil } from './accueil/accueil';
@@ -7,11 +8,12 @@ import { Admin } from './admin/admin';
 
 @Component({
   selector: 'app-root',
-  imports: [Accueil, Connexion, User, Admin],
+  imports: [Accueil, Connexion, User, Admin, Messagerie],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
+  aide = false;
   connexionDemandee = false;
   transitionTerminee = false;
   espace: 'user' | 'admin' | null = null;
@@ -66,6 +68,7 @@ export class App {
   fermerEspace() {
     window.clearInterval(this.rappel);
     sessionStorage.removeItem('visionboard.session');
+    this.aide = false;
     this.espace = null;
     this.connexionDemandee = true;
     this.transitionTerminee = true;

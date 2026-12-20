@@ -16,9 +16,17 @@
   }
 } @else {
   <nav [class.utilisateur]="espace === 'user'">
-    <strong>{{ espace === 'admin' ? 'Administration' : 'Espace utilisateur' }}</strong>
+    <strong>{{ espace === 'admin' ? 'VISION BOARD / Studio Admin' : 'Espace utilisateur' }}</strong>
+    @if (espace === 'user') {
+      <button (click)="aide = true; questions.showModal()">Aide et questions</button>
+    }
     <button (click)="deconnecter()">Se déconnecter</button>
   </nav>
+  <dialog #questions aria-labelledby="titreQuestions" (close)="aide = false">
+    <button class="fermer" aria-label="Fermer" (click)="questions.close()">×</button>
+    <h2 id="titreQuestions">Aide et questions</h2>
+    @if (aide) { <app-messagerie></app-messagerie> }
+  </dialog>
   @if (erreur()) { <p role="alert">{{ erreur() }}</p> }
 
   @if (espace === 'user') {

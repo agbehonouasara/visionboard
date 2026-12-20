@@ -29,5 +29,11 @@ export function creerGestionSessions() {
     sessions.delete(id);
   }
 
-  return { ouvrir, lire, fermer };
+  function revoquer(email) {
+    for (const [id, session] of sessions) {
+      if (session.email === email) fermer(id);
+    }
+  }
+
+  return { ouvrir, lire, fermer, revoquer };
 }

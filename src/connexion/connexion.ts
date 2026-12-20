@@ -58,6 +58,7 @@ export class Connexion {
       champ.value = '';
     } catch (code) {
       if (code === 401) this.erreur = 'Adresse ou mot de passe incorrect.';
+      else if (code === 403) this.erreur = 'Compte suspendu. Contacte l’administration.';
       else if (code === 429) this.erreur = 'Trop de tentatives. Réessaie dans une minute.';
       else if (code === 400) this.erreur = 'Vérifie ton adresse et la longueur du mot de passe.';
       else this.erreur = 'Serveur indisponible. Réessaie dans un instant.';

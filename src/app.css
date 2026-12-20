@@ -24,3 +24,21 @@ nav.utilisateur {
 }
 .utilisateur button { background: #790E25; color: #FFFFFF; }
 .utilisateur button:hover { background: #392721; }
+
+nav { flex-wrap: wrap; }
+nav strong { margin-right: auto; }
+nav:not(.utilisateur) { background: #191c17; color: #ecd7b9; }
+nav:not(.utilisateur) button { background: #39291e; color: #ecd7b9; }
+dialog {
+  width: min(460px, 82vw);
+  max-height: 82dvh;
+  background: #fffaf3;
+  color: #392721;
+  border: 0;
+  border-radius: 22px;
+  padding: 22px;
+  font: 16px system-ui;
+}
+dialog::backdrop { background: #20101488; }
+dialog h2 { color: #790E25; margin: 4px 0 22px; }
+.fermer { float: right; background: #790E25; font-size: 20px; padding: 4px 12px; }
