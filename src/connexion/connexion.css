@@ -1,0 +1,80 @@
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  background: #fffcf6;
+  color: #203d34;
+  font: 16px system-ui, sans-serif;
+}
+aside {
+  position: relative;
+  background: radial-gradient(#485e4826 1px, transparent 1px) 0 0 / 18px 18px #dce5d8;
+}
+.carte, .note {
+  position: absolute;
+  box-shadow: 0 14px 32px #263e3229;
+}
+.carte {
+  width: 61%;
+  left: 13%;
+  top: 48%;
+  transform: translateY(-50%) rotate(-7deg);
+  background: white;
+  padding: 3% 3% 10%;
+}
+.carte::before {
+  content: '';
+  position: absolute;
+  background: #c8b791ab;
+  width: 38%;
+  height: 10%;
+  left: 31%;
+  top: -4%;
+  transform: rotate(4deg);
+}
+.paysage {
+  aspect-ratio: 1;
+  background:
+    radial-gradient(ellipse 95% 55% at 15% 110%, #204a40 99%, transparent 100%),
+    radial-gradient(ellipse 85% 65% at 100% 105%, #608571 99%, transparent 100%),
+    radial-gradient(ellipse 70% 40% at 10% 85%, #cf7855 99%, transparent 100%),
+    radial-gradient(circle at 65% 31%, #fff4bf 14%, transparent 14.5%),
+    linear-gradient(#eca188, #ffdbab 60%);
+}
+.note {
+  right: 9%;
+  top: 61%;
+  background: #ffedac;
+  padding: 5%;
+  transform: rotate(8deg);
+  font: italic 2.4vw Georgia, serif;
+}
+section { display: grid; place-items: center; padding: 36px 7%; }
+form { width: min(100%, 390px); }
+.marque { font-weight: 700; margin-bottom: 42px; }
+h1 { margin: 0; font: 48px Georgia, serif; }
+p { color: #53675f; margin: 10px 0 30px; }
+label { display: block; margin: 20px 0 8px; font-size: 14px; font-weight: 600; }
+input, button { font: inherit; border-radius: 10px; padding: 14px; }
+input { width: 100%; box-sizing: border-box; border: 1px solid #aebcb4; }
+button { border: none; cursor: pointer; font-weight: 600; }
+.secret { position: relative; }
+.secret input { padding-right: 95px; }
+.secret button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  color: #245844;
+  background: transparent;
+  font-size: 14px;
+}
+button[type="submit"] { background: #245844; color: white; width: 100%; margin-top: 24px; }
+button[type="submit"]:hover { background: #183e31; }
+[role="alert"] { color: #9c3224; margin-bottom: 0; }
+.demo { margin-top: 24px; padding: 16px; background: #edf2eb; border-radius: 12px; font: 14px/1.7 system-ui; }
+.demo strong { display: block; margin-bottom: 6px; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; }
+  aside { display: none; }
+}

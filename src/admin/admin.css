@@ -1,0 +1,25 @@
+main {
+  padding: 4vw;
+  min-height: calc(100vh - 64px);
+  box-sizing: border-box;
+  background: #eff2f8;
+  color: #202e4a;
+  font: 16px system-ui;
+}
+section {
+  max-width: 520px;
+  padding: 24px;
+  border-radius: 16px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+h2 { margin-top: 0; }
+input, button { padding: 12px; border-radius: 8px; font: inherit; }
+input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 16px;
+  border: 1px solid #8490a6;
+}
+button { background: #304b86; color: white; border: none; cursor: pointer; }

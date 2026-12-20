@@ -1,0 +1,11 @@
+<main>
+  <h1>Administration</h1>
+  <section>
+    <h2>Réglages du tableau</h2>
+    <label for="titre">Titre affiché dans l’espace utilisateur</label>
+    <input id="titre" #champ [value]="titre" maxlength="60" (keyup.enter)="appliquerTitre(champ)">
+    <button (click)="appliquerTitre(champ)">Appliquer le titre</button>
+    <p aria-live="polite">Titre actuel → {{ titre }}</p>
+    <small>Ce réglage est valable jusqu’au rechargement de la page.</small>
+  </section>
+</main>
