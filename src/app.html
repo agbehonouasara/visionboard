@@ -1,0 +1,25 @@
+﻿<main>
+  <header>
+    <h1>Mon vision board</h1>
+    <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
+    <button (click)="champ.click()">＋ Ajouter des photos</button>
+  </header>
+
+  <section class="tableau" aria-label="Tableau de photos">
+    @for (photo of photos; track photo.url) {
+      <article cdkDrag cdkDragBoundary=".tableau"
+               [style.left.%]="5 + (photo.position % 3) * 31"
+               [style.top.%]="6 + (photo.position % 5) * 10">
+        <img [src]="photo.url" [alt]="photo.nom" draggable="false">
+        <button (click)="retirerPhoto(photo)" [attr.aria-label]="'Retirer ' + photo.nom">×</button>
+      </article>
+    } @empty {
+      <div>
+        <strong>Qu’est-ce qui t’inspire ?</strong>
+        <p>Ajoute tes photos, puis fais-les glisser sur le tableau.</p>
+      </div>
+    }
+  </section>
+  <p>Les photos restent sur ton appareil et disparaissent du tableau au rechargement.</p>
+</main>
+

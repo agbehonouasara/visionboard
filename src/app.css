@@ -1,0 +1,60 @@
+main {
+  padding: 4vw;
+  background: #faf8f3;
+  color: #233e36;
+  font: 16px system-ui, sans-serif;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+h1, strong { font: 500 clamp(32px, 5vw, 60px) Georgia, serif; margin: 0; }
+strong { font-size: 30px; }
+button {
+  background: #245844;
+  color: white;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 30px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: #15362a; }
+.tableau {
+  position: relative;
+  height: max(440px, 68vh);
+  border: 1px solid #dcd5c7;
+  border-radius: 20px;
+  background: radial-gradient(#d5cdbf 1px, transparent 1px) 0 0 / 20px 20px #fffdf8;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+div { padding: 24px; }
+p { color: #596961; font-size: 14px; }
+article {
+  position: absolute;
+  width: min(27%, 220px);
+  box-sizing: border-box;
+  background: white;
+  padding: 7px 7px 20px;
+  box-shadow: 0 5px 16px #39290d26;
+  cursor: grab;
+}
+article.cdk-drag-dragging { cursor: grabbing; z-index: 1; }
+img { display: block; width: 100%; max-height: 30vh; object-fit: contain; }
+article button {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  font-size: 20px;
+}
