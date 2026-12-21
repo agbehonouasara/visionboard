@@ -7,6 +7,7 @@ export interface Photo {
   taille?: number;
   plan?: number;
   caseId?: number;
+  type?: 'texte' | 'sticker' | 'forme';
 }
 
 // Une seule image pour tout le tableau, aux proportions de l’éditeur.
@@ -32,12 +33,14 @@ export async function creerMiniature(photos: Photo[], largeur: number, hauteur: 
     const cote = carte - 14;
     const x = (largeur - carte) * photo.x / 100;
     const y = (hauteur - cote - 27) * photo.y / 100;
+    if (!photo.type) {
     dessin.save();
     dessin.fillStyle = '#FFFFFF';
     dessin.shadowColor = '#39272144';
     dessin.shadowBlur = 5;
     dessin.fillRect(x, y, carte, cote + 27);
     dessin.restore();
+    }
 
     const image = new Image();
     if (photo.url) {

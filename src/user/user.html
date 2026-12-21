@@ -7,7 +7,54 @@
   </main>
 } @else {
 <main>
-  @if (creation) {
+  <nav class="navigation" aria-label="Mon univers" [attr.inert]="occupe() ? '' : null">
+    <button (click)="naviguer('accueil')">Accueil</button>
+    <button (click)="naviguer('tableaux')">Mes tableaux</button>
+    <button (click)="naviguer('profil')">Profil</button>
+  </nav>
+  @if (pageProfil) {
+    <section class="dashboard profil">
+      <h1>Profil</h1>
+      @if (brouillon; as p) {
+        <div [attr.inert]="occupe() ? '' : null">
+          <section class="bloc">
+            <h2>Mon compte</h2>
+            <p>Informations personnelles</p>
+            <p>Adresse e-mail · {{ p.email }}</p>
+            <label>Nom affiché
+              <input type="text" #pseudo maxlength="60" placeholder="Ton prénom ou ton pseudo"
+                     [value]="p.nom" (input)="p.nom = pseudo.value">
+            </label>
+          </section>
+          <section class="bloc">
+            <h2>Mes objectifs</h2>
+            <p>{{ progression }} sur {{ p.objectifs.length }} réalisés</p>
+            <progress aria-label="Progression des objectifs" [max]="p.objectifs.length || 1" [value]="progression"></progress>
+            @for (objectif of p.objectifs; track objectif; let i = $index) {
+              <div class="objectif">
+                <label><input #fait type="checkbox" [checked]="objectif.fait" (change)="objectif.fait = fait.checked">
+                  {{ objectif.texte }}</label>
+                <button class="retour" (click)="p.objectifs.splice(i, 1)">Retirer</button>
+              </div>
+            }
+            <form (submit)="$event.preventDefault(); ajouterObjectif(but)">
+              <input type="text" #but placeholder="Mon prochain objectif" aria-label="Nouvel objectif" maxlength="160" required>
+              <button [disabled]="p.objectifs.length >= 100">Ajouter</button>
+            </form>
+          </section>
+          <section class="bloc">
+            <h2>Préférences</h2>
+            <label><input type="checkbox" #notif [checked]="p.notifications" (change)="p.notifications = notif.checked">
+              Afficher les réponses de l’administration sur mon accueil</label>
+            <label><input type="checkbox" #prive [checked]="p.discret" (change)="p.discret = prive.checked">
+              Confidentialité · Masquer les miniatures de mes tableaux</label>
+          </section>
+          <button (click)="sauvegarderProfil()">Enregistrer mon profil</button>
+        </div>
+      } @else if (!statutProfil()) { <p>Chargement du profil…</p> }
+      <p role="status">{{ statutProfil() }}</p>
+    </section>
+  } @else if (creation) {
     <form class="creation" (submit)="$event.preventDefault(); ouvrirTableau()">
       <header>
         <button type="button" class="retour" (click)="creation = false">← Tableau de bord</button>
@@ -30,12 +77,13 @@
   } @else if (accueil) {
     <section class="dashboard" [attr.inert]="occupe() ? '' : null">
       <header>
-        <h1>Tableau de bord</h1>
+        <h1>Mes Vision Boards</h1>
         <button (click)="nouveau()">＋ Nouveau tableau</button>
       </header>
       <section class="apercu">
         <div>
-          <span class="rubrique">Mon espace créatif</span>
+          <span class="rubrique">Bonjour{{ profil()?.nom ? " " + profil()?.nom : "" }} !</span>
+          <p>Imagine, crée et avance.</p>
           <h2>{{ nom || titre }}</h2>
           <p>{{ tableaux.length }} tableau{{ tableaux.length > 1 ? 'x' : '' }} enregistré{{ tableaux.length > 1 ? 's' : '' }}</p>
           @if (nom || modifie) {
@@ -48,7 +96,14 @@
         </div>
         <div class="pile" aria-hidden="true"><i class="camera"></i><i class="noeud"></i></div>
       </section>
-      <section class="collection">
+      @if (profil()?.notifications && reponses()) {
+        <p role="status" class="bloc">L’administration a répondu dans {{ reponses() }} conversation(s). Consulte « Aide et questions ».</p>
+      }
+      <section class="bloc objectif">
+        <div><h2>Mes objectifs</h2><p>{{ progression }} sur {{ profil()?.objectifs?.length || 0 }} réalisés</p></div>
+        <button (click)="naviguer('profil')">Suivre ma progression</button>
+      </section>
+      <section id="collection" class="collection">
         <header>
           <h2>Mes tableaux</h2>
           <button class="retour" (click)="charger()">Actualiser</button>
@@ -61,6 +116,7 @@
         <div class="liste-tableaux">
           @for (t of galerie; track t.id) {
             <button (click)="id === t.id ? accueil = false : ouvrirTableau(t)">
+              @if (profil() && !profil()?.discret) {
               <div class="miniature">
                 @if (t.miniature && (t.nombre || t.annee)) {
                   <img [src]="t.miniature" alt="" loading="lazy">
@@ -68,6 +124,7 @@
                   <span>{{ t.nombre ? 'Aperçu indisponible' : 'Tableau vide' }}</span>
                 }
               </div>
+              }
               <span>{{ t.titre }}</span>
               <small>{{ t.annee ? t.annee + ' · ' : '' }}{{ t.nombre }} photo{{ t.nombre > 1 ? 's' : '' }}</small>
             </button>
@@ -76,18 +133,73 @@
           }
         </div>
       </section>
+      <section class="bloc">
+        <h2>Bibliothèque</h2>
+        <p>Images et inspirations à utiliser dans tes créations.</p>
+        <div class="inspirations">
+          @for (media of medias(); track media.id) {
+            <button class="media" (click)="vueMedia.src = media.url; vueMedia.alt = media.nom; apercu.showModal()">
+              <img [src]="media.url" [alt]="media.nom">
+            </button>
+          } @empty { <p>Les images partagées par l’administration apparaîtront ici.</p> }
+        </div>
+        <dialog #apercu><button (click)="apercu.close()">Fermer</button><img #vueMedia alt=""></dialog>
+      </section>
     </section>
   } @else {
+    <h1 class="titre-editeur">Éditeur</h1>
     <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
     <input hidden #casePhoto type="file" accept="image/*" (change)="associer(casePhoto, cible)">
     <input hidden #liens type="file" accept="image/*" multiple (change)="associer(liens)">
     <header>
       <button class="retour" [disabled]="occupe()" (click)="selection = null; accueil = true">← Tableau de bord</button>
       <input class="nom" aria-label="Nom du tableau" placeholder="Nom du tableau" maxlength="60"
-             #nomTableau [value]="nom" (input)="nom = nomTableau.value; modifier()" [disabled]="occupe()">
-      <button (click)="enregistrer(zone)" [disabled]="occupe() || !modifie || !nom.trim()">Enregistrer le tableau</button>
+             #nomTableau [value]="nom" (input)="nom = nomTableau.value; modifier('nom')" [disabled]="occupe()">
+
     </header>
     <div [attr.inert]="occupe() ? '' : null">
+    <section class="bloc creation-outils">
+      <h2>Outils de création</h2>
+      <div class="outils">
+        <button (click)="champ.click()">Images</button>
+        @for (choixOutil of ['Texte', 'Stickers', 'Formes']; track choixOutil) {
+          <button class="retour" [attr.aria-pressed]="outil === choixOutil"
+                  (click)="outil = outil === choixOutil ? '' : choixOutil">{{ choixOutil }}</button>
+        }
+        <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button>
+      </div>
+      @if (outil === 'Texte' || outil === 'Formes') {
+        <label>Couleur <input type="color" #teinte [value]="couleur" (input)="couleur = teinte.value"></label>
+      }
+      @if (outil === 'Texte') {
+        <form class="outils" (submit)="$event.preventDefault(); ajouterElement('texte', texte.value)">
+          <input #texte type="text" required maxlength="80" placeholder="Mes rêves" aria-label="Texte à ajouter">
+          <button>Ajouter le texte</button>
+        </form>
+      } @else if (outil === 'Stickers' || outil === 'Formes') {
+        <div class="outils symboles">
+          @for (symbole of outil === 'Stickers' ? stickers : formes; track symbole) {
+            <button class="retour" [style.color]="couleur" (click)="ajouterElement(outil === 'Stickers' ? 'sticker' : 'forme', symbole)">{{ symbole }}</button>
+          }
+        </div>
+      }
+      <h2>Actions</h2>
+      <div class="outils">
+        <button [disabled]="!position" (click)="parcourir(-1)">↶ Annuler</button>
+        <button [disabled]="position >= historique.length - 1" (click)="parcourir(1)">↷ Rétablir</button>
+        <button (click)="outil = outil === 'Calques' ? '' : 'Calques'">Calques</button>
+        <button [disabled]="!modifie || !nom.trim()" (click)="enregistrer(zone)">Enregistrer le tableau</button>
+      </div>
+      @if (outil === 'Calques') {
+        <div class="calques">
+          @for (calque of calques; track calque) {
+            <button class="retour" (click)="selection = calque" [attr.aria-pressed]="selection === calque">
+              {{ calque.nom || 'Case vide' }}
+            </button>
+          } @empty { <p>Ajoute un élément pour créer ton premier calque.</p> }
+        </div>
+      }
+    </section>
     <div class="outils">
       @if (theme.id !== 'libre') {
         <button class="retour" (click)="selection = decor">Modifier le décor</button>
@@ -97,8 +209,7 @@
         }
         <span>{{ theme.nom }} · {{ photos.length - manquantes.length }} / {{ photos.length }} cases remplies</span>
       }
-      <button (click)="champ.click()">＋ Ajouter des photos</button>
-      <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button>
+
       @if (theme.id === 'libre' && manquantes.length) {
         <button class="retour" (click)="liens.click()">Réassocier les photos ({{ manquantes.length }})</button>
       }
@@ -116,7 +227,11 @@
 
     @if (selection; as photo) {
       <div class="outils reglages">
-        @if (!estDecor) {
+        @if (photo.type === 'texte') {
+          <input type="text" #texteCalque aria-label="Texte du calque" maxlength="80" [value]="photo.nom">
+          <button (click)="modifierTexte(photo, texteCalque.value)">Modifier le texte</button>
+        }
+        @if (!estDecor && !photo.type) {
           <input hidden #remplacement type="file" accept="image/*" (change)="associer(remplacement, photo)">
           <button class="retour" (click)="remplacement.click()">Choisir une photo</button>
         }
@@ -132,10 +247,12 @@
           <button class="retour" (click)="premierPlan(photo)">Au premier plan</button>
         }
         <button class="retour" (click)="reinitialiser(photo)">Réinitialiser</button>
-        @if (!estDecor && (photo.url || theme.id === 'libre')) {
+        @if (photo.type) {
+          <button class="retour" (click)="supprimerCase(photo)">Supprimer le calque</button>
+        } @else if (!estDecor && (photo.url || theme.id === 'libre')) {
           <button class="retour" (click)="retirerPhoto(photo)">Retirer la photo</button>
         }
-        @if (!estDecor && theme.id !== 'libre') {
+        @if (!estDecor && !photo.type && theme.id !== 'libre') {
           <button class="retour" (click)="supprimerCase(photo)">Supprimer la case</button>
         }
         <button (click)="selection = null">✓ Confirmer</button>
@@ -151,7 +268,7 @@
       } @else {
       <span class="millesime">{{ annee }}</span>
       @for (photo of photos; track photo) {
-        <article cdkDrag cdkDragBoundary=".tableau" [class.active]="selection === photo"
+        <article [class.graphique]="photo.type" cdkDrag cdkDragBoundary=".tableau" [class.active]="selection === photo"
                  (cdkDragEnded)="deplacer(photo, $event)"
                  [style.z-index]="photo.plan ?? 0" [style.--taille]="(photo.taille ?? 100) / 100"
                  [style.left.%]="photo.x" [style.top.%]="photo.y"

@@ -1,9 +1,18 @@
+import { dessiner, Etat } from './outils';
 import { Component, Input, signal, HostListener, ChangeDetectorRef, inject } from '@angular/core';
 import { api } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
 import { Modele, themes, disposition, cadrePour } from './modele';
 import { creerMiniature, miniatureModele, Photo } from './miniature';
+
+interface Profil {
+  nom: string;
+  email: string;
+  objectifs: { texte: string; fait: boolean }[];
+  notifications: boolean;
+  discret: boolean;
+}
 
 interface Tableau {
   id: string;
@@ -24,8 +33,118 @@ export class User {
   @Input() titre = "Mon vision board";
 
   photos: Photo[] = [];
+  outil = '';
+  couleur = '#790E25';
+  stickers = ['🎀', '🌸', '🍒', '🧸', '🪩', '💌', '✨', '🦋'];
+  formes = ['●', '■', '▲', '♥', '★', '◆'];
+  historique: Etat[] = [];
+  position = 0;
+  private dernierGeste = '';
+  private urls = new Set<string>();
+
+  get calques() {
+    return [...this.photos].reverse().sort((a,b) => (b.plan ?? 0) - (a.plan ?? 0));
+  }
+
+  ajouterElement(type: 'texte' | 'sticker' | 'forme', texte: string) {
+    if (!texte.trim()) return;
+    const element: Photo = {
+      type, nom: texte.trim(), url: dessiner(type, texte.trim(), this.couleur),
+      x: 35, y: 30, angle: 0
+    };
+    if (this.theme.id !== 'libre') {
+      element.caseId = Math.max(disposition(this.theme.id).length,
+        ...this.photos.map(p => (p.caseId ?? 0) + 1));
+    }
+    this.photos.push(element);
+    this.premierPlan(element);
+    this.outil = '';
+  }
+
+  modifierTexte(photo: Photo, texte: string) {
+    if (!texte.trim()) return;
+    photo.nom = texte.trim();
+    photo.url = dessiner('texte', photo.nom, this.couleur);
+    this.modifier();
+  }
+
+  private copie(): Etat {
+    return { nom: this.nom, decor: { ...this.decor }, photos: this.photos.map(p => ({ ...p })) };
+  }
+
+  parcourir(pas: number) {
+    const etat = this.historique[this.position + pas];
+    if (!etat) return;
+    this.position += pas;
+    this.photos = etat.photos.map(p => ({ ...p }));
+    this.decor = { ...etat.decor };
+    this.nom = etat.nom;
+    this.selection = null;
+    this.dernierGeste = '';
+    this.modifie = true;
+    this.message.set('');
+  }
 
   accueil = true;
+  pageProfil = false;
+  profil = signal<Profil | null>(null);
+  brouillon: Profil | null = null;
+  statutProfil = signal('');
+  reponses = signal(0);
+  private rappel?: number;
+
+  get progression() {
+    const objectifs = this.brouillon?.objectifs ?? this.profil()?.objectifs ?? [];
+    return objectifs.filter(o => o.fait).length;
+  }
+
+  naviguer(page: string) {
+    this.creation = false;
+    this.accueil = true;
+    this.pageProfil = page === 'profil';
+    this.brouillon = this.pageProfil ? structuredClone(this.profil()) : null;
+    this.statutProfil.set('');
+    if (this.pageProfil && !this.brouillon) this.chargerProfil();
+    requestAnimationFrame(() => {
+      if (page === 'tableaux') document.getElementById('collection')?.scrollIntoView();
+      else window.scrollTo(0, 0);
+    });
+  }
+
+  async chargerProfil() {
+    try {
+      const profil = await api('profil');
+      if (this.pageProfil) this.brouillon = structuredClone(profil);
+      this.profil.set(profil);
+      this.verifierReponses();
+    } catch { this.statutProfil.set('Profil indisponible. Réessaie dans un instant.'); }
+  }
+
+  async verifierReponses() {
+    if (!this.profil()?.notifications) return;
+    try {
+      const fils = await api('messages');
+      this.reponses.set(fils.filter((f: {messages: {auteur: string}[]}) =>
+        f.messages.at(-1)?.auteur === 'admin').length);
+    } catch { this.reponses.set(0); }
+  }
+
+  ajouterObjectif(champ: HTMLInputElement) {
+    if (!this.brouillon || !champ.value.trim()) return;
+    this.brouillon.objectifs.push({ texte: champ.value.trim(), fait: false });
+    champ.value = '';
+  }
+
+  async sauvegarderProfil() {
+    if (!this.brouillon || this.occupe()) return;
+    this.occupe.set(true);
+    try {
+      this.profil.set(await api('profil/enregistrer', this.brouillon));
+      this.statutProfil.set('Profil enregistré.');
+      this.verifierReponses();
+    } catch { this.statutProfil.set('Impossible d’enregistrer le profil.'); }
+    finally { this.occupe.set(false); }
+  }
   creation = false;
   themes = themes;
   medias = signal<{id: string; nom: string; url: string}[]>([]);
@@ -126,6 +245,10 @@ export class User {
       photos.forEach((photo, index) => photo.caseId ??= index);
     }
     this.photos = photos;
+    this.historique = [this.copie()];
+    this.position = 0;
+    this.dernierGeste = '';
+    this.outil = '';
     this.selection = null;
     this.modifie = !tableau;
     this.message.set('');
@@ -141,6 +264,8 @@ export class User {
   modifie = false;
 
   async ngOnInit() {
+    this.chargerProfil();
+    this.rappel = window.setInterval(() => this.verifierReponses(), 30000);
     await this.charger();
     this.bibliotheque();
   }
@@ -175,7 +300,14 @@ export class User {
     }
   }
 
-  modifier() {
+  modifier(geste = '') {
+    // Une série de mouvements du même curseur correspond à une action.
+    this.historique.splice(this.position + 1);
+    if (geste && geste === this.dernierGeste) this.historique.pop();
+    this.historique.push(this.copie());
+    if (this.historique.length > 40) this.historique.shift();
+    this.position = this.historique.length - 1;
+    this.dernierGeste = geste;
     this.modifie = true;
     this.message.set('');
   }
@@ -210,6 +342,7 @@ export class User {
       this.nom = tableau.titre;
       this.tableaux = [tableau, ...this.tableaux.filter(t => t.id !== tableau.id)];
       this.recherche = '';
+      this.dernierGeste = '';
       this.modifie = false;
       this.message.set('Tableau enregistré ✓');
     } catch (code) {
@@ -227,7 +360,7 @@ export class User {
 
   ajuster(photo: Photo, propriete: 'taille' | 'angle', valeur: number) {
     photo[propriete] = valeur;
-    this.modifier();
+    this.modifier(propriete + this.photos.indexOf(photo));
   }
 
   premierPlan(photo: Photo) {
@@ -268,20 +401,19 @@ export class User {
     this.premierPlan(photo);
   }
 
-  ajouterCase(): Photo {
+  ajouterCase(enregistrerAction = true): Photo {
     const ids = new Set(this.photos.map(photo => photo.caseId));
     let caseId = 0;
     while (ids.has(caseId)) caseId++;
     const cadre = cadrePour(disposition(this.theme.id), caseId);
     const photo = { caseId, nom: '', angle: 0, x: cadre.x / 6, y: cadre.y / 9 };
     this.photos.push(photo);
-    this.premierPlan(photo);
+    if (enregistrerAction) this.premierPlan(photo);
     return photo;
   }
 
   supprimerCase(photo: Photo) {
-    if (photo.url && !confirm('Supprimer cette case et sa photo du tableau ?')) return;
-    if (photo.url?.startsWith('blob:')) URL.revokeObjectURL(photo.url);
+    if (!photo.type && photo.url && !confirm('Supprimer cette case et sa photo du tableau ?')) return;
     this.photos = this.photos.filter(p => p !== photo);
     this.selection = null;
     this.modifier();
@@ -312,8 +444,8 @@ export class User {
     if (this.theme.id !== 'libre') {
       const libres = this.casesVides;
       fichiers.forEach((fichier, i) => {
-        const photo = libres[i] ?? this.ajouterCase();
-        photo.url = URL.createObjectURL(fichier);
+        const photo = libres[i] ?? this.ajouterCase(false);
+        photo.url = this.urlLocale(fichier);
         photo.nom = fichier.name;
       });
       this.modifier();
@@ -321,7 +453,7 @@ export class User {
     }
     for (const fichier of fichiers) {
       const i = this.photos.length;
-      const photo = { nom: fichier.name, url: URL.createObjectURL(fichier),
+      const photo = { nom: fichier.name, url: this.urlLocale(fichier),
         x: 5 + (i % 3) * 44, y: 8 + (i % 5) * 18, angle: 0 };
       this.photos.push(photo);
       this.selection = photo;
@@ -335,31 +467,35 @@ export class User {
       if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(fichier.type)) continue;
       const photo = cible ?? this.photos.find(p => !p.url && p.nom === fichier.name);
       if (!photo) continue;
-      if (photo.url?.startsWith('blob:')) URL.revokeObjectURL(photo.url);
-      photo.url = URL.createObjectURL(fichier);
+      photo.url = this.urlLocale(fichier);
       photo.nom = fichier.name;
-      this.modifier();
       associees++;
     }
     champ.value = '';
+    if (associees) this.modifier();
     this.message.set(associees ? 'Enregistre le tableau pour conserver les photos.'
       : 'Aucun nom correspondant. Sélectionne un emplacement pour remplacer sa photo.');
   }
 
+  private urlLocale(fichier: File) {
+    const url = URL.createObjectURL(fichier);
+    this.urls.add(url);
+    return url;
+  }
+
   libererPhotos() {
-    for (const photo of this.photos) {
-      if (photo.url?.startsWith('blob:')) URL.revokeObjectURL(photo.url);
-    }
+    for (const url of this.urls) URL.revokeObjectURL(url);
+    this.urls.clear();
   }
 
   ngOnDestroy() {
+    window.clearInterval(this.rappel);
     this.ferme = true;
     this.libererPhotos();
   }
 
   retirerPhoto(photo: Photo) {
     this.selection = null;
-    if (photo.url?.startsWith('blob:')) URL.revokeObjectURL(photo.url);
     if (this.theme.id === 'libre') {
       this.photos = this.photos.filter(element => element !== photo);
     } else {

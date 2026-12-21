@@ -10,15 +10,15 @@
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="photo?.nom || 'Ajouter une photo dans la case ' + (i+1)"
        (click)="clic(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
       <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-            [attr.fill]="theme.couleurs[c.id % theme.couleurs.length]"/>
+            [attr.fill]="photo?.type ? 'transparent' : theme.couleurs[c.id % theme.couleurs.length]"/>
       @if (photo?.url) {
         <image [attr.href]="photo.url" [attr.data-index]="i"
-               [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" preserveAspectRatio="xMidYMid slice"/>
+               [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="photo.type ? 'xMidYMid meet' : 'xMidYMid slice'"/>
       } @else {
         <text fill="white" font-size="38" y="12">+</text>
       }
       <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-            fill="transparent" [attr.stroke]="theme.fond" stroke-width="2"/>
+            fill="transparent" [attr.stroke]="photo?.type ? 'none' : theme.fond" stroke-width="2"/>
       @if (photo && selection === photo) {
         <rect data-edition="" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
               fill="none" stroke="#ffda61" stroke-width="6"/>

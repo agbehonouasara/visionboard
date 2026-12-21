@@ -1,4 +1,4 @@
-﻿<main>
+<main>
   <div class="studio">
     <nav aria-label="Administration">
       @for (lien of pages; track lien) {
@@ -6,7 +6,7 @@
       }
     </nav>
     <header>
-      <h1>{{ page === pages[0] ? 'Dashboard' : page }}</h1>
+      <h1>{{ page === pages[0] ? 'Dashboard' : page === 'Bibliothèque' ? 'Bibliothèque et modération' : page }}</h1>
       @if (page === pages[0]) { <button (click)="actualiser()">Actualiser</button> }
     </header>
     <p role="status">{{ info() }}</p>
@@ -74,7 +74,7 @@
               <div class="ligne">
                 <div><b>{{ u.nom || u.email }}</b>
                   @if (u.nom) { <br>{{ u.email }} }
-                  <p>{{ u.suspendu ? 'Suspendu' : 'Actif' }} · {{ u.tableaux.length }} tableau(x)</p>
+                  <p>Utilisateur · {{ u.suspendu ? 'Suspendu' : 'Actif' }} · {{ u.tableaux.length }} tableau{{ u.tableaux.length > 1 ? 'x' : '' }}</p>
                 </div>
                 <button [disabled]="occupe()" (click)="consulter(u.email)">Consulter</button>
               </div>
@@ -113,7 +113,9 @@
             </div>
           }
         </section>
-        <button (click)="aller('Messagerie', 'Signalement')">Examiner les signalements</button>
+        <section><h2>Signalements</h2>
+          <button (click)="aller('Messagerie', 'Signalement')">Examiner les contenus signalés</button>
+        </section>
       }
       @case ('Paramètres') {
         <section>

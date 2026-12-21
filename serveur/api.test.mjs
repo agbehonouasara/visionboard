@@ -61,6 +61,11 @@ test('Comptes, persistance, sessions et droits', async t => {
   };
   const miniature = 'data:image/jpeg;base64,/9j/2Q==';
   await requete('tableau/enregistrer', { titre: 'Test', photos: [], miniature: 'https://example.com' }, 400);
+  const preferences = { nom: 'Sara', discret: true, notifications: false,
+    objectifs: [{ texte: 'Voyager', fait: true }] };
+  await requete('profil', {}, 200);
+  await requete('profil/enregistrer', { ...preferences, discret: 'non' }, 400);
+  await requete('profil/enregistrer', { ...preferences, email: 'autre@example.com' });
   const premier = await requete('tableau/enregistrer', { titre: 'Voyage', photos: [photo], miniature });
   assert.deepEqual(premier, { id: premier.id, titre: 'Voyage', nombre: 1, miniature });
   const second = await requete('tableau/enregistrer', { titre: 'Maison', photos: [] });
@@ -75,11 +80,13 @@ test('Comptes, persistance, sessions et droits', async t => {
   await requete('connexion', profil);
   assert.deepEqual(await requete('tableau'), tableau);
   assert.deepEqual((await requete('tableau/ouvrir', { id: premier.id })).photos, [photo]);
+  assert.deepEqual(await requete('profil'), { ...preferences, email: profil.email });
   const sauvegarde = autorisation;
   autorisation = '';
   const autre = { ...profil, email: 'autre@example.com' };
   await requete('inscription', autre);
   await requete('connexion', autre);
+  assert.deepEqual((await requete('profil')).objectifs, []);
   const aide = await requete('messages/envoyer', { sujet: 'Tableau perdu', texte: 'Mon tableau', email: profil.email });
   const perdu = await requete('tableau/enregistrer', { titre: 'Souvenirs', photos: [photo] });
   for (let i = 0; i < 3; i++) {
@@ -98,6 +105,10 @@ test('Comptes, persistance, sessions et droits', async t => {
   const modifie = await requete('tableau/enregistrer', { ...premier, titre: 'Vacances', photos: [], miniature: undefined });
   assert.equal(modifie.id, premier.id);
   assert.deepEqual(await requete('tableau'), { tableaux: [modifie, second] });
+  const calques = ['texte', 'sticker', 'forme'].map(type => ({ ...photo, type }));
+  const essai = await requete('tableau/enregistrer', { titre: 'Création', photos: calques });
+  assert.equal(essai.nombre, 0);
+  assert.deepEqual((await requete('tableau/ouvrir', { id: essai.id })).photos, calques);
   for (const [theme, nombre] of [['libre', 0], ['mosaique', 22], ['carnet', 12], ['coeur', 20]]) {
     const photos = Array.from({ length: nombre }, () => ({ nom: '', angle: 0, x: 0, y: 0 }));
     const decor = { nom: '', angle: 17, taille: 125, x: 52, y: 47 };
@@ -135,6 +146,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   assert.equal((await requete('connexion', profil)).role, 'admin');
   await requete('titre', { titre: 'Test' });
   assert.equal(stockage(dossier).donnees.titre, 'Test');
+  await requete('profil', {}, 403);
   const admin = autorisation;
   const vue = await requete('admin/vue');
   assert.equal(vue.demandes, 1);

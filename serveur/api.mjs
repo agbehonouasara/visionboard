@@ -19,6 +19,7 @@ function fichierTableau(repertoire, email) {
 function emplacementValide(photo) {
   return photo && (photo.url === undefined || (typeof photo.url === 'string'
       && /^data:image\/(jpeg|png|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.url)))
+    && (photo.type === undefined || (photo.url && ['texte', 'sticker', 'forme'].includes(photo.type)))
     && typeof photo.nom === 'string' && photo.nom.length <= 512
     && Number.isFinite(photo.angle) && photo.angle >= 0 && photo.angle <= 360
     && (photo.taille === undefined || (Number.isFinite(photo.taille) && photo.taille >= 30 && photo.taille <= 200))
@@ -29,11 +30,11 @@ function emplacementValide(photo) {
 
 // La liste contient uniquement le résumé et une vue réduite du tableau.
 function resume(tableau) {
-  return { id: tableau.id, titre: tableau.titre, nombre: tableau.photos.filter(p => p.nom).length, theme: tableau.theme, annee: tableau.annee, miniature: tableau.miniature };
+  return { id: tableau.id, titre: tableau.titre, nombre: tableau.photos.filter(p => p.nom && !p.type).length, theme: tableau.theme, annee: tableau.annee, miniature: tableau.miniature };
 }
 
 function emplacements(photos) {
-  return photos.map(({ nom, angle, x, y, url, taille, plan, caseId }) => ({ nom, angle, x, y, url, taille, plan, caseId }));
+  return photos.map(({ nom, angle, x, y, url, taille, plan, caseId, type }) => ({ nom, angle, x, y, url, taille, plan, caseId, type }));
 }
 
 export function lireTableaux(fichier, titre) {
@@ -102,7 +103,8 @@ export function creerServeur(repertoire = dossier) {
     if (sauvegarde && !sessions.lire(id)) return envoyer(401);
     const ajoutMedia = req.url === '/api/admin/media';
     if (ajoutMedia && sessions.lire(id)?.role !== 'admin') return envoyer(403);
-    const limiteCorps = sauvegarde ? 32 * 1024 * 1024 : ajoutMedia ? 3 * 1024 * 1024 : 4096;
+    const limiteCorps = sauvegarde ? 32 * 1024 * 1024 : ajoutMedia ? 3 * 1024 * 1024
+      : req.url === '/api/profil/enregistrer' ? 65536 : 4096;
     let corps;
     try {
       let texte = '';
@@ -119,6 +121,27 @@ export function creerServeur(repertoire = dossier) {
       const maintenant = Date.now();
       const session = sessions.lire(id);
 
+      if (req.url === '/api/profil' || req.url === '/api/profil/enregistrer') {
+        if (!session) return envoyer(401);
+        if (session.role !== 'user') return envoyer(403);
+        const compte = donnees.comptes.find(c => c.email === session.email);
+        if (req.url === '/api/profil') {
+          return envoyer(200, {
+            email: session.email, nom: '', objectifs: [], notifications: true, discret: false,
+            ...compte.profil
+          });
+        }
+        const { nom, objectifs, notifications, discret } = corps;
+        if (typeof nom !== 'string' || nom.length > 60 || typeof notifications !== 'boolean'
+            || typeof discret !== 'boolean' || !Array.isArray(objectifs) || objectifs.length > 100
+            || !objectifs.every(o => o && typeof o.texte === 'string' && o.texte.trim()
+              && o.texte.length <= 160 && typeof o.fait === 'boolean')) return envoyer(400);
+        const profil = { nom: nom.trim(), notifications, discret,
+          objectifs: objectifs.map(o => ({ texte: o.texte.trim(), fait: o.fait })) };
+        const comptes = donnees.comptes.map(c => c === compte ? { ...c, profil } : c);
+        sauvegarder({ ...donnees, comptes });
+        return envoyer(200, { email: session.email, ...profil });
+      }
       if (req.url.startsWith('/api/admin/') || req.url.startsWith('/api/messages') || req.url === '/api/bibliotheque') {
         return studio(contexte, req.url, session, corps, envoyer);
       }

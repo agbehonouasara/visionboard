@@ -1,4 +1,4 @@
-﻿import { randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -73,7 +73,7 @@ export function studio(contexte, route, session, corps, envoyer) {
       try { liste = tableaux(c.email); } catch { erreur = true; }
       return {
         email: c.email, nom: c.nom ?? '', suspendu: !!c.suspendu, erreur,
-        tableaux: liste.map(t => ({ titre: t.titre, nombre: t.photos.filter(p => p.url).length }))
+        tableaux: liste.map(t => ({ titre: t.titre, nombre: t.photos.filter(p => p.url && !p.type).length }))
       };
     });
     const ouverts = lire(messages).filter(f => !f.resolu);
@@ -116,7 +116,7 @@ export function studio(contexte, route, session, corps, envoyer) {
   const versions = lire(fichier + '.versions.json');
   if (route === '/api/admin/versions') {
     return envoyer(200, versions.map(v => ({
-      id: v.id, date: v.date, titre: v.tableau.titre, nombre: v.tableau.photos.filter(p => p.url).length
+      id: v.id, date: v.date, titre: v.tableau.titre, nombre: v.tableau.photos.filter(p => p.url && !p.type).length
     })));
   }
   if (route === '/api/admin/restaurer') {

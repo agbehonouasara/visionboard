@@ -44,3 +44,15 @@ Lance `npm test` pour tester l’API sur des données temporaires.
 Cette version est réservée au développement local, avec un seul processus serveur.
 Pour une mise en ligne, prévois notamment HTTPS, une protection contre les injections de scripts, une vérification des adresses
 et un stockage adapté aux accès concurrents. Le serveur Angular de développement ne doit pas être exposé.
+
+## Studio Admin et assistance
+
+Dans l’espace utilisateur, ouvre « Aide et questions » pour poser une question, signaler un problème ou demander une récupération. L’administration voit toutes les demandes. Chaque utilisateur voit uniquement ses propres conversations. La messagerie ouverte vérifie les réponses toutes les 15 secondes.
+
+Dans le Studio Admin, ouvre « Messagerie » puis « Compte et tableaux » ou recherche un compte dans « Utilisateurs ». La suspension révoque ses sessions côté serveur. Les administrateurs peuvent réactiver les comptes et modifier leur nom interne.
+
+« Restaurer une copie » ajoute un tableau dans le compte sélectionné. L’utilisateur peut ensuite cliquer sur « Actualiser » dans son tableau de bord. Les cinq dernières versions enregistrées de chaque tableau sont conservées dans le fichier .versions.json du compte. Les sauvegardes antérieures à la mise en place de cet historique ne sont pas reconstituées. Une version courante existante est reprise au premier enregistrement suivant.
+
+Les archives contiennent les images et augmentent l’espace disque utilisé. Elles sont sur le même disque que les tableaux. Elles ne protègent pas contre la perte du disque. Conserve une sauvegarde indépendante du dossier privé. Les conversations sont dans messages.json et les images de la bibliothèque dans medias.json. Seuls les médias explicitement ajoutés à la bibliothèque sont partagés.
+
+Les modèles masqués sont retirés des nouveaux projets. Les tableaux déjà créés restent modifiables.

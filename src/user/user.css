@@ -207,3 +207,52 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
 }
 
 .media img { width: 80px; }
+
+.navigation, .objectif, .profil form, .inspirations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.navigation { max-width: 1160px; margin: 0 auto 24px; }
+.navigation button { color: #790E25; background: transparent; padding: 8px; }
+.navigation button:hover { background: #F2D8DD; }
+.bloc, .collection, .apercu {
+  background: #F2D8DD;
+  margin: 18px 0;
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 32px);
+  overflow-wrap: anywhere;
+}
+.objectif { justify-content: space-between; margin-block: 14px; }
+.profil label { display: block; margin: 12px 0; }
+.profil input[type=text] {
+  display: block;
+  width: min(100%, 410px);
+  padding: 12px;
+  border: 1px solid #DCA3B1;
+  border-radius: 12px;
+  font: inherit;
+  box-sizing: border-box;
+}
+.profil input, progress { accent-color: #790E25; }
+progress { width: min(100%, 450px); }
+dialog { border: none; border-radius: 16px; }
+dialog img { width: min(72vw, 520px); max-height: 65vh; }
+.titre-editeur { margin-bottom: 20px; }
+
+.creation-outils { text-align: center; padding: 14px; }
+.creation-outils h2 { font-size: 17px; color: #790E25; margin: 0 0 8px; }
+.creation-outils .outils { margin-bottom: 8px; min-height: auto; }
+.creation-outils .retour, .calques button { background: white; }
+.creation-outils [aria-pressed=true] { outline: 2px solid #790E25; }
+.creation-outils input[type=text], .reglages input[type=text] {
+  border: 1px solid #DCA3B1;
+  padding: 10px;
+  max-width: 90%;
+  border-radius: 12px;
+}
+.symboles button { font-size: 22px; }
+.calques { display: flex; gap: 8px; overflow-x: auto; padding: 6px; }
+.calques button { white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+article.graphique, .graphique .photo { background: transparent; box-shadow: none; }
