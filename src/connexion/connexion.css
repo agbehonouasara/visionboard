@@ -487,3 +487,5 @@ button:disabled { opacity: .65; cursor: wait; }
 .studio .illustration, .studio .pluie { display: none; }
 .studio button[type="submit"] { background: #191c17; color: #ecd7b9; }
 form button.espace { background: transparent; color: #392721; text-decoration: underline; border: none; }
+
+form [hidden] { display: none; }

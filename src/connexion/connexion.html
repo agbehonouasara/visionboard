@@ -11,9 +11,11 @@
       <div class="note">Mes rêves,<br>à mon rythme.</div>
     </div>
     <h2>{{ studio ? 'Studio Admin' : inscription ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}</h2>
-    <button type="button" [disabled]="enCours()" (click)="secret.value = ''; invitation.value = ''; changerMode(); email.value = studio ? 'admin@visionboard.local' : email.value; email.focus()">
-      {{ studio ? (activation ? 'J’ai déjà activé mon compte' : 'Activer mon compte admin') : inscription ? 'Se connecter' : 'Créer un compte' }}
-    </button>
+    @if (!studio) {
+      <button type="button" [disabled]="enCours()" (click)="secret.value = ''; changerMode(); email.focus()">
+        {{ inscription ? 'Se connecter' : 'Créer un compte' }}
+      </button>
+    }
   </aside>
 
   <section>
@@ -26,33 +28,32 @@
     <form (submit)="$event.preventDefault(); envoyer(email.value, secret, invitation.value)"
           (input)="erreur = ''; message = ''">
       <div class="marque">VISION BOARD / {{ studio ? 'Studio Admin' : 'Mon univers' }}</div>
-      <h1 aria-live="polite">{{ activation ? 'Activation' : inscription ? 'Inscription' : 'Connexion' }}</h1>
-      <p>{{ activation ? 'Utilise le code privé du fichier activation-admin.txt.' : studio ? 'Accès réservé à l’administration.' : inscription ? 'Crée ton profil pour commencer ton tableau.' : 'Bienvenue ! Un espace pour imaginer ton avenir.' }}</p>
+      <h1 aria-live="polite">{{ studio ? 'Accès au Studio' : inscription ? 'Inscription' : 'Connexion' }}</h1>
+      <p>{{ studio ? 'Copie le code du fichier activation-admin.txt. Il change toutes les 24 h.' : inscription ? 'Crée ton profil pour commencer ton tableau.' : 'Bienvenue ! Un espace pour imaginer ton avenir.' }}</p>
 
-      <label for="email">Adresse e-mail</label>
-      <input id="email" type="email" #email autocomplete="username" required
-             [value]="studio ? 'admin@visionboard.local' : ''" [readOnly]="activation" placeholder="prenom@example.com">
+      <label for="email" [hidden]="studio">Adresse e-mail</label>
+      <input id="email" type="email" #email autocomplete="username" [hidden]="studio" [disabled]="studio" required placeholder="prenom@example.com">
 
-      <div [hidden]="!activation">
+      <div [hidden]="!studio">
         <label for="invitation">Code d’activation</label>
-        <input id="invitation" #invitation type="password" autocomplete="off" [disabled]="!activation" [required]="activation">
+        <input id="invitation" #invitation type="password" autocomplete="off" [disabled]="!studio" required>
       </div>
 
-      <div>
+      <div [hidden]="studio">
         <label for="secret">Mot de passe</label>
         <div class="secret">
-          <input id="secret" #secret [type]="afficherMotDePasse ? 'text' : 'password'"
-                 [autocomplete]="activation || inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="activation || inscription ? 15 : null" required>
+          <input id="secret" #secret [disabled]="studio" [type]="afficherMotDePasse ? 'text' : 'password'"
+                 [autocomplete]="inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="inscription ? 15 : null" required>
           <button type="button" (click)="afficherMotDePasse = !afficherMotDePasse">
             {{ afficherMotDePasse ? 'Masquer' : 'Afficher' }}
           </button>
         </div>
       </div>
 
-      @if (activation || inscription) { <p>Choisis un mot de passe unique de 15 à 128 caractères.</p> }
+      @if (inscription) { <p>Choisis un mot de passe unique de 15 à 128 caractères.</p> }
       @if (erreur) { <p role="alert">{{ erreur }}</p> }
       @if (message) { <p role="status">{{ message }}</p> }
-      <button type="submit" [disabled]="enCours()">{{ activation ? 'Activer et ouvrir le Studio' : inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
+      <button type="submit" [disabled]="enCours()">{{ studio ? 'Ouvrir le Studio' : inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
 
     <button class="espace" type="button" [disabled]="enCours()"
               (click)="secret.value = ''; invitation.value = ''; changerEspace()">

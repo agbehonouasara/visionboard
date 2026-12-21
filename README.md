@@ -57,17 +57,15 @@ Tu peux reprendre un brouillon pendant la session, ouvrir le dernier tableau, re
 
 ## Studio Admin
 
-### Activer le compte séparé
+### Connexion au Studio par code
 
-Cette opération se fait une seule fois sur la machine qui héberge le serveur. Elle conserve le compte utilisateur et ses tableaux.
+1. Si le fichier privé `activation-admin.txt` est absent, lance `npm run invitation` à la racine du projet.
+2. Ouvre [Studio Admin](http://localhost:4200/#admin) ou clique sur **Studio Admin** depuis la connexion.
+3. Copie le code depuis `%USERPROFILE%\.visionboard\activation-admin.txt` sous Windows et clique sur **Ouvrir le Studio**. Aucune adresse ni aucun mot de passe à saisir.
 
-1. Si tu n’as pas encore de code, ouvre un deuxième terminal à la racine du projet et lance `npm run invitation`.
-2. Ouvre le fichier `activation-admin.txt` indiqué dans le terminal. Garde son contenu privé.
-3. Va dans [Studio Admin](http://localhost:4200/#admin) ou clique sur **Studio Admin** depuis la connexion.
-4. Choisis **Activer mon compte admin**, vérifie l’adresse `admin@visionboard.local`, colle le code et choisis un mot de passe de 15 à 128 caractères.
-5. Valide pour créer le compte et entrer dans le Studio. Pour les connexions suivantes, utilise simplement l’adresse et le mot de passe.
+Le serveur ouvre le compte dédié `admin@visionboard.local` et le crée au premier accès. Le code est réutilisable pendant 24 h. Le serveur accepte 5 à 7 caractères ASCII (lettres, chiffres, tiret et tiret bas) et génère 7 caractères à chaque renouvellement. Si le serveur était arrêté à l’expiration, il renouvelle le fichier au démarrage.
 
-Le code expire après 24 heures et le serveur supprime le fichier après activation. Pour remplacer un code inutilisé, lance `npm run invitation -- --renouveler`. La commande `npm run admin -- adresse@example.com` change le rôle d’un compte existant. Elle est réservée au cas où tu souhaites promouvoir ce compte. Voir les [précautions d’administration](serveur/README.md#administration).
+Garde le fichier privé. Toute personne qui connaît le code peut accéder au Studio. Pour le changer immédiatement, lance `npm run invitation -- --renouveler`. Le changement concerne les nouvelles connexions. Les sessions ouvertes restent actives jusqu’à la déconnexion, leur expiration ou un redémarrage du serveur.
 
 ### Gérer la plateforme
 
@@ -143,7 +141,7 @@ Sous Windows, colle `%USERPROFILE%\.visionboard` dans la barre d’adresse de l�
 | `tableau-….json.versions.json` | Historique des versions sauvegardées |
 | `messages.json` | Conversations avec l’assistance |
 | `medias.json` | Médias de la bibliothèque partagée |
-| `activation-admin.txt` | Code temporaire d’activation du compte administrateur |
+| `activation-admin.txt` | Code de connexion au Studio renouvelé toutes les 24 h |
 
 Les photos sont encodées en base64, sans chiffrement. La requête de sauvegarde est limitée à **32 Mio**, soit un peu moins de 24 Mio de photos par tableau après prise en compte de l’encodage et des autres données. Si l’enregistrement dépasse la limite, réduis la taille des images avant de les importer.
 

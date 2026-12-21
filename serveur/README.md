@@ -31,12 +31,15 @@ Les fonctions ouvrir, lire et fermer sont dans sessions.mjs.
 
 ## Administration
 
-1. Crée ton compte et vérifie que tu peux te connecter.
-2. Arrête le serveur avec Ctrl+C.
-3. Exécute `npm run admin -- ton-adresse@example.com` avec l’adresse de ton compte.
-4. Relance `npm start` et reconnecte-toi.
+### Connexion au Studio par code
 
-Ne promeus pas un compte sur la seule base de son adresse. Les e-mails ne sont pas vérifiés.
+1. Si le fichier privé `activation-admin.txt` est absent, lance `npm run invitation` à la racine du projet.
+2. Ouvre [Studio Admin](http://localhost:4200/#admin) ou clique sur **Studio Admin** depuis la connexion.
+3. Copie le code depuis `%USERPROFILE%\.visionboard\activation-admin.txt` sous Windows et clique sur **Ouvrir le Studio**. Aucune adresse ni aucun mot de passe à saisir.
+
+Le serveur ouvre le compte dédié `admin@visionboard.local` et le crée au premier accès. Le code est réutilisable pendant 24 h. Le serveur accepte 5 à 7 caractères ASCII (lettres, chiffres, tiret et tiret bas) et génère 7 caractères à chaque renouvellement. Si le serveur était arrêté à l’expiration, il renouvelle le fichier au démarrage.
+
+Garde le fichier privé. Toute personne qui connaît le code peut accéder au Studio. Pour le changer immédiatement, lance `npm run invitation -- --renouveler`. Le changement concerne les nouvelles connexions. Les sessions ouvertes restent actives jusqu’à la déconnexion, leur expiration ou un redémarrage du serveur.
 
 ## Tests et limites
 
@@ -56,9 +59,3 @@ Dans le Studio Admin, ouvre « Messagerie » puis « Compte et tableaux » ou re
 Les archives contiennent les images et augmentent l’espace disque utilisé. Elles sont sur le même disque que les tableaux. Elles ne protègent pas contre la perte du disque. Conserve une sauvegarde indépendante du dossier privé. Les conversations sont dans messages.json et les images de la bibliothèque dans medias.json. Seuls les médias explicitement ajoutés à la bibliothèque sont partagés.
 
 Les modèles masqués sont retirés des nouveaux projets. Les tableaux déjà créés restent modifiables.
-
-## Créer un compte Studio Admin séparé
-
-Lance `npm run invitation` puis ouvre http://localhost:4200/#admin et choisis « Activer mon compte admin ». Copie le code du fichier personnel indiqué dans le terminal et choisis un mot de passe de 15 à 128 caractères. Le code est valable 24 h et supprimé après activation. Pour remplacer un code inutilisé, lance `npm run invitation -- --renouveler`.
-
-Le compte admin@visionboard.local est créé à l’activation. Les comptes existants conservent leurs rôles.

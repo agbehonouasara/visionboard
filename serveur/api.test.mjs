@@ -143,7 +143,13 @@ test('Comptes, persistance, sessions et droits', async t => {
   base.donnees.comptes[0].role = 'admin';
   base.sauvegarder(base.donnees);
   await demarrer();
-  assert.equal((await requete('connexion', profil)).role, 'admin');
+  await requete('connexion', profil, 401);
+  const invitation = join(dossier, 'activation-admin.txt');
+  const activation = { code: 'A_9-z' };
+  await requete('activation', activation, 403);
+  writeFileSync(invitation, activation.code);
+  await requete('activation', { code: 'bbbbb' }, 403);
+  assert.equal((await requete('activation', activation)).role, 'admin');
   await requete('titre', { titre: 'Test' });
   assert.equal(stockage(dossier).donnees.titre, 'Test');
   await requete('profil', {}, 403);
@@ -185,17 +191,16 @@ test('Comptes, persistance, sessions et droits', async t => {
   await requete('admin/utilisateur', { email: autre.email, nom: 'Test', suspendu: false });
   await requete('connexion', autre);
   await requete('connexion', { ...autre, studio: true }, 403);
-  const invitation = join(dossier, 'activation-admin.txt');
-  const activation = { email: 'admin@visionboard.local', motDePasse: 'mot de passe de test unique', code: 'a'.repeat(48) };
-  await requete('inscription', activation, 403);
-  await requete('activation', activation, 403);
-  writeFileSync(invitation, activation.code);
-  await requete('activation', { ...activation, code: 'b'.repeat(48) }, 403);
+  const ancien = { email: 'admin@visionboard.local', motDePasse: 'mot de passe de test unique' };
+  await requete('inscription', ancien, 403);
+  await requete('connexion', ancien, 403);
   assert.equal((await requete('activation', activation)).role, 'admin');
-  assert.equal(existsSync(invitation), false);
   await requete('admin/vue');
+  await requete('deconnexion');
+  writeFileSync(invitation, 'AB_1234');
   await requete('activation', activation, 403);
-  assert.equal((await requete('connexion', { ...activation, studio: true })).role, 'admin');
+  await requete('activation', { code: 'AB_1234' });
+  await requete('admin/vue');
   assert.equal((await requete('connexion', autre)).role, 'user');
 });
 import { creerGestionSessions } from './sessions.mjs';
@@ -217,4 +222,34 @@ test('Sessions indépendantes, fermeture et expiration après une heure sans con
   assert.equal(sessions.lire(autre).role, 'user');
   t.mock.timers.tick(3600000);
   assert.equal(sessions.lire(autre), undefined);
+});
+
+import { creerCode, invitationValide, suivreInvitation, dureeCode } from './code-admin.mjs';
+import { statSync } from 'node:fs';
+
+test('Code admin de 5 à 7 octets et rotation après 24 h', t => {
+  const dossier = mkdtempSync(join(tmpdir(), 'vb-code-'));
+  const fichier = join(dossier, 'activation-admin.txt');
+  t.after(() => {
+    if (existsSync(fichier)) unlinkSync(fichier);
+    rmdirSync(dossier);
+  });
+  for (const code of ['1234', '12345', 'Ab_123', 'Ab-1234', '12345678']) {
+    writeFileSync(fichier, code);
+    assert.equal(invitationValide(fichier, code), code.length >= 5 && code.length <= 7);
+  }
+  creerCode(fichier, true);
+  const premier = readFileSync(fichier, 'utf8');
+  assert.equal(Buffer.byteLength(premier), 7);
+  const debut = Math.ceil(statSync(fichier).mtimeMs);
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: debut });
+  const arreter = suivreInvitation(fichier);
+  try {
+    t.mock.timers.tick(dureeCode - 2);
+    assert.equal(invitationValide(fichier, premier), true);
+    t.mock.timers.tick(2);
+    assert.notEqual(readFileSync(fichier, 'utf8'), premier);
+  } finally {
+    arreter();
+  }
 });
