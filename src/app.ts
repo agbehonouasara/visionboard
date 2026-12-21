@@ -14,8 +14,8 @@ import { Admin } from './admin/admin';
 })
 export class App {
   aide = false;
-  connexionDemandee = false;
-  transitionTerminee = false;
+  connexionDemandee = location.hash === '#admin';
+  transitionTerminee = this.connexionDemandee;
   espace: 'user' | 'admin' | null = null;
   titre = 'Mon vision board';
   erreur = signal('');
@@ -25,7 +25,7 @@ export class App {
   private rappel?: number;
 
   async ngOnInit() {
-    if (!cleSession()) return;
+    if (!cleSession() || location.hash === '#admin') return;
     this.verification.set(true);
     await this.verifierSession();
     this.verification.set(false);

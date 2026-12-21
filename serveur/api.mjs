@@ -3,7 +3,7 @@ import { creerGestionSessions } from './sessions.mjs';
 import { createServer } from 'node:http';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
@@ -70,6 +70,13 @@ export function stockage(repertoire) {
 
 async function empreinte(motDePasse, sel) {
   return deriver(motDePasse, sel, 64, { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 });
+}
+
+function invitationValide(fichier, code) {
+  if (typeof code !== 'string' || !/^[0-9a-f]{48}$/.test(code) || !existsSync(fichier)) return false;
+  if (Date.now() - statSync(fichier).mtimeMs >= 24 * 60 * 60 * 1000) return false;
+  const attendu = readFileSync(fichier);
+  return attendu.length === 48 && timingSafeEqual(attendu, Buffer.from(code));
 }
 
 export function creerServeur(repertoire = dossier) {
@@ -190,13 +197,18 @@ export function creerServeur(repertoire = dossier) {
         sauvegarder({ ...donnees, titre: corps.titre.trim() });
         return envoyer(200, { titre: donnees.titre });
       }
-      if (!['/api/inscription', '/api/connexion'].includes(req.url)) return envoyer(404);
+      if (!['/api/inscription', '/api/connexion', '/api/activation'].includes(req.url)) return envoyer(404);
       const { email, motDePasse } = corps;
       if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
           || typeof motDePasse !== 'string' || motDePasse.length > 128) return envoyer(400);
       const adresse = email.toLowerCase();
       const inscription = req.url === '/api/inscription';
-      if (inscription && [...motDePasse].length < 15) return envoyer(400);
+      const activation = req.url === '/api/activation';
+      const invitation = join(repertoire, 'activation-admin.txt');
+      const adresseAdmin = 'admin@visionboard.local';
+      if ((inscription || activation) && [...motDePasse].length < 15) return envoyer(400);
+      if (inscription && adresse === adresseAdmin) return envoyer(403);
+      if (activation && (adresse !== adresseAdmin || !invitationValide(invitation, corps.code))) return envoyer(403);
 
       for (const [cle, limite] of tentatives) {
         if (limite.fin <= maintenant) tentatives.delete(cle);
@@ -207,11 +219,24 @@ export function creerServeur(repertoire = dossier) {
       tentatives.set(adresse, limite);
 
       const compte = donnees.comptes.find(c => c.email === adresse);
-      const sel = inscription ? aleatoire() : compte?.sel ?? selFictif;
+      const sel = inscription || activation ? aleatoire() : compte?.sel ?? selFictif;
       let hash;
       calculs++;
       try { hash = await empreinte(motDePasse, sel); }
       finally { calculs--; }
+
+      if (activation) {
+        // Vérifier à nouveau après le calcul du mot de passe, avant toute écriture.
+        if (donnees.comptes.some(c => c.email === adresse) || !invitationValide(invitation, corps.code)) {
+          return envoyer(403);
+        }
+        const admin = { email: adresse, role: 'admin', sel, empreinte: hash.toString('hex') };
+        sauvegarder({ ...donnees, comptes: [...donnees.comptes, admin] });
+        unlinkSync(invitation);
+        sessions.fermer(id);
+        const idSession = sessions.ouvrir(admin);
+        return envoyer(200, { idSession, role: 'admin', titre: donnees.titre });
+      }
 
       if (inscription) {
         // Même réponse si l’adresse existe déjà. Aucun compte n’est écrasé.
@@ -223,7 +248,7 @@ export function creerServeur(repertoire = dossier) {
       }
       if (!compte || !timingSafeEqual(hash, Buffer.from(compte.empreinte, 'hex'))) return envoyer(401);
       const actuel = donnees.comptes.find(c => c.email === adresse);
-      if (actuel.suspendu) return envoyer(403);
+      if (actuel.suspendu || (corps.studio === true && actuel.role !== 'admin')) return envoyer(403);
       tentatives.delete(adresse);
       sessions.fermer(id);
       const idSession = sessions.ouvrir(compte);

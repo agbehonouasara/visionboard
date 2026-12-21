@@ -481,3 +481,9 @@ section .pluie span { scale: -1 1; }
 }
 
 button:disabled { opacity: .65; cursor: wait; }
+
+.studio aside { background: #191c17; color: #ecd7b9; }
+.studio aside button { background: #39291e; color: #ecd7b9; border-color: currentColor; }
+.studio .illustration, .studio .pluie { display: none; }
+.studio button[type="submit"] { background: #191c17; color: #ecd7b9; }
+form button.espace { background: transparent; color: #392721; text-decoration: underline; border: none; }

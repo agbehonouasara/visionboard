@@ -22,7 +22,7 @@ export async function api(action: string, donnees: object = {}) {
 
   if (!reponse.ok) throw reponse.status;
   const resultat = await reponse.json();
-  if (action === 'connexion') sessionStorage.setItem('visionboard.session', resultat.idSession);
+  if (action === 'connexion' || action === 'activation') sessionStorage.setItem('visionboard.session', resultat.idSession);
   if (action === 'deconnexion') sessionStorage.removeItem('visionboard.session');
   return resultat;
 }

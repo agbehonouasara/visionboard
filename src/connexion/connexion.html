@@ -1,4 +1,4 @@
-<main [class.inscription]="inscription">
+<main [class.studio]="studio" [class.inscription]="inscription">
   <aside>
     <div class="pluie" aria-hidden="true">
       @for (motif of autocollants; track $index; let i = $index) {
@@ -10,9 +10,9 @@
       <div class="carte"><div class="paysage"></div></div>
       <div class="note">Mes rêves,<br>à mon rythme.</div>
     </div>
-    <h2>{{ inscription ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}</h2>
-    <button type="button" [disabled]="enCours()" (click)="secret.value = ''; changerMode(); email.focus()">
-      {{ inscription ? 'Se connecter' : 'Créer un compte' }}
+    <h2>{{ studio ? 'Studio Admin' : inscription ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}</h2>
+    <button type="button" [disabled]="enCours()" (click)="secret.value = ''; invitation.value = ''; changerMode(); email.value = studio ? 'admin@visionboard.local' : email.value; email.focus()">
+      {{ studio ? (activation ? 'J’ai déjà activé mon compte' : 'Activer mon compte admin') : inscription ? 'Se connecter' : 'Créer un compte' }}
     </button>
   </aside>
 
@@ -23,32 +23,41 @@
               [style.animation-delay.s]="-((i * 17) % 75)"></span>
       }
     </div>
-    <form (submit)="$event.preventDefault(); envoyer(email.value, secret)"
+    <form (submit)="$event.preventDefault(); envoyer(email.value, secret, invitation.value)"
           (input)="erreur = ''; message = ''">
-      <div class="marque">VISION BOARD / Mon univers</div>
-      <h1 aria-live="polite">{{ inscription ? 'Inscription' : 'Connexion' }}</h1>
-      <p>{{ inscription ? 'Crée ton profil pour commencer ton tableau.' : 'Bienvenue ! Un espace pour imaginer ton avenir.' }}</p>
+      <div class="marque">VISION BOARD / {{ studio ? 'Studio Admin' : 'Mon univers' }}</div>
+      <h1 aria-live="polite">{{ activation ? 'Activation' : inscription ? 'Inscription' : 'Connexion' }}</h1>
+      <p>{{ activation ? 'Utilise le code privé du fichier activation-admin.txt.' : studio ? 'Accès réservé à l’administration.' : inscription ? 'Crée ton profil pour commencer ton tableau.' : 'Bienvenue ! Un espace pour imaginer ton avenir.' }}</p>
 
       <label for="email">Adresse e-mail</label>
       <input id="email" type="email" #email autocomplete="username" required
-             placeholder="prenom@example.com">
+             [value]="studio ? 'admin@visionboard.local' : ''" [readOnly]="activation" placeholder="prenom@example.com">
+
+      <div [hidden]="!activation">
+        <label for="invitation">Code d’activation</label>
+        <input id="invitation" #invitation type="password" autocomplete="off" [disabled]="!activation" [required]="activation">
+      </div>
 
       <div>
         <label for="secret">Mot de passe</label>
         <div class="secret">
           <input id="secret" #secret [type]="afficherMotDePasse ? 'text' : 'password'"
-                 [autocomplete]="inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="inscription ? 15 : null" required>
+                 [autocomplete]="activation || inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="activation || inscription ? 15 : null" required>
           <button type="button" (click)="afficherMotDePasse = !afficherMotDePasse">
             {{ afficherMotDePasse ? 'Masquer' : 'Afficher' }}
           </button>
         </div>
       </div>
 
-      @if (inscription) { <p>Choisis un mot de passe unique de 15 à 128 caractères.</p> }
+      @if (activation || inscription) { <p>Choisis un mot de passe unique de 15 à 128 caractères.</p> }
       @if (erreur) { <p role="alert">{{ erreur }}</p> }
       @if (message) { <p role="status">{{ message }}</p> }
-      <button type="submit" [disabled]="enCours()">{{ inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
+      <button type="submit" [disabled]="enCours()">{{ activation ? 'Activer et ouvrir le Studio' : inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
 
+    <button class="espace" type="button" [disabled]="enCours()"
+              (click)="secret.value = ''; invitation.value = ''; changerEspace()">
+        {{ studio ? 'Retour à l’espace utilisateur' : 'Studio Admin' }}
+      </button>
     </form>
   </section>
 </main>

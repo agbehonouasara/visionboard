@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs';
+import { existsSync, writeFileSync, mkdtempSync, readdirSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { creerServeur, stockage } from './api.mjs';
@@ -17,7 +17,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   t.after(async () => {
     if (serveur.listening) await arreter();
     for (const nom of readdirSync(dossier)) {
-      if (/^tableau-[a-f0-9]{64}\.json(\.versions\.json)?$/.test(nom) || ['messages.json', 'medias.json'].includes(nom)) unlinkSync(join(dossier, nom));
+      if (/^tableau-[a-f0-9]{64}\.json(\.versions\.json)?$/.test(nom) || ['activation-admin.txt', 'messages.json', 'medias.json'].includes(nom)) unlinkSync(join(dossier, nom));
     }
     unlinkSync(fichier);
     rmdirSync(dossier);
@@ -32,7 +32,7 @@ test('Comptes, persistance, sessions et droits', async t => {
     assert.equal(reponse.status, code, route);
     assert.equal(reponse.headers.has('set-cookie'), false);
     const resultat = await reponse.json();
-    if (route === 'connexion' && reponse.ok) {
+    if (['connexion', 'activation'].includes(route) && reponse.ok) {
       assert.match(resultat.idSession, /^[a-f0-9]{64}$/);
       autorisation = 'Bearer ' + resultat.idSession;
     }
@@ -184,6 +184,19 @@ test('Comptes, persistance, sessions et droits', async t => {
   autorisation = admin;
   await requete('admin/utilisateur', { email: autre.email, nom: 'Test', suspendu: false });
   await requete('connexion', autre);
+  await requete('connexion', { ...autre, studio: true }, 403);
+  const invitation = join(dossier, 'activation-admin.txt');
+  const activation = { email: 'admin@visionboard.local', motDePasse: 'mot de passe de test unique', code: 'a'.repeat(48) };
+  await requete('inscription', activation, 403);
+  await requete('activation', activation, 403);
+  writeFileSync(invitation, activation.code);
+  await requete('activation', { ...activation, code: 'b'.repeat(48) }, 403);
+  assert.equal((await requete('activation', activation)).role, 'admin');
+  assert.equal(existsSync(invitation), false);
+  await requete('admin/vue');
+  await requete('activation', activation, 403);
+  assert.equal((await requete('connexion', { ...activation, studio: true })).role, 'admin');
+  assert.equal((await requete('connexion', autre)).role, 'user');
 });
 import { creerGestionSessions } from './sessions.mjs';
 
