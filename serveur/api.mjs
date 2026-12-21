@@ -169,11 +169,11 @@ export function creerServeur(repertoire = dossier) {
         }
 
         const { id, titre, photos, miniature, theme, annee, decor } = corps;
-        if (decor !== undefined && (!emplacementValide(decor) || decor.url || decor.nom)) return envoyer(400);
+        if (decor !== undefined && (!emplacementValide(decor) || decor.url || (theme === 'souvenir' ? decor.nom.length > 120 : decor.nom))) return envoyer(400);
 
         if (annee !== undefined && (typeof annee !== 'string' || !/^[1-9][0-9]{3}$/.test(annee))) return envoyer(400);
         if (theme !== undefined && theme !== 'libre' &&
-            (!annee || !['mosaique', 'carnet', 'coeur'].includes(theme))) return envoyer(400);
+            (!annee || !['mosaique', 'carnet', 'coeur', 'souvenir'].includes(theme))) return envoyer(400);
         if (miniature !== undefined && (typeof miniature !== 'string' || miniature.length > 700000 ||
             !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(miniature))) return envoyer(400);
         if (typeof titre !== 'string' || !titre.trim() || titre.length > 60 ||

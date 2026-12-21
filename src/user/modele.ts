@@ -5,8 +5,13 @@ export const themes = [
   { id: 'libre', nom: 'Canevas libre', fond: '#F8F0E3', couleurs: ['#F2D8DD', '#DCA3B1', '#A77C78'] },
   { id: 'mosaique', nom: 'Mosaïque', fond: '#eee1d0', couleurs: ['#a78d72','#d2bda5','#746357','#e6d9cd','#969f90'] },
   { id: 'carnet', nom: 'Carnet étoilé', fond: '#435642', couleurs: ['#849477','#b39b78','#667662','#d7c594','#8d735e'] },
-  { id: 'coeur', nom: 'Cœur de rêve', fond: '#f6e8df', couleurs: ['#93b7b7','#d59a98','#e2c6af','#835356','#708778'] }
+  { id: 'coeur', nom: 'Cœur de rêve', fond: '#f6e8df', couleurs: ['#93b7b7','#d59a98','#e2c6af','#835356','#708778'] },
+  { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1', couleurs: ['#526759','#9aaec0','#94705c','#7a5159','#373738'] }
 ];
+
+export function hauteurModele(theme: string) {
+  return theme === 'souvenir' ? 400 : 900;
+}
 
 export type Theme = typeof themes[number];
 
@@ -26,6 +31,13 @@ function grille(lignes: number[][]) {
 }
 
 export function disposition(theme: string) {
+  if (theme === 'souvenir') return [
+    { x: 82, y: 82, largeur: 145, hauteur: 177, angle: 6 },
+    { x: 400, y: 102, largeur: 104, hauteur: 119, angle: 8 },
+    { x: 101, y: 267, largeur: 112, hauteur: 68, angle: -14 },
+    { x: 384, y: 265, largeur: 103, hauteur: 70, angle: 6 },
+    { x: 334, y: 51, largeur: 126, hauteur: 81, angle: 14 }
+  ];
   if (theme === 'mosaique') return grille([
     [145, 145, 115, 160, 180], [190, 185, 140, 155, 120],
     [155, 130, 205, 265], [150, 200, 125, 150, 125],
@@ -47,10 +59,10 @@ export function disposition(theme: string) {
 }
 
 // Les cases ajoutées après celles du modèle sont libres de se superposer.
-export function cadrePour(base: ReturnType<typeof disposition>, id: number) {
+export function cadrePour(base: ReturnType<typeof disposition>, id: number, hauteur = 900) {
   if (base[id]) return base[id];
   const n = id - base.length;
-  return { x: 25 + (n * 157) % 420, y: 30 + (n * 229) % 690, largeur: 150, hauteur: 170, angle: 0 };
+  return { x: 25 + (n * 157) % 420, y: 30 + (n * 229) % (hauteur - 210), largeur: 150, hauteur: 170, angle: 0 };
 }
 
 @Component({
@@ -77,6 +89,13 @@ export class Modele {
   private geste?: { photo: Photo; x: number; y: number; gauche: number; haut: number };
   private deplace = false;
 
+  get souvenir() { return this.theme.id === 'souvenir'; }
+  get hauteur() { return hauteurModele(this.theme.id); }
+  get lignes() {
+    const texte = this.decor?.nom || 'Découvrir de nouveaux horizons, collectionner les petits bonheurs et garder du temps pour créer.';
+    return texte.split('\n').flatMap(ligne => ligne.match(/.{1,28}(?:\s|$)|.{1,28}/gu) ?? ['']).slice(0, 5);
+  }
+
   get cadres() {
     const base = disposition(this.theme.id);
     // Le numéro de case reste stable même si une autre case est supprimée.
@@ -84,7 +103,7 @@ export class Modele {
       ? this.photos.map((p, i) => p.caseId ?? i)
       : base.map((_, i) => i);
     return ids.map((id, index) => ({
-      ...cadrePour(base, id), id, index, plan: this.photos[index]?.plan ?? 0
+      ...cadrePour(base, id, this.hauteur), id, index, plan: this.photos[index]?.plan ?? 0
     })).sort((a,b) => a.plan - b.plan);
   }
 
@@ -111,7 +130,7 @@ export class Modele {
     const cadre = svg.getBoundingClientRect();
     this.deplace = true;
     geste.photo.x = Math.max(0, Math.min(100 - largeur / 6, geste.gauche + dx * 100 / cadre.width));
-    geste.photo.y = Math.max(0, Math.min(100 - hauteur / 9, geste.haut + dy * 100 / cadre.height));
+    geste.photo.y = Math.max(0, Math.min(100 - hauteur * 100 / this.hauteur, geste.haut + dy * 100 / cadre.height));
   }
 
   fin() {

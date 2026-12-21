@@ -74,7 +74,8 @@ export async function creerMiniature(photos: Photo[], largeur: number, hauteur: 
 export async function miniatureModele(svg: SVGSVGElement, photos: Photo[]) {
   const copie = svg.cloneNode(true) as SVGSVGElement;
   copie.setAttribute('width', '600');
-  copie.setAttribute('height', '900');
+  const hauteur = svg.viewBox.baseVal.height;
+  copie.setAttribute('height', String(hauteur));
   copie.querySelectorAll('[data-edition]').forEach(element => element.remove());
   copie.querySelectorAll('image').forEach(image => {
     image.setAttribute('href', photos[Number(image.getAttribute('data-index'))].url!);
@@ -83,8 +84,8 @@ export async function miniatureModele(svg: SVGSVGElement, photos: Photo[]) {
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copie));
   await image.decode();
   const toile = document.createElement('canvas');
-  toile.width = 400;
-  toile.height = 600;
-  toile.getContext('2d')!.drawImage(image, 0, 0, 400, 600);
+  toile.width = hauteur < 600 ? 600 : 400;
+  toile.height = toile.width * hauteur / 600;
+  toile.getContext('2d')!.drawImage(image, 0, 0, toile.width, toile.height);
   return toile.toDataURL('image/jpeg', 0.82);
 }

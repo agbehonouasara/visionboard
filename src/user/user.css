@@ -256,3 +256,7 @@ dialog img { width: min(72vw, 520px); max-height: 65vh; }
 .calques { display: flex; gap: 8px; overflow-x: auto; padding: 6px; }
 .calques button { white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 article.graphique, .graphique .photo { background: transparent; box-shadow: none; }
+
+.modeles .paysage { grid-column: 1 / -1; width: min(100%, 520px); justify-self: center; }
+.portrait.paysage { max-width: 1030px; }
+.reglages textarea { display: block; max-width: 100%; font: 15px Georgia, serif; padding: 8px; border: 1px solid #dca3b1; border-radius: 8px; }

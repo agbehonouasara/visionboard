@@ -4,7 +4,7 @@ import { Component, Input, signal, HostListener, ChangeDetectorRef, inject } fro
 import { api } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
-import { Modele, themes, disposition, cadrePour } from './modele';
+import { Modele, themes, disposition, hauteurModele, cadrePour } from './modele';
 import { creerMiniature, miniatureModele, Photo } from './miniature';
 
 interface Profil {
@@ -178,6 +178,7 @@ export class User {
   choix = themes[0];
   cible?: Photo;
   decor: Photo = { nom: '', x: 50, y: 50, angle: 0 };
+  get hauteur() { return hauteurModele(this.theme.id); }
   get estDecor() { return this.selection === this.decor; }
 
   nouveau() {
@@ -240,7 +241,7 @@ export class User {
       this.annee = this.anneeChoisie;
       photos = disposition(this.theme.id).map((c, caseId) => ({
         caseId,
-        nom: '', angle: 0, x: c.x / 6, y: c.y / 9
+        nom: '', angle: 0, x: c.x / 6, y: c.y * 100 / this.hauteur
       }));
     }
     this.voirMedias = false;
@@ -380,10 +381,10 @@ export class User {
 
   reinitialiser(photo: Photo) {
     const cadre = photo.caseId === undefined ? null
-      : cadrePour(disposition(this.theme.id), photo.caseId);
+      : cadrePour(disposition(this.theme.id), photo.caseId, this.hauteur);
     if (cadre) {
       photo.x = cadre.x / 6;
-      photo.y = cadre.y / 9;
+      photo.y = cadre.y * 100 / this.hauteur;
     } else if (photo === this.decor) {
       photo.x = 50;
       photo.y = 50;
@@ -412,8 +413,8 @@ export class User {
     const ids = new Set(this.photos.map(photo => photo.caseId));
     let caseId = 0;
     while (ids.has(caseId)) caseId++;
-    const cadre = cadrePour(disposition(this.theme.id), caseId);
-    const photo = { caseId, nom: '', angle: 0, x: cadre.x / 6, y: cadre.y / 9 };
+    const cadre = cadrePour(disposition(this.theme.id), caseId, this.hauteur);
+    const photo = { caseId, nom: '', angle: 0, x: cadre.x / 6, y: cadre.y * 100 / this.hauteur };
     this.photos.push(photo);
     if (enregistrerAction) this.premierPlan(photo);
     return photo;

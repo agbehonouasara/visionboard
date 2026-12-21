@@ -66,7 +66,7 @@
       <h2>Choisis ta disposition</h2>
       <div class="modeles">
         @for (modele of themes; track modele.id) {
-          <button type="button" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
+          <button type="button" [class.paysage]="modele.id === 'souvenir'" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
             <app-modele aria-hidden="true" [theme]="modele" [annee]="anneeChoisie || '••••'"></app-modele>
             {{ modele.nom }}
           </button>
@@ -230,6 +230,12 @@
 
     @if (selection; as photo) {
       <div class="outils reglages">
+        @if (estDecor && theme.id === 'souvenir') {
+          <label>Ma fiche souvenir
+            <textarea #fiche rows="4" cols="28" maxlength="120" placeholder="Écris tes envies pour cette année…"
+                      [value]="decor.nom" (input)="decor.nom = fiche.value; modifier('fiche')"></textarea>
+          </label>
+        }
         @if (photo.type === 'texte') {
           <input type="text" #texteCalque aria-label="Texte du calque" maxlength="80" [value]="photo.nom">
           <button (click)="modifierTexte(photo, texteCalque.value)">Modifier le texte</button>
@@ -264,7 +270,7 @@
       <p class="aide">{{ theme.id === 'libre' ? 'Sélectionne une photo pour la tourner ou la retirer.' : 'Fais glisser une case pour la déplacer. Clique dessus pour la remplir ou la modifier.' }}</p>
     }
 
-    <section #zone [class.tableau]="theme.id === 'libre'" [class.portrait]="theme.id !== 'libre'" aria-label="Tableau de photos">
+    <section #zone [class.paysage]="theme.id === 'souvenir'" [class.tableau]="theme.id === 'libre'" [class.portrait]="theme.id !== 'libre'" aria-label="Tableau de photos">
       @if (theme.id !== 'libre') {
         <app-modele [theme]="theme" [annee]="annee" [photos]="photos" [selection]="selection"
                     [decor]="decor" (changement)="premierPlan($event)" [interactif]="true" (choisir)="choisirCase($event, casePhoto)"></app-modele>
