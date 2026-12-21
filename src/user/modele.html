@@ -1,21 +1,65 @@
-<svg viewBox="0 0 600 900" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
+<svg [attr.viewBox]="'0 0 600 ' + hauteur" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
   <rect width="600" height="900" [attr.fill]="theme.fond"/>
+  @if (souvenir) {
+    <defs>
+      <filter id="grainPapier" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+      <linearGradient id="metal" x2="85%" y2="100%">
+        <stop stop-color="#565755"/><stop offset=".35" stop-color="#fffdf2"/>
+        <stop offset=".56" stop-color="#646562"/><stop offset=".81" stop-color="#ede7d4"/>
+        <stop offset="1" stop-color="#3b3933"/>
+      </linearGradient>
+    </defs>
+    <path d="M37 54L48 44 179 45 183 43 314 46 441 43 541 45 546 50 554 51 555 125 561 133 559 239 547 247 548 342 533 357 378 356 370 359 244 355 51 359 38 351 40 270 47 263 49 156 37 151Z" fill="#d88e98"/>
+    <rect width="600" height="400" filter="url(#grainPapier)" opacity=".21"/>
+    <text x="300" y="31" font-size="26" font-style="italic" fill="#49352c">Carnet souvenir</text>
+    <g font-size="8" letter-spacing="2" font-family="monospace" fill="#473a33">
+      <text x="92" y="24">VISION BOARD</text><text x="511" y="24">N° {{ annee }}</text>
+      <text x="300" y="383">SOUVENIRS  ·  RÊVES  ·  PROJETS</text>
+    </g>
+    <g transform="rotate(-9 266 203)">
+      <rect x="162" y="90" width="207" height="230" fill="#c6d6e1"/>
+      @for (y of [109,121,133,145,157,169,181,193,205,217,229,241,253,265,277,289,301]; track y) {
+        <path [attr.d]="'M168 '+y+'h180'" stroke="#859aac" stroke-width=".55"/>
+      }
+    </g>
+    <g transform="rotate(-8 464 238)">
+      <rect x="389" y="213" width="140" height="50" fill="#888026"/>
+      <rect x="393" y="217" width="132" height="42" fill="none" stroke="#cbc16a" stroke-dasharray="2 2"/>
+      <path d="M398 249H512M512 217V259" stroke="#d8c575" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="520" y="242" font-size="12" fill="#fff3ba">✦</text>
+    </g>
+  }
+  @for (cadres of couches; track $index; let fond = $first) {
   @for (c of cadres; track c.index) {
     @let i = c.index;
     @let photo = photos[i];
-    <g [attr.transform]="transformation(photo, (photo ? photo.x*6 : c.x) + c.largeur/2, (photo ? photo.y*9 : c.y) + c.hauteur/2, c.angle)"
+    <g [attr.transform]="transformation(photo, (photo ? photo.x*6 : c.x) + c.largeur/2, (photo ? photo.y*hauteur/100 : c.y) + c.hauteur/2, c.angle)"
        (pointerdown)="debut($event, photo)" (pointermove)="glisser($event, c.largeur, c.hauteur)"
        (pointerup)="fin()" (pointercancel)="fin()"
        [class.case]="interactif" [attr.role]="interactif ? 'button' : null"
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="photo?.nom || 'Ajouter une photo dans la case ' + (i+1)"
        (click)="clic(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
+      @if (souvenir && !photo?.type) {
+        <rect [attr.x]="-c.largeur/2-4" [attr.y]="-c.hauteur/2-2" [attr.width]="c.largeur+13" [attr.height]="c.hauteur+24" fill="#38241d" opacity=".23"/>
+        <rect [attr.x]="-c.largeur/2-6" [attr.y]="-c.hauteur/2-6" [attr.width]="c.largeur+12" [attr.height]="c.hauteur+24" fill="#fffaf0"/>
+      }
       <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
             [attr.fill]="photo?.type ? 'transparent' : theme.couleurs[c.id % theme.couleurs.length]"/>
       @if (photo?.url) {
         <image [attr.href]="photo.url" [attr.data-index]="i"
                [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="photo.type ? 'xMidYMid meet' : 'xMidYMid slice'"/>
       } @else {
-        <text fill="white" font-size="38" y="12">+</text>
+        @if (souvenir) {
+          <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" filter="url(#grainPapier)" opacity=".21"/>
+          <circle r="16" stroke="#fffaf0" fill="none"/>
+        }
+        <text fill="white" [attr.font-size]="souvenir ? 24 : 38" [attr.y]="souvenir ? 8 : 12">+</text>
+      }
+      @if (souvenir && c.id === 4 && !photo?.type) {
+        <path d="M26 -34v-16a5 5 0 0 1 10 0v30a7 7 0 0 1-14 0v-24" fill="none" stroke="url(#metal)" stroke-width="2.7" stroke-linecap="round"/>
       }
       <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
             fill="transparent" [attr.stroke]="photo?.type ? 'none' : theme.fond" stroke-width="2"/>
@@ -25,14 +69,45 @@
       }
     </g>
   }
-  <g [attr.transform]="decor ? transformation(decor, decor.x * 6, decor.y * 9, 0) + ' translate(-300 -450)' : null"
+  @if (fond) {
+  <g [attr.transform]="decor ? transformation(decor, decor.x * 6, decor.y * hauteur/100, 0) + ' translate(-300 -' + hauteur/2 + ')' : null"
      [attr.pointer-events]="decor && selection === decor ? 'visiblePainted' : 'none'"
      [class.case]="decor && selection === decor"
      (pointerdown)="debut($event, decor)" (pointermove)="glisser($event)" (pointerup)="fin()" (pointercancel)="fin()">
-    @if (decor && selection === decor) {
+    @if (!souvenir && decor && selection === decor) {
       <rect data-edition="" x="100" y="290" width="400" height="300" fill="transparent" stroke="#ffda61" stroke-dasharray="8 5" stroke-width="3"/>
     }
     @switch (theme.id) {
+      @case ('souvenir') {
+        <g transform="rotate(-3 300 200)">
+          <rect x="207" y="77" width="202" height="259" fill="#493126" opacity=".21"/>
+          <rect x="202" y="72" width="202" height="259" fill="#f3e9db"/>
+          <rect x="202" y="72" width="202" height="259" filter="url(#grainPapier)" opacity=".14"/>
+          @for (y of [113,201,293]; track y) {
+            <circle cx="213" [attr.cy]="y" r="3.5" fill="#a2b3c2" stroke="#d7ccc1"/>
+          }
+          <g text-anchor="start" fill="#342e29">
+            <text x="230" y="100" font-family="monospace" font-size="8" letter-spacing="1">MES ENVIES</text>
+            <text x="228" y="137" font-style="italic" font-size="35">{{ annee }}</text>
+            <text x="231" y="170" font-family="monospace" font-size="8" letter-spacing="1.5">NOTE À MOI-MÊME</text>
+            @for (y of [180,200,220,240,260,280]; track y) {
+              <path [attr.d]="'M229 '+y+'h159'" stroke="#928477" stroke-width=".6"/>
+            }
+            @let notes = lignes;
+            @for (ligne of notes; track $index) {
+              <text x="231" [attr.y]="196 + $index*20" font-size="12" font-style="italic"
+                    [attr.textLength]="ligne.length > 21 ? 154 : null" lengthAdjust="spacingAndGlyphs">{{ ligne }}</text>
+            }
+          </g>
+          <g transform="translate(356 301) rotate(-13)" fill="none" stroke="#626db0">
+            <ellipse rx="32" ry="15"/><ellipse rx="29" ry="12"/>
+            <text y="3" stroke="none" fill="#626db0" font-size="9" letter-spacing="1">RÊVER</text>
+          </g>
+          @if (decor && selection === decor) {
+            <rect data-edition="" x="199" y="69" width="208" height="265" fill="transparent" stroke="#790e25" stroke-dasharray="5 3" stroke-width="2"/>
+          }
+        </g>
+      }
       @case ('mosaique') {
         <text x="302" y="467" font-size="106" font-style="italic" fill="#392721" opacity=".55">{{ annee }}</text>
         <text x="300" y="463" font-size="106" font-style="italic" fill="white">{{ annee }}</text>
@@ -68,4 +143,19 @@
       }
     }
   </g>
+  }
+  }
+  @if (souvenir) {
+    <g pointer-events="none">
+      @for (t of ['translate(47 85) rotate(-17)','translate(30 65) scale(.5)','translate(532 153) rotate(12) scale(1.35)','translate(557 134) scale(.7)']; track t) {
+        <path [attr.transform]="t" d="M0-15 4-4 15-4 6 3 9 14 0 7 -10 14 -6 3 -15-4 -4-4Z" fill="url(#metal)" stroke="#776f65" stroke-width=".5"/>
+      }
+      <g transform="translate(73 241)">
+        @for (a of [0,60,120,180,240,300]; track a) {
+          <ellipse [attr.transform]="'rotate('+a+')'" cy="-13" rx="8" ry="13" fill="#fffae5" stroke="#c6b89a"/>
+        }
+        <circle r="7" fill="#c89646"/><circle r="3" fill="#977239"/>
+      </g>
+    </g>
+  }
 </svg>

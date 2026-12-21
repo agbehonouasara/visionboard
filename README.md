@@ -30,7 +30,7 @@ Ouvre [Vision Board sur localhost](http://localhost:4200). Garde le terminal ouv
 
 > **Confirmer** masque les commandes de l’élément sélectionné. **Enregistrer le tableau** sauvegarde toute la composition sur le serveur. Pense à enregistrer avant d’actualiser la page, de fermer l’onglet ou de te déconnecter.
 
-### Les quatre dispositions
+### Les cinq dispositions
 
 | Disposition | Point de départ |
 | --- | --- |
@@ -38,10 +38,17 @@ Ouvre [Vision Board sur localhost](http://localhost:4200). Garde le terminal ouv
 | Mosaïque | Une grille de photos de différentes tailles |
 | Carnet étoilé | Des photos légèrement inclinées autour d’un médaillon sur fond vert |
 | Cœur de rêve | Une mosaïque avec un cœur central qui porte l’année |
+| Carnet souvenir | Un collage paysage sur papier rose, avec cinq photos inclinées et une fiche datée |
+
+Dans **Carnet souvenir**, clique sur **Modifier le décor** pour écrire ta note de 120 caractères maximum. Déplace la fiche, règle sa taille et son angle, puis clique sur **Confirmer**. Ajoute des autocollants par-dessus et enregistre le tableau.
 
 Les modèles restent modifiables. Tu peux déplacer le décor, changer sa taille et son orientation, ajouter des cases ou retirer les cases vides. Si tu retires une photo, tu peux conserver sa case pour y placer une autre image.
 
 ### Outils de l’éditeur
+
+Utilise **Afficher les outils** ou **Masquer les outils** pour ouvrir ou replier le panneau de gauche. Sur mobile, il est fermé au départ. Les actions du tableau restent disponibles lorsque le panneau est replié.
+
+Dans **Créer mon autocollant**, dessine au pinceau ou importe une image et gomme les parties à rendre transparentes. Le damier ne sera pas visible sur le tableau. Donne un nom au motif puis clique sur **Ajouter au tableau**. Enregistre le tableau pour conserver ce calque ou télécharge le PNG pour le réutiliser ailleurs. Le brouillon de l’atelier disparaît en quittant l’éditeur.
 
 - **Photos** — importe plusieurs images depuis ton appareil ou remplis les cases une par une. Déplace les éléments par glisser-déposer, redimensionne-les et règle leur rotation de 0 à 360°.
 - **Texte, stickers et formes** — ajoute une phrase, un symbole ou une forme pour personnaliser le tableau.

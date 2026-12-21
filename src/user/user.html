@@ -158,7 +158,21 @@
 
     </header>
     <div [attr.inert]="occupe() ? '' : null">
-    <section class="bloc creation-outils">
+    <div class="outils commandes">
+      <button #boutonOutils class="retour" aria-controls="panneau-creation" [attr.aria-expanded]="outilsVisibles"
+              (click)="outilsVisibles = !outilsVisibles">
+        {{ outilsVisibles ? '‹ Masquer les outils' : '☰ Afficher les outils' }}
+      </button>
+      <button [disabled]="!position" (click)="parcourir(-1)">↶ Annuler</button>
+      <button [disabled]="position >= historique.length - 1" (click)="parcourir(1)">↷ Rétablir</button>
+      <button (click)="outil = outilsVisibles && outil === 'Calques' ? '' : 'Calques'; outilsVisibles = true">Calques</button>
+      <button [disabled]="!modifie || !nom.trim()" (click)="enregistrer(zone)">Enregistrer le tableau</button>
+    </div>
+    <div class="espace-edition" [class.ouvert]="outilsVisibles">
+    <aside id="panneau-creation" class="bloc creation-outils" [hidden]="!outilsVisibles"
+           (keydown.escape)="outilsVisibles = false; boutonOutils.focus()">
+      <button class="fermer-outils" aria-label="Fermer les outils de création"
+              (click)="outilsVisibles = false; boutonOutils.focus()">×</button>
       <h2>Outils de création</h2>
       <div class="outils">
         <button (click)="champ.click()">Images</button>
@@ -167,7 +181,10 @@
                   (click)="outil = outil === choixOutil ? '' : choixOutil">{{ choixOutil }}</button>
         }
         <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button>
+        <button class="creer-sticker" [attr.aria-pressed]="outil === 'Atelier'"
+                (click)="outil = outil === 'Atelier' ? '' : 'Atelier'">✎ Créer mon autocollant</button>
       </div>
+      <app-atelier [hidden]="outil !== 'Atelier'" (ajout)="ajouterElement('sticker', $event.nom, $event.url)" />
       @if (outil === 'Texte' || outil === 'Formes') {
         <label>Couleur <input type="color" #teinte [value]="couleur" (input)="couleur = teinte.value"></label>
       }
@@ -186,13 +203,6 @@
           }
         </div>
       }
-      <h2>Actions</h2>
-      <div class="outils">
-        <button [disabled]="!position" (click)="parcourir(-1)">↶ Annuler</button>
-        <button [disabled]="position >= historique.length - 1" (click)="parcourir(1)">↷ Rétablir</button>
-        <button (click)="outil = outil === 'Calques' ? '' : 'Calques'">Calques</button>
-        <button [disabled]="!modifie || !nom.trim()" (click)="enregistrer(zone)">Enregistrer le tableau</button>
-      </div>
       @if (outil === 'Calques') {
         <div class="calques">
           @for (calque of calques; track calque) {
@@ -202,7 +212,17 @@
           } @empty { <p>Ajoute un élément pour créer ton premier calque.</p> }
         </div>
       }
-    </section>
+      @if (voirMedias) {
+        <div class="outils">
+          @for (media of medias(); track media.id) {
+            <button class="retour media" (click)="insererMedia(media)" [title]="media.nom">
+              <img [src]="media.url" [alt]="media.nom">
+            </button>
+          } @empty { <p>Aucune image partagée pour le moment.</p> }
+        </div>
+      }
+    </aside>
+    <div class="composition">
     <div class="outils">
       @if (theme.id !== 'libre') {
         <button class="retour" (click)="selection = decor">Modifier le décor</button>
@@ -217,15 +237,6 @@
         <button class="retour" (click)="liens.click()">Réassocier les photos ({{ manquantes.length }})</button>
       }
     </div>
-    @if (voirMedias) {
-      <div class="outils">
-        @for (media of medias(); track media.id) {
-          <button class="retour media" (click)="insererMedia(media)" [title]="media.nom">
-            <img [src]="media.url" [alt]="media.nom">
-          </button>
-        } @empty { <p>Aucune image partagée pour le moment.</p> }
-      </div>
-    }
     <p role="status" class="etat">{{ message() }} {{ modifie && !occupe() ? '• Non enregistré' : '' }}</p>
 
     @if (selection; as photo) {
@@ -299,6 +310,8 @@
       }
     </section>
     <p>Les photos sont enregistrées sur le serveur avec leur position et leur rotation. Le tableau de bord affiche une miniature de la composition.</p>
+    </div>
+    </div>
     </div>
   }
 </main>

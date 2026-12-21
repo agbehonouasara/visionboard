@@ -1,0 +1,13 @@
+fieldset { margin: 14px 0 0; border: 0; padding: 0; min-width: 0; font-size: 13px; }
+legend { font: italic 22px Georgia, serif; color: #790e25; margin: auto; }
+div { display: flex; align-items: center; justify-content: center; gap: 5px; }
+button, input[type=text] { padding: 9px; font: inherit; border: 1px solid #dca3b1; background: white; color: #790e25; border-radius: 12px; margin: 4px 0; }
+button, input { cursor: pointer; accent-color: #790e25; }
+button:disabled { opacity: .5; }
+button[aria-pressed=true], .ajouter { background: #790e25; color: white; }
+.ajouter, input[type=text], canvas { width: 100%; box-sizing: border-box; }
+input[type=text] { cursor: text; }
+input[type=color] { width: 32px; border: none; background: transparent; padding: 0; }
+input[type=range] { width: 48%; vertical-align: middle; }
+canvas { display: block; touch-action: none; cursor: crosshair; margin: 8px 0; border-radius: 8px; background: repeating-conic-gradient(#f2edeb 0 25%, white 0 50%) 0 / 20px 20px; }
+small { display: block; font-size: 12px; }

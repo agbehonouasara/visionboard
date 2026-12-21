@@ -242,6 +242,27 @@ dialog img { width: min(72vw, 520px); max-height: 65vh; }
 .titre-editeur { margin-bottom: 20px; }
 
 .creation-outils { text-align: center; padding: 14px; }
+.espace-edition { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.espace-edition.ouvert { grid-template-columns: clamp(285px, 26vw, 350px) minmax(0, 1fr); }
+.creation-outils { position: sticky; top: 10px; max-height: calc(100dvh - 52px); overflow-y: auto; margin: 0; }
+.commandes { justify-content: flex-start; }
+.commandes button:last-child { margin-left: auto; }
+.creation-outils .creer-sticker { width: 100%; }
+.fermer-outils { float: right; position: sticky; top: 0; z-index: 1; padding: 0; width: 32px; height: 32px; font-size: 22px; }
+.creation-outils > .outils { clear: both; }
+.creation-outils .calques { flex-direction: column; }
+.creation-outils .calques button { max-width: 100%; }
+.composition > .outils:empty { display: none; }
+@media (max-width: 760px) {
+  .espace-edition.ouvert { grid-template-columns: minmax(0, 1fr); }
+  .creation-outils {
+    position: fixed; inset: 0 auto 0 0; width: min(345px, 90vw); box-sizing: border-box;
+    max-height: 100dvh; z-index: 50; border-radius: 0 18px 18px 0;
+    box-shadow: 6px 0 25px #39272140; overscroll-behavior: contain;
+  }
+  .commandes button:last-child { margin-left: 0; }
+  .commandes { justify-content: center; }
+}
 .creation-outils h2 { font-size: 17px; color: #790E25; margin: 0 0 8px; }
 .creation-outils .outils { margin-bottom: 8px; min-height: auto; }
 .creation-outils .retour, .calques button { background: white; }

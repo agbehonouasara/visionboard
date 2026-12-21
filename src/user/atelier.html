@@ -1,0 +1,25 @@
+<fieldset [disabled]="chargement()">
+  <legend>Mon atelier</legend>
+  <input #image hidden type="file" accept="image/png,image/jpeg,image/webp,image/avif" (change)="importer(image)">
+  <button (click)="image.click()">Importer une image</button>
+  <div>
+    <button [attr.aria-pressed]="!gomme" (click)="gomme = false">Pinceau</button>
+    <button [attr.aria-pressed]="gomme" (click)="gomme = true">Gomme</button>
+    <input type="color" aria-label="Couleur du pinceau" #teinte [value]="couleur" (input)="couleur = teinte.value; gomme = false">
+  </div>
+  <label>Épaisseur · {{ taille }} px
+    <input type="range" min="2" max="110" #trait [value]="taille" (input)="taille = trait.valueAsNumber">
+  </label>
+  <canvas #toile width="512" height="512" aria-label="Dessine ici avec la souris, le doigt ou un stylet"
+          (pointerdown)="commencer($event)" (pointermove)="tracer($event)"
+          (lostpointercapture)="terminer($event)" (pointercancel)="terminer($event)" (pointerup)="terminer($event)"></canvas>
+  <small>Le damier indique les zones transparentes.</small>
+  <div>
+    <button (click)="annuler()" [disabled]="!historique.length">↶ Annuler le trait</button>
+    <button (click)="effacer()">Tout effacer</button>
+  </div>
+  <input #nom type="text" aria-label="Nom de l’autocollant" maxlength="60" placeholder="Mon autocollant">
+  <button class="ajouter" (click)="exporter(nom.value)">Ajouter au tableau</button>
+  <button (click)="exporter(nom.value, true)">Télécharger en PNG</button>
+  <small role="status">{{ chargement() ? 'Chargement…' : message() }}</small>
+</fieldset>

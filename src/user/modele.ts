@@ -93,18 +93,25 @@ export class Modele {
   get hauteur() { return hauteurModele(this.theme.id); }
   get lignes() {
     const texte = this.decor?.nom || 'Découvrir de nouveaux horizons, collectionner les petits bonheurs et garder du temps pour créer.';
-    return texte.split('\n').flatMap(ligne => ligne.match(/.{1,28}(?:\s|$)|.{1,28}/gu) ?? ['']).slice(0, 5);
+    const lignes = texte.split('\n').flatMap(ligne => ligne.match(/.{1,28}(?:\s|$)|.{1,28}/gu) ?? ['']);
+    if (lignes.length <= 5) return lignes;
+    // Garder les 120 caractères visibles même si la note contient beaucoup de retours à la ligne.
+    return texte.replace(/\s+/g, ' ').match(/.{1,24}/gu) ?? [];
   }
 
-  get cadres() {
+  get couches() {
     const base = disposition(this.theme.id);
     // Le numéro de case reste stable même si une autre case est supprimée.
     const ids = this.interactif
       ? this.photos.map((p, i) => p.caseId ?? i)
       : base.map((_, i) => i);
-    return ids.map((id, index) => ({
+    const cadres = ids.map((id, index) => ({
       ...cadrePour(base, id, this.hauteur), id, index, plan: this.photos[index]?.plan ?? 0
     })).sort((a,b) => a.plan - b.plan);
+    if (!this.souvenir) return [cadres];
+    // La photo agrafée et les calques ajoutés passent devant la fiche.
+    const devant = (c: typeof cadres[number]) => c.id >= 4 || c.plan > 0;
+    return [cadres.filter(c => !devant(c)), cadres.filter(devant)];
   }
 
   transformation(photo: Photo | undefined, x: number, y: number, angle: number) {

@@ -1,5 +1,6 @@
 import { dessiner, Etat } from './outils';
 import { Autocollants } from './autocollants';
+import { Atelier } from './atelier';
 import { Component, Input, signal, HostListener, ChangeDetectorRef, inject } from '@angular/core';
 import { api } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
@@ -26,7 +27,7 @@ interface Tableau {
 
 @Component({
   selector: 'app-user',
-  imports: [CdkDrag, Modele, Autocollants],
+  imports: [CdkDrag, Modele, Autocollants, Atelier],
   templateUrl: './user.html',
   styleUrl: './user.css'
 })
@@ -34,6 +35,7 @@ export class User {
   @Input() titre = "Mon vision board";
 
   photos: Photo[] = [];
+  outilsVisibles = !window.matchMedia('(max-width: 760px)').matches;
   outil = '';
   couleur = '#790E25';
   stickers = ['🎀', '🌸', '🍒', '🧸', '🪩', '💌', '✨', '🦋'];
