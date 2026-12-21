@@ -150,6 +150,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   assert.equal((await requete('admin/vue')).demandes, 0);
   await requete('admin/modele', { theme: 'coeur', masquer: true });
   await requete('admin/media', { nom: 'partage.png', url: photo.url });
+  autorisation = ''; // Deuxième navigateur indépendant du compte administrateur.
   await requete('connexion', autre);
   const utilisateur = autorisation;
   const contenu = await requete('bibliotheque');
