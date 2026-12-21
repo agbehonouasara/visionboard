@@ -5,7 +5,7 @@
     @if (transitionTerminee) {
       <app-connexion (connexionReussie)="connecter($event)"></app-connexion>
     } @else {
-      <app-accueil etat="termine" (termine)="transitionTerminee = true"></app-accueil>
+      <app-accueil etat="termine" (termine)="terminerAccueil()"></app-accueil>
     }
   } @placeholder {
     <app-accueil (termine)="connexionDemandee = true"></app-accueil>
@@ -17,10 +17,14 @@
 } @else {
   <nav [class.utilisateur]="espace === 'user'">
     <strong>{{ espace === 'admin' ? 'VISION BOARD / Studio Admin' : 'VISION BOARD / Mon univers' }}</strong>
-    @if (espace === 'user') {
-      <button (click)="aide = true; questions.showModal()">Aide et questions</button>
+    @if (invite) {
+      <span>Mode invité · Les tableaux disparaissent au rechargement ou à la fermeture de l’onglet.</span>
+    } @else {
+      @if (espace === 'user') {
+        <button (click)="aide = true; questions.showModal()">Aide et questions</button>
+      }
+      <button (click)="deconnecter()">Se déconnecter</button>
     }
-    <button (click)="deconnecter()">Se déconnecter</button>
   </nav>
   <dialog #questions aria-labelledby="titreQuestions" (close)="aide = false">
     <button class="fermer" aria-label="Fermer" (click)="questions.close()">×</button>

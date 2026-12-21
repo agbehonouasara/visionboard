@@ -4,6 +4,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env serveur/start.mjs",
     "start:prod": "node serveur/production.mjs",
+    "build:pages": "node scripts/pages.mjs",
     "admin": "node serveur/admin.mjs",
     "invitation": "node serveur/invitation.mjs",
     "test": "node --test --test-concurrency=1 serveur/api.test.mjs serveur/multi.test.mjs",

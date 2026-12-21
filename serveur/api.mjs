@@ -103,8 +103,17 @@ export function creerServeur(repertoire = dossier, options = {}) {
       res.end(JSON.stringify(contenu));
     };
 
-    if (!origines.includes(req.headers.origin)
-        || req.method !== 'POST' || req.headers['content-type'] !== 'application/json') {
+    if (!origines.includes(req.headers.origin)) return envoyer(403);
+    if (options.origine) {
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Origin', options.origine);
+      if (req.method === 'OPTIONS') {
+        res.setHeader('Access-Control-Allow-Methods', 'POST');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        return res.status(204).end();
+      }
+    }
+    if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') {
       return envoyer(403);
     }
     const id = req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];

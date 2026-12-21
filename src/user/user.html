@@ -10,7 +10,7 @@
   <nav class="navigation" aria-label="Mon univers" [attr.inert]="occupe() ? '' : null">
     <button (click)="naviguer('accueil')">Accueil</button>
     <button (click)="naviguer('tableaux')">Mes tableaux</button>
-    <button (click)="naviguer('profil')">Profil</button>
+    @if (!invite) { <button (click)="naviguer('profil')">Profil</button> }
   </nav>
   @if (pageProfil) {
     <section class="dashboard profil">
@@ -99,14 +99,16 @@
       @if (profil()?.notifications && reponses()) {
         <p role="status" class="bloc">L’administration a répondu dans {{ reponses() }} conversation(s). Consulte « Aide et questions ».</p>
       }
+      @if (!invite) {
       <section class="bloc objectif">
         <div><h2>Mes objectifs</h2><p>{{ progression }} sur {{ profil()?.objectifs?.length || 0 }} réalisés</p></div>
         <button (click)="naviguer('profil')">Suivre ma progression</button>
       </section>
+      }
       <section id="collection" class="collection">
         <header>
           <h2>Mes tableaux</h2>
-          <button class="retour" (click)="charger()">Actualiser</button>
+          @if (!invite) { <button class="retour" (click)="charger()">Actualiser</button> }
           @if (tableaux.length) {
             <input type="search" aria-label="Rechercher un tableau" placeholder="Rechercher par titre ou année"
                    #filtre [value]="recherche" (input)="recherche = filtre.value">
@@ -116,7 +118,7 @@
         <div class="liste-tableaux">
           @for (t of galerie; track t.id) {
             <button (click)="id === t.id ? accueil = false : ouvrirTableau(t)">
-              @if (profil() && !profil()?.discret) {
+              @if (invite || (profil() && !profil()?.discret)) {
               <div class="miniature">
                 @if (t.miniature && (t.nombre || t.annee)) {
                   <img [src]="t.miniature" alt="" loading="lazy">
@@ -133,6 +135,7 @@
           }
         </div>
       </section>
+      @if (!invite) {
       <section class="bloc">
         <h2>Bibliothèque</h2>
         <p>Images et inspirations à utiliser dans tes créations.</p>
@@ -145,6 +148,7 @@
         </div>
         <dialog #apercu><button (click)="apercu.close()">Fermer</button><img #vueMedia alt=""></dialog>
       </section>
+      }
     </section>
   } @else {
     <h1 class="titre-editeur">Éditeur</h1>
@@ -166,7 +170,7 @@
       <button [disabled]="!position" (click)="parcourir(-1)">↶ Annuler</button>
       <button [disabled]="position >= historique.length - 1" (click)="parcourir(1)">↷ Rétablir</button>
       <button (click)="outil = outilsVisibles && outil === 'Calques' ? '' : 'Calques'; outilsVisibles = true">Calques</button>
-      <button [disabled]="!modifie || !nom.trim()" (click)="enregistrer(zone)">Enregistrer le tableau</button>
+      <button [disabled]="!modifie || !nom.trim()" (click)="enregistrer(zone)">{{ invite ? 'Garder dans cet onglet' : 'Enregistrer le tableau' }}</button>
     </div>
     <div class="espace-edition" [class.ouvert]="outilsVisibles">
     <aside id="panneau-creation" class="bloc creation-outils" [hidden]="!outilsVisibles"
@@ -180,7 +184,7 @@
           <button class="retour" [attr.aria-pressed]="outil === choixOutil"
                   (click)="outil = outil === choixOutil ? '' : choixOutil">{{ choixOutil }}</button>
         }
-        <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button>
+        @if (!invite) { <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button> }
         <button class="creer-sticker" [attr.aria-pressed]="outil === 'Atelier'"
                 (click)="outil = outil === 'Atelier' ? '' : 'Atelier'">✎ Créer mon autocollant</button>
       </div>
@@ -309,7 +313,11 @@
       }
       }
     </section>
-    <p>Les photos sont enregistrées sur le serveur avec leur position et leur rotation. Le tableau de bord affiche une miniature de la composition.</p>
+    @if (invite) {
+      <p>Les photos restent en mémoire dans cet onglet. Un rechargement efface tes créations.</p>
+    } @else {
+      <p>Les photos sont enregistrées sur le serveur avec leur position et leur rotation. Le tableau de bord affiche une miniature de la composition.</p>
+    }
     </div>
     </div>
     </div>

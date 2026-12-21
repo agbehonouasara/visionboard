@@ -1,5 +1,5 @@
 import { Messagerie } from './messagerie/messagerie';
-import { api, cleSession, Session } from './api';
+import { api, cleSession, invite, Session } from './api';
 import { Component, ChangeDetectorRef, ViewChild, inject, signal } from '@angular/core';
 import { Accueil } from './accueil/accueil';
 import { Connexion } from './connexion/connexion';
@@ -13,8 +13,9 @@ import { Admin } from './admin/admin';
   styleUrl: './app.css'
 })
 export class App {
+  invite = invite;
   aide = false;
-  connexionDemandee = location.hash === '#admin';
+  connexionDemandee = !invite && location.hash === '#admin';
   transitionTerminee = this.connexionDemandee;
   espace: 'user' | 'admin' | null = null;
   titre = 'Mon vision board';
@@ -25,10 +26,15 @@ export class App {
   private rappel?: number;
 
   async ngOnInit() {
-    if (!cleSession() || location.hash === '#admin') return;
+    if (invite || !cleSession() || location.hash === '#admin') return;
     this.verification.set(true);
     await this.verifierSession();
     this.verification.set(false);
+  }
+
+  terminerAccueil() {
+    this.transitionTerminee = true;
+    if (invite) this.espace = 'user';
   }
 
   async verifierSession() {

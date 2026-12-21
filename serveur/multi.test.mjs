@@ -27,6 +27,12 @@ test('Express en production avec quatre utilisateurs simultanés', async t => {
   const url = () => 'http://127.0.0.1:' + serveur.address().port;
   assert.equal(await (await fetch(url())).text(), 'Vision Board');
   assert.equal((await fetch(url() + '/healthz')).status, 200);
+  for (const origin of [env.VISIONBOARD_ORIGIN, 'https://autre.example']) {
+    const prevol = await fetch(url() + '/api/session', { method: 'OPTIONS', headers: { origin } });
+    const accepte = origin === env.VISIONBOARD_ORIGIN;
+    assert.equal(prevol.status, accepte ? 204 : 403);
+    assert.equal(prevol.headers.get('access-control-allow-origin'), accepte ? origin : null);
+  }
   const comptes = [1, 2, 3, 4].map(n => ({
     email: 'personne' + n + '@example.org', motDePasse: 'exemple temporaire ' + n
   }));

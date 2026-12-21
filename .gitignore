@@ -1,8 +1,9 @@
 node_modules/
 .angular/
 dist/
+
 .env
 .env.*
 !.env.example
-serveur/
+
 tsconfig.json
