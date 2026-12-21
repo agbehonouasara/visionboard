@@ -1,7 +1,9 @@
 import { invitationValide, suivreInvitation } from './code-admin.mjs';
+import { creerEnvoi, creerInscriptions } from './inscription.mjs';
 import { archiver, studio } from './studio.mjs';
 import { creerGestionSessions } from './sessions.mjs';
 import { createServer } from 'node:http';
+import express from 'express';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -10,7 +12,7 @@ import { homedir } from 'node:os';
 
 const deriver = promisify(scrypt);
 const aleatoire = () => randomBytes(32).toString('hex');
-export const dossier = join(homedir(), '.visionboard');
+export const dossier = process.env.VISIONBOARD_DATA || join(homedir(), '.visionboard');
 
 function fichierTableau(repertoire, email) {
   const nom = createHash('sha256').update(email).digest('hex');
@@ -73,12 +75,17 @@ async function empreinte(motDePasse, sel) {
   return deriver(motDePasse, sel, 64, { N: 131072, r: 8, p: 1, maxmem: 192 * 1024 * 1024 });
 }
 
-export function creerServeur(repertoire = dossier) {
+export function creerServeur(repertoire = dossier, options = {}) {
+  const app = options.app ?? express();
+  app.disable('x-powered-by');
+  const origines = options.origine ? [options.origine] : ['http://localhost:4200', 'http://127.0.0.1:4200'];
   const { donnees, sauvegarder } = stockage(repertoire);
   const sessions = creerGestionSessions();
+  const inscriptions = creerInscriptions(options.envoyerMail ?? creerEnvoi(process.env));
   const tentatives = new Map();
   const selFictif = aleatoire();
   let calculs = 0;
+  const attente = [];
   const chemin = email => fichierTableau(repertoire, email);
   const contexte = {
     repertoire, donnees, sauvegarder, sessions, chemin,
@@ -88,7 +95,7 @@ export function creerServeur(repertoire = dossier) {
 
   const invitation = join(repertoire, 'activation-admin.txt');
   const adresseAdmin = 'admin@visionboard.local';
-  const serveur = createServer(async (req, res) => {
+  app.all(/^\/api\//, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     const envoyer = (code, contenu = {}) => {
@@ -96,8 +103,7 @@ export function creerServeur(repertoire = dossier) {
       res.end(JSON.stringify(contenu));
     };
 
-    // Seule l’application locale peut envoyer des requêtes depuis un navigateur.
-    if (!['http://localhost:4200', 'http://127.0.0.1:4200'].includes(req.headers.origin)
+    if (!origines.includes(req.headers.origin)
         || req.method !== 'POST' || req.headers['content-type'] !== 'application/json') {
       return envoyer(403);
     }
@@ -193,24 +199,38 @@ export function creerServeur(repertoire = dossier) {
         sauvegarder({ ...donnees, titre: corps.titre.trim() });
         return envoyer(200, { titre: donnees.titre });
       }
-      if (!['/api/inscription', '/api/connexion', '/api/activation'].includes(req.url)) return envoyer(404);
+      const demanderCode = req.url === '/api/inscription/code';
+      const verifierCode = req.url === '/api/inscription/verifier';
+      if (!demanderCode && !verifierCode && !['/api/inscription', '/api/connexion', '/api/activation'].includes(req.url)) return envoyer(404);
       const activation = req.url === '/api/activation';
       const inscription = req.url === '/api/inscription';
       const { email, motDePasse } = corps;
       let adresse = adresseAdmin;
       if (!activation) {
-        if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-            || typeof motDePasse !== 'string' || motDePasse.length > 128) return envoyer(400);
+        if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return envoyer(400);
         adresse = email.toLowerCase();
-        if (inscription && [...motDePasse].length < 15) return envoyer(400);
         if (adresse === adresseAdmin || corps.studio === true) return envoyer(403);
+        if (demanderCode) {
+          if (!/^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(adresse)) return envoyer(400);
+          const existe = donnees.comptes.some(c => c.email === adresse);
+          const { statut, demande } = await inscriptions.demander(adresse, existe);
+          return envoyer(statut, { demande });
+        }
+        if (verifierCode) {
+          const preuve = inscriptions.verifier(adresse, corps.demande, corps.code);
+          return preuve ? envoyer(200, { preuve }) : envoyer(403);
+        }
+        if (typeof motDePasse !== 'string' || motDePasse.length > 128) return envoyer(400);
+        if (inscription && [...motDePasse].length < 5) return envoyer(400);
+        if (inscription && !inscriptions.autorise(adresse, corps.preuve)) return envoyer(403);
       }
 
       for (const [cle, limite] of tentatives) {
         if (limite.fin <= maintenant) tentatives.delete(cle);
       }
       const limite = tentatives.get(adresse) ?? { nombre: 0, fin: maintenant + 60000 };
-      if (limite.nombre >= 8 || calculs >= 2) return envoyer(429);
+      if (limite.nombre >= 8) return envoyer(429);
+      if (!activation && attente.length >= 16) return envoyer(503);
       // Compter aussi les codes incorrects avant de les vérifier.
       limite.nombre++;
       tentatives.set(adresse, limite);
@@ -229,12 +249,22 @@ export function creerServeur(repertoire = dossier) {
 
       const sel = inscription ? aleatoire() : compte?.sel ?? selFictif;
       let hash;
-      calculs++;
-      try { hash = await empreinte(motDePasse, sel); }
-      finally { calculs--; }
+      // Deux calculs simultanés maximum. La place libérée passe au premier en attente.
+      if (calculs < 2) calculs++;
+      else await new Promise(resolve => attente.push(resolve));
+      try {
+        if (res.destroyed) return;
+        hash = await empreinte(motDePasse, sel);
+      } finally {
+        const suivant = attente.shift();
+        if (suivant) suivant();
+        else calculs--;
+      }
 
       if (inscription) {
-        // Même réponse si l’adresse existe déjà. Aucun compte n’est écrasé.
+        // Une seule inscription peut consommer la preuve, même après une attente.
+        if (!inscriptions.autorise(adresse, corps.preuve)) return envoyer(403);
+        inscriptions.terminer(adresse);
         if (!donnees.comptes.some(c => c.email === adresse)) {
           const profil = { email: adresse, role: 'user', sel, empreinte: hash.toString('hex') };
           sauvegarder({ ...donnees, comptes: [...donnees.comptes, profil] });
@@ -250,6 +280,7 @@ export function creerServeur(repertoire = dossier) {
       return envoyer(200, { idSession, role: compte.role, titre: donnees.titre });
     } catch { envoyer(500); }
   });
+  const serveur = createServer(app);
   serveur.on('listening', () => {
     const arreter = suivreInvitation(invitation);
     serveur.once('close', arreter);

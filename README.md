@@ -4,6 +4,12 @@ Vision Board permet de créer un tableau d’inspiration pour une année donnée
 
 Ce projet sert aussi à apprendre Angular. Le [parcours de lecture du code](#comprendre-le-code-angular) propose un point de départ pour comprendre comment un clic dans une page déclenche une action et comment les données sont enregistrées.
 
+## Héberger Vision Board pour plusieurs personnes
+
+Chaque personne utilise son propre compte depuis son appareil. Express sert l’interface Angular et les routes `/api` sur un seul port. Le serveur identifie le propriétaire de chaque tableau grâce à la session. Les tableaux et les conversations restent séparés entre comptes. La bibliothèque de médias est partagée et l’administration conserve ses fonctions d’assistance.
+
+Pour ton hébergement, consulte le [guide de déploiement Node.js et Express](serveur/DEPLOIEMENT.md). Il détaille la compilation, les variables à définir, le stockage persistant et les vérifications à faire avant d’ouvrir les inscriptions.
+
 ## Lancer le projet en local
 
 Installe Node.js 24 avec npm. Ouvre un terminal dans le dossier qui contient `package.json`, puis exécute les commandes suivantes.
@@ -23,7 +29,7 @@ Ouvre [Vision Board sur localhost](http://localhost:4200). Garde le terminal ouv
 ## Créer son premier tableau
 
 1. Sur la page d’accueil, clique sur **Commencer**. L’application prépare les autocollants et charge la page de connexion. Le pourcentage accompagne cette transition sans mesurer les octets téléchargés. Une fois à 100 %, l’accueil reste visible cinq secondes.
-2. Clique sur **Créer un compte**. Sur ordinateur, les deux volets glissent et échangent leur place entre inscription et connexion. Saisis une adresse e-mail et un mot de passe de 15 à 128 caractères, puis connecte-toi.
+2. Clique sur **Créer un compte**. Saisis ton adresse, puis le code à trois chiffres reçu par mail sous 20 minutes. Une fois l’adresse vérifiée, choisis un mot de passe de 5 à 128 caractères puis connecte-toi. Le serveur doit être [configuré pour envoyer les mails](serveur/README.md#envoi-des-mails).
 3. Dans **Mes Vision Boards**, clique sur **Nouveau tableau**. Renseigne l’année et choisis une disposition. L’année choisie s’affiche dans le décor des modèles.
 4. Ajoute tes photos, ajuste leur disposition et donne un titre au tableau.
 5. Clique sur **Enregistrer le tableau**. Retourne dans **Mes tableaux** pour retrouver la miniature et rouvrir le projet.
@@ -52,7 +58,7 @@ Dans **Créer mon autocollant**, dessine au pinceau ou importe une image et gomm
 
 - **Photos** — importe plusieurs images depuis ton appareil ou remplis les cases une par une. Déplace les éléments par glisser-déposer, redimensionne-les et règle leur rotation de 0 à 360°.
 - **Texte, stickers et formes** — ajoute une phrase, un symbole ou une forme pour personnaliser le tableau.
-- **Stickers** — explore les 266 motifs des neuf collections ou recherche un mot comme « baleine » ou « étoile ». Clique sur plusieurs motifs pour les ajouter séparément. Déplace, redimensionne et tourne chaque autocollant avant d’enregistrer le tableau.
+- **Stickers** — explore les 90 motifs classés par nom dans les neuf collections ou recherche un mot comme « baleine » ou « étoile ». Clique sur plusieurs motifs pour les ajouter séparément. Déplace, redimensionne et tourne chaque autocollant avant d’enregistrer le tableau.
 - **Calques** — chaque élément est un calque que tu peux sélectionner, passer au premier plan ou supprimer. Cette liste est utile pour retrouver un élément caché derrière une photo.
 - **Annuler et rétablir** — parcours les modifications pendant l’édition. Pour récupérer une version déjà enregistrée, passe par l’assistance.
 - **Réassocier les photos** — pour un ancien tableau dont certaines images manquent, sélectionne les fichiers originaux puis enregistre à nouveau.
@@ -162,4 +168,4 @@ Garde ce dossier privé et hors de Git. Les versions archivées contiennent auss
 - **Une modification du serveur semble ignorée** — enregistre les tableaux ouverts, arrête le processus avec **Ctrl+C**, puis relance `npm start`. Il faudra te reconnecter.
 - **Des dossiers supprimés réapparaissent** — npm installe les bibliothèques dans `node_modules/`, Angular utilise `.angular/cache/` pour accélérer la compilation et `npm run build` produit `dist/`. Ces dossiers sont générés automatiquement.
 
-Cette version est conçue pour le développement local avec un seul processus serveur. Avant une mise en ligne, il faudra notamment prévoir HTTPS, la vérification des adresses e-mail et un stockage adapté aux écritures simultanées. Consulte la [documentation du serveur](serveur/README.md) pour les détails techniques.
+Le serveur gère plusieurs sessions dans un seul processus. Les fichiers JSON et les sessions en mémoire imposent de conserver une seule instance. Consulte la [documentation du serveur](serveur/README.md) pour les détails techniques.

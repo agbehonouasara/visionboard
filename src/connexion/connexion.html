@@ -29,31 +29,51 @@
           (input)="erreur = ''; message = ''">
       <div class="marque">VISION BOARD / {{ studio ? 'Studio Admin' : 'Mon univers' }}</div>
       <h1 aria-live="polite">{{ studio ? 'Accès au Studio' : inscription ? 'Inscription' : 'Connexion' }}</h1>
-      <p>{{ studio ? 'Copie le code du fichier activation-admin.txt. Il change toutes les 24 h.' : inscription ? 'Crée ton profil pour commencer ton tableau.' : 'Bienvenue ! Un espace pour imaginer ton avenir.' }}</p>
+      @if (inscription) {
+        @switch (etape) {
+          @case ('adresse') { <p>1 sur 3 · Indique ton adresse pour recevoir ton code.</p> }
+          @case ('code') { <p>2 sur 3 · Saisis les trois chiffres reçus par mail. Le code est valable 20 minutes.</p> }
+          @case ('passe') { <p>3 sur 3 · Adresse vérifiée. Tu as 10 minutes pour choisir ton mot de passe.</p> }
+        }
+      } @else {
+        <p>{{ studio ? 'Copie le code du fichier activation-admin.txt. Il change toutes les 24 h.' : 'Bienvenue ! Un espace pour imaginer ton avenir.' }}</p>
+      }
 
       <label for="email" [hidden]="studio">Adresse e-mail</label>
-      <input id="email" type="email" #email autocomplete="username" [hidden]="studio" [disabled]="studio" required placeholder="prenom@example.com">
+      <input id="email" type="email" #email autocomplete="username" [hidden]="studio" [disabled]="studio || enCours()" [readOnly]="etape !== 'adresse'" required placeholder="prenom@example.com">
+      @if (inscription && etape === 'code') {
+        <label for="code-mail">Code reçu par mail</label>
+        <input id="code-mail" type="text" #verification inputmode="numeric" autocomplete="one-time-code"
+               placeholder="000" maxlength="3" pattern="[0-9]{3}" required
+               [value]="codeMail" (input)="codeMail = verification.value">
+      }
 
       <div [hidden]="!studio">
         <label for="invitation">Code d’activation</label>
         <input id="invitation" #invitation type="password" autocomplete="off" [disabled]="!studio" required>
       </div>
 
-      <div [hidden]="studio">
+      <div [hidden]="studio || (inscription && etape !== 'passe')">
         <label for="secret">Mot de passe</label>
         <div class="secret">
-          <input id="secret" #secret [disabled]="studio" [type]="afficherMotDePasse ? 'text' : 'password'"
-                 [autocomplete]="inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="inscription ? 15 : null" required>
+          <input id="secret" #secret [disabled]="studio || (inscription && etape !== 'passe')" [type]="afficherMotDePasse ? 'text' : 'password'"
+                 [autocomplete]="inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="inscription ? 5 : null" required>
           <button type="button" (click)="afficherMotDePasse = !afficherMotDePasse">
             {{ afficherMotDePasse ? 'Masquer' : 'Afficher' }}
           </button>
         </div>
       </div>
 
-      @if (inscription) { <p>Choisis un mot de passe unique de 15 à 128 caractères.</p> }
+      @if (etape === 'passe') { <p>5 à 128 caractères. Préfère une phrase longue et unique.</p> }
       @if (erreur) { <p role="alert">{{ erreur }}</p> }
       @if (message) { <p role="status">{{ message }}</p> }
-      <button type="submit" [disabled]="enCours()">{{ studio ? 'Ouvrir le Studio' : inscription ? 'Créer mon profil' : 'Se connecter' }}</button>
+      <button type="submit" [disabled]="enCours()">{{ enCours() ? 'Patiente…' : studio ? 'Ouvrir le Studio' : !inscription ? 'Se connecter' : etape === 'adresse' ? 'Recevoir mon code' : etape === 'code' ? 'Vérifier le code' : 'Créer mon compte' }}</button>
+      @if (etape === 'code') {
+        <button type="button" class="espace" [disabled]="enCours()" (click)="envoyer(adresse, secret, '', true)">Renvoyer le code</button>
+      }
+      @if (etape !== 'adresse') {
+        <button type="button" class="espace" [disabled]="enCours()" (click)="secret.value = ''; recommencer()">Changer d’adresse</button>
+      }
 
     <button class="espace" type="button" [disabled]="enCours()"
               (click)="secret.value = ''; invitation.value = ''; changerEspace()">

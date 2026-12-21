@@ -1,8 +1,24 @@
 # Connexion locale
 
 Avec Node.js 24 et les dépendances installées, exécute `npm start` depuis la racine.
-Ouvre http://localhost:4200 et inscris-toi avec un mot de passe unique de 15 à 128 caractères.
+Ouvre http://localhost:4200 et inscris-toi avec une adresse vérifiée et un mot de passe unique de 5 à 128 caractères.
 Les anciens comptes de démonstration sont supprimés.
+
+## Envoi des mails
+
+Copie [.env.example](../.env.example) dans un fichier nommé `.env` à la racine du projet. Renseigne les valeurs du fournisseur de messagerie puis redémarre avec `npm start`. Ne partage jamais ce fichier.
+
+| Variable | Valeur |
+| --- | --- |
+| `SMTP_HOST` | Serveur SMTP du fournisseur |
+| `SMTP_PORT` | 587 avec STARTTLS ou 465 avec TLS |
+| `SMTP_USER` | Identifiant SMTP |
+| `SMTP_PASS` | Secret SMTP ou mot de passe d’application |
+| `SMTP_FROM` | Adresse d’expédition autorisée |
+
+Sans ces réglages, les comptes existants peuvent se connecter, mais les nouvelles inscriptions restent indisponibles. Le code à trois chiffres expire au bout de 20 minutes ou après trois essais incorrects. Un nouvel envoi réussi remplace le précédent. Attends une minute entre les demandes, avec trois envois maximum en 20 minutes par adresse. Si un compte existe déjà, son propriétaire reçoit un rappel de connexion.
+
+Après vérification, tu as 10 minutes pour choisir un mot de passe. Reste dans le même onglet et évite de recharger la page. Les demandes sont temporaires et disparaissent au redémarrage du serveur. Le code du Studio Admin reste indépendant.
 
 ## Données
 
@@ -44,8 +60,8 @@ Garde le fichier privé. Toute personne qui connaît le code peut accéder au St
 ## Tests et limites
 
 Lance `npm test` pour tester l’API sur des données temporaires.
-Cette version est réservée au développement local, avec un seul processus serveur.
-Pour une mise en ligne, prévois notamment HTTPS, une protection contre les injections de scripts, une vérification des adresses
+Pour héberger le site, utilise le [serveur Express de production](DEPLOIEMENT.md) avec un seul processus et un volume persistant.
+Pour une mise en ligne, prévois notamment HTTPS, une protection contre les injections de scripts
 et un stockage adapté aux accès concurrents. Le serveur Angular de développement ne doit pas être exposé.
 
 ## Studio Admin et assistance

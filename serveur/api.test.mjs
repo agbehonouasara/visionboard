@@ -4,13 +4,58 @@ import { existsSync, writeFileSync, mkdtempSync, readdirSync, readFileSync, unli
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { creerServeur, stockage } from './api.mjs';
+import { creerInscriptions } from './inscription.mjs';
+
+test('Inscription par mail, expiration, essais et renvoi', async t => {
+  const minute = 60000;
+  t.mock.timers.enable({ apis: ['Date'], now: 1000000 });
+  const email = 'test@example.org';
+  const codes = [];
+  const service = creerInscriptions((adresse, code) => codes.push(code));
+  const premier = await service.demander(email, false);
+  assert.deepEqual(Object.keys(premier), ['statut', 'demande']);
+  assert.equal((await service.demander(email, false)).statut, 429);
+  t.mock.timers.tick(minute);
+  const second = await service.demander(email, false);
+  assert.notEqual(codes[0], codes[1]);
+  assert.equal(service.verifier(email, premier.demande, codes[0]), null);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(service.verifier(email, second.demande, codes[0]), null);
+  }
+  assert.equal(service.verifier(email, second.demande, codes[1]), null);
+  t.mock.timers.tick(minute);
+  const troisieme = await service.demander(email, false);
+  t.mock.timers.tick(20 * minute);
+  assert.equal(service.verifier(email, troisieme.demande, codes[2]), null);
+  const dernier = await service.demander(email, false);
+  t.mock.timers.tick(20 * minute - 1);
+  const preuve = service.verifier(email, dernier.demande, codes[3]);
+  assert.ok(service.autorise(email, preuve));
+  t.mock.timers.tick(10 * minute);
+  assert.equal(service.autorise(email, preuve), false);
+  const existant = await service.demander(email, true);
+  assert.equal(service.verifier(email, existant.demande, null), null);
+  assert.equal((await creerInscriptions(null).demander(email, false)).statut, 502);
+  const panne = creerInscriptions(async () => { throw Error('SMTP'); });
+  assert.equal((await panne.demander(email, false)).statut, 502);
+});
 
 test('Comptes, persistance, sessions et droits', async t => {
   const dossier = mkdtempSync(join(tmpdir(), 'vb-test-'));
   const fichier = join(dossier, 'comptes.json');
+  const boite = new Map();
+  async function verifier(email) {
+    const { demande } = await requete('inscription/code', { email });
+    const code = boite.get(email);
+    assert.match(code, /^[0-9]{3}$/);
+    const verification = { email, demande, code };
+    const { preuve } = await requete('inscription/verifier', verification);
+    await requete('inscription/verifier', verification, 403);
+    return preuve;
+  }
   let serveur;
   async function demarrer() {
-    serveur = creerServeur(dossier);
+    serveur = creerServeur(dossier, { envoyerMail: (email, code) => boite.set(email, code) });
     await new Promise(resolve => serveur.listen(0, '127.0.0.1', resolve));
   }
   const arreter = () => new Promise(resolve => serveur.close(resolve));
@@ -44,9 +89,12 @@ test('Comptes, persistance, sessions et droits', async t => {
   await requete('tableau/ouvrir', {}, 401);
   await requete('tableau/enregistrer', { photos: [] }, 401);
   await requete('inscription', profil, 403, 'https://example.org');
-  await requete('inscription', { ...profil, motDePasse: 'court' }, 400);
-  await requete('inscription', profil);
-  await requete('inscription', { ...profil, motDePasse: 'autre mot de passe' });
+  await requete('inscription', profil, 403);
+  const preuve = await verifier(profil.email);
+  await requete('inscription', { ...profil, preuve, motDePasse: 'abcd' }, 400);
+  await requete('inscription', { ...profil, preuve, email: 'tiers@example.com' }, 403);
+  await requete('inscription', { ...profil, preuve });
+  await requete('inscription', { ...profil, preuve, motDePasse: 'autre mot de passe' }, 403);
   const texte = readFileSync(fichier, 'utf8');
   assert.ok(!texte.includes(profil.motDePasse));
   assert.equal(JSON.parse(texte).comptes.length, 1);
@@ -84,7 +132,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   const sauvegarde = autorisation;
   autorisation = '';
   const autre = { ...profil, email: 'autre@example.com' };
-  await requete('inscription', autre);
+  await requete('inscription', { ...autre, preuve: await verifier(autre.email) });
   await requete('connexion', autre);
   assert.deepEqual((await requete('profil')).objectifs, []);
   const aide = await requete('messages/envoyer', { sujet: 'Tableau perdu', texte: 'Mon tableau', email: profil.email });
