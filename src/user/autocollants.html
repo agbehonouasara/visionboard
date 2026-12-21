@@ -1,0 +1,29 @@
+@let liste = resultats;
+<div class="filtres">
+  <select #theme aria-label="Collection d’autocollants" (change)="collection = +theme.value">
+    <option value="0">Toutes les collections</option>
+    @for (g of collections; track g.id) {
+      <option [value]="g.id">{{ g.nom }} ({{ g.motifs.length }})</option>
+    }
+  </select>
+  <input #filtre type="search" aria-label="Rechercher un autocollant" placeholder="Étoile, fleur, voyage…"
+         (input)="recherche = filtre.value">
+  <span>{{ liste.length }} motifs</span>
+</div>
+@for (id of erreurs(); track id) {
+  <button (click)="charger(id)">Collection indisponible · Réessayer ({{ id }})</button>
+}
+<div class="galerie" role="group" aria-label="Autocollants">
+  @for (item of liste; track item.motif) {
+    @if (planches().get(item.groupe.id); as image) {
+      <button [title]="item.motif.nom" [attr.aria-label]="'Ajouter ' + item.motif.nom"
+              (click)="ajouter(image, item.motif, item.groupe.angle)">
+        <img [src]="apercu(image, item.motif, item.groupe.angle)" alt="" loading="lazy">
+        <span>{{ item.motif.nom }}</span>
+      </button>
+    }
+  } @empty {
+    <p>Aucun motif trouvé. Essaie un autre mot ou une autre collection.</p>
+  }
+</div>
+<p role="status">{{ dernier ? 'Ajout au tableau · ' + dernier : 'Clique sur un motif pour le poser sur le tableau.' }}</p>

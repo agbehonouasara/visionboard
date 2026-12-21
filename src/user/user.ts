@@ -1,4 +1,5 @@
 import { dessiner, Etat } from './outils';
+import { Autocollants } from './autocollants';
 import { Component, Input, signal, HostListener, ChangeDetectorRef, inject } from '@angular/core';
 import { api } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
@@ -25,7 +26,7 @@ interface Tableau {
 
 @Component({
   selector: 'app-user',
-  imports: [CdkDrag, Modele],
+  imports: [CdkDrag, Modele, Autocollants],
   templateUrl: './user.html',
   styleUrl: './user.css'
 })
@@ -46,19 +47,25 @@ export class User {
     return [...this.photos].reverse().sort((a,b) => (b.plan ?? 0) - (a.plan ?? 0));
   }
 
-  ajouterElement(type: 'texte' | 'sticker' | 'forme', texte: string) {
+  ajouterElement(type: 'texte' | 'sticker' | 'forme', texte: string, image?: string) {
     if (!texte.trim()) return;
     const element: Photo = {
-      type, nom: texte.trim(), url: dessiner(type, texte.trim(), this.couleur),
+      type, nom: texte.trim(), url: image ?? dessiner(type, texte.trim(), this.couleur),
       x: 35, y: 30, angle: 0
     };
+    // Répartir les nouveaux autocollants pour ne pas masquer le précédent.
+    if (image) {
+      const place = this.photos.filter(p => p.type === 'sticker').length % 9;
+      element.x = 8 + (place % 3) * 28;
+      element.y = 8 + Math.floor(place / 3) * 28;
+    }
     if (this.theme.id !== 'libre') {
       element.caseId = Math.max(disposition(this.theme.id).length,
         ...this.photos.map(p => (p.caseId ?? 0) + 1));
     }
     this.photos.push(element);
     this.premierPlan(element);
-    this.outil = '';
+    if (!image) this.outil = '';
   }
 
   modifierTexte(photo: Photo, texte: string) {

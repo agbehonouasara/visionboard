@@ -177,6 +177,9 @@
           <button>Ajouter le texte</button>
         </form>
       } @else if (outil === 'Stickers' || outil === 'Formes') {
+        @if (outil === 'Stickers') {
+          <app-autocollants (choisi)="ajouterElement('sticker', $event.nom, $event.url)" />
+        }
         <div class="outils symboles">
           @for (symbole of outil === 'Stickers' ? stickers : formes; track symbole) {
             <button class="retour" [style.color]="couleur" (click)="ajouterElement(outil === 'Stickers' ? 'sticker' : 'forme', symbole)">{{ symbole }}</button>
