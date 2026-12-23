@@ -12,12 +12,16 @@ export interface Photo {
 
 // Une seule image pour tout le tableau, aux proportions de l’éditeur.
 export async function creerMiniature(photos: Photo[], largeur: number, hauteur: number, annee = '') {
+  return (await dessinerTableau(photos, largeur, hauteur, annee, 640)).toDataURL('image/jpeg', 0.8);
+}
+
+export async function dessinerTableau(photos: Photo[], largeur: number, hauteur: number, annee: string, resolution: number) {
   const toile = document.createElement('canvas');
-  const echelle = 640 / Math.max(largeur, hauteur);
+  const echelle = resolution / Math.max(largeur, hauteur);
   toile.width = Math.round(largeur * echelle);
   toile.height = Math.round(hauteur * echelle);
   const dessin = toile.getContext('2d');
-  if (!dessin) return undefined;
+  if (!dessin) throw new Error('Canvas indisponible');
 
   dessin.scale(echelle, echelle);
   dessin.fillStyle = '#FFFFFF';
@@ -67,15 +71,20 @@ export async function creerMiniature(photos: Photo[], largeur: number, hauteur: 
     dessin.font = 'italic 28px Georgia';
     dessin.fillText(annee, 16, 36);
   }
-  return toile.toDataURL('image/jpeg', 0.8);
+  return toile;
 }
 
 // Réutilise la disposition de l’éditeur avec les photos intégrées au SVG.
 export async function miniatureModele(svg: SVGSVGElement, photos: Photo[]) {
+  return (await dessinerModele(svg, photos, 600)).toDataURL('image/jpeg', 0.82);
+}
+
+export async function dessinerModele(svg: SVGSVGElement, photos: Photo[], resolution: number) {
   const copie = svg.cloneNode(true) as SVGSVGElement;
-  copie.setAttribute('width', '600');
   const hauteur = svg.viewBox.baseVal.height;
-  copie.setAttribute('height', String(hauteur));
+  const echelle = resolution / Math.max(600, hauteur);
+  copie.setAttribute('width', String(Math.round(600 * echelle)));
+  copie.setAttribute('height', String(Math.round(hauteur * echelle)));
   copie.querySelectorAll('[data-edition]').forEach(element => element.remove());
   copie.querySelectorAll('image').forEach(image => {
     image.setAttribute('href', photos[Number(image.getAttribute('data-index'))].url!);
@@ -84,8 +93,8 @@ export async function miniatureModele(svg: SVGSVGElement, photos: Photo[]) {
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copie));
   await image.decode();
   const toile = document.createElement('canvas');
-  toile.width = hauteur < 600 ? 600 : 400;
-  toile.height = toile.width * hauteur / 600;
+  toile.width = Math.round(600 * echelle);
+  toile.height = Math.round(hauteur * echelle);
   toile.getContext('2d')!.drawImage(image, 0, 0, toile.width, toile.height);
-  return toile.toDataURL('image/jpeg', 0.82);
+  return toile;
 }

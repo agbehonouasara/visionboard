@@ -6,7 +6,7 @@ import { api, invite } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
 import { Modele, themes, disposition, hauteurModele, cadrePour } from './modele';
-import { creerMiniature, miniatureModele, Photo } from './miniature';
+import { creerMiniature, dessinerModele, dessinerTableau, miniatureModele, Photo } from './miniature';
 
 interface Profil {
   nom: string;
@@ -341,6 +341,38 @@ export class User {
       lecteur.readAsDataURL(fichier);
     });
     return { ...photo, url };
+  }
+
+  async telecharger(zone: HTMLElement, format: 'png' | 'pdf') {
+    if (this.occupe()) return;
+    this.occupe.set(true);
+    this.message.set('Préparation du fichier…');
+    try {
+      const toile = this.theme.id === 'libre'
+        ? await dessinerTableau(this.photos, zone.clientWidth, zone.clientHeight, this.annee, 2400)
+        : await dessinerModele(zone.querySelector('svg')!,
+            await Promise.all(this.photos.map(photo => this.preparerPhoto(photo))), 2400);
+      let fichier = await new Promise<Blob>((resolve, reject) =>
+        toile.toBlob(blob => blob ? resolve(blob) : reject(new Error('Export PNG impossible'))));
+      if (format === 'pdf') {
+        const { PDFDocument } = await import('pdf-lib');
+        const pdf = await PDFDocument.create();
+        const image = await pdf.embedPng(await fichier.arrayBuffer());
+        const { width, height } = image.scale(842 / Math.max(image.width, image.height));
+        pdf.addPage([width, height]).drawImage(image, { width, height });
+        fichier = new Blob([new Uint8Array(await pdf.save())], { type: 'application/pdf' });
+      }
+      const lien = document.createElement('a');
+      lien.download = (this.nom.trim() || 'Visionboard') + '.' + format;
+      lien.href = URL.createObjectURL(fichier);
+      lien.click();
+      setTimeout(() => URL.revokeObjectURL(lien.href), 60000);
+      this.message.set('Téléchargement lancé.');
+    } catch {
+      this.message.set('Impossible de créer le fichier. Réessaie dans un instant.');
+    } finally {
+      this.occupe.set(false);
+    }
   }
 
   async enregistrer(zone: HTMLElement) {
