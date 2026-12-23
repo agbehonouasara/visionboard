@@ -1,7 +1,7 @@
 import { dessiner, Etat } from './outils';
 import { Autocollants } from './autocollants';
 import { Atelier } from './atelier';
-import { Component, Input, signal, HostListener, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, Input, signal, HostListener, ChangeDetectorRef, inject, ViewChild, ElementRef } from '@angular/core';
 import { api, demo } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
@@ -36,7 +36,46 @@ export class User {
   @Input() titre = "Mon vision board";
 
   photos: Photo[] = [];
-  outilsVisibles = !window.matchMedia('(max-width: 760px)').matches;
+  @ViewChild('menuEdition') menuEdition?: ElementRef<HTMLElement>;
+  @ViewChild('boutonOutils') boutonOutils?: ElementRef<HTMLButtonElement>;
+  private readonly preferenceMenu = 'visionboard.menu-editeur';
+  menu: 'masque' | 'temporaire' | 'epingle' = this.lireMenu();
+
+  private lireMenu() {
+    try {
+      const choix = localStorage.getItem(this.preferenceMenu);
+      if (choix === 'epingle' || choix === 'masque') return choix;
+    } catch { /* Stockage désactivé dans ce navigateur. */ }
+    return window.matchMedia('(max-width: 760px)').matches ? 'masque' : 'epingle';
+  }
+
+  ouvrirMenu(panneau: HTMLElement) {
+    this.menu = 'temporaire';
+    requestAnimationFrame(() => panneau.focus({ preventScroll: true }));
+  }
+
+  changerMenu(mode: 'masque' | 'temporaire' | 'epingle') {
+    this.menu = mode;
+    try {
+      localStorage.setItem(this.preferenceMenu, mode === 'epingle' ? 'epingle' : 'masque');
+    } catch { /* La préférence reste valable pour cette session. */ }
+    if (mode === 'masque') {
+      requestAnimationFrame(() => this.boutonOutils?.nativeElement.focus({ preventScroll: true }));
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  clicHorsMenu(event: MouseEvent) {
+    const panneau = this.menuEdition?.nativeElement;
+    if (this.menu === 'temporaire' && panneau && !event.composedPath().includes(panneau)) {
+      this.menu = 'masque';
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  fermerMenuTemporaire() {
+    if (this.menu === 'temporaire' && this.menuEdition) this.changerMenu('masque');
+  }
   outil = '';
   couleur = '#790E25';
   stickers = ['🎀', '🌸', '🍒', '🧸', '🪩', '💌', '✨', '🦋'];

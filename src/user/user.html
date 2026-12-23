@@ -154,98 +154,118 @@
       </section>
     </section>
   } @else {
-    <h1 class="titre-editeur"><em>Éditeur</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
-    <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
-    <input hidden #casePhoto type="file" accept="image/*" (change)="associer(casePhoto, cible)">
-    <input hidden #liens type="file" accept="image/*" multiple (change)="associer(liens)">
     <header>
       <button class="retour" [disabled]="occupe()" (click)="selection = null; accueil = true">← Tableau de bord</button>
+      <h1 class="titre-editeur"><em>Éditeur</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
       <input class="nom" aria-label="Nom du tableau" placeholder="Nom du tableau" maxlength="60"
              #nomTableau [value]="nom" (input)="nom = nomTableau.value; modifier('nom')" [disabled]="occupe()">
-
     </header>
+    <input hidden #casePhoto type="file" accept="image/*" (change)="associer(casePhoto, cible)">
     <div [attr.inert]="occupe() ? '' : null">
-    <div class="outils commandes">
-      <button #boutonOutils class="retour" aria-controls="panneau-creation" [attr.aria-expanded]="outilsVisibles"
-              (click)="outilsVisibles = !outilsVisibles">
-        {{ outilsVisibles ? '‹ Masquer les outils' : '☰ Afficher les outils' }}
+    <div class="espace-edition" [class.epingle]="menu === 'epingle'">
+    <div #menuEdition class="menu-edition">
+      <button #boutonOutils class="ouvrir-menu" aria-controls="panneau-creation" [attr.aria-expanded]="menu !== 'masque'"
+              [hidden]="menu !== 'masque'" (click)="ouvrirMenu(panneau)"
+              aria-label="Afficher le menu de l’éditeur" title="Afficher le menu de l’éditeur">
+        <span aria-hidden="true">☰</span> Menu
       </button>
-      <button [disabled]="!position" (click)="parcourir(-1)">↶ Annuler</button>
-      <button [disabled]="position >= historique.length - 1" (click)="parcourir(1)">↷ Rétablir</button>
-      <button (click)="outil = outilsVisibles && outil === 'Calques' ? '' : 'Calques'; outilsVisibles = true">Calques</button>
-      <button [disabled]="!modifie || !nom.trim()" (click)="enregistrer(zone)">Enregistrer le tableau</button>
-      <button (click)="telecharger(zone, 'pdf')">Télécharger en PDF</button>
-      <button (click)="telecharger(zone, 'png')">Télécharger en PNG</button>
-    </div>
-    <div class="espace-edition" [class.ouvert]="outilsVisibles">
-    <aside id="panneau-creation" class="bloc creation-outils" [hidden]="!outilsVisibles"
-           (keydown.escape)="outilsVisibles = false; boutonOutils.focus()">
-      <button class="fermer-outils" aria-label="Fermer les outils de création"
-              (click)="outilsVisibles = false; boutonOutils.focus()">×</button>
-      <h2>Outils de création</h2>
-      <div class="outils">
-        <button (click)="champ.click()">Images</button>
-        @for (choixOutil of ['Texte', 'Stickers', 'Formes']; track choixOutil) {
-          <button class="retour" [attr.aria-pressed]="outil === choixOutil"
-                  (click)="outil = outil === choixOutil ? '' : choixOutil">{{ choixOutil }}</button>
-        }
-        <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button>
-        <button class="creer-sticker" [attr.aria-pressed]="outil === 'Atelier'"
-                (click)="outil = outil === 'Atelier' ? '' : 'Atelier'">✎ Créer mon autocollant</button>
-      </div>
-      <app-atelier [hidden]="outil !== 'Atelier'" (ajout)="ajouterElement('sticker', $event.nom, $event.url)" />
-      @if (outil === 'Texte' || outil === 'Formes') {
-        <label>Couleur <input type="color" #teinte [value]="couleur" (input)="couleur = teinte.value"></label>
-      }
-      @if (outil === 'Texte') {
-        <form class="outils" (submit)="$event.preventDefault(); ajouterElement('texte', texte.value)">
-          <input #texte type="text" required maxlength="80" placeholder="Mes rêves" aria-label="Texte à ajouter">
-          <button>Ajouter le texte</button>
-        </form>
-      } @else if (outil === 'Stickers' || outil === 'Formes') {
-        @if (outil === 'Stickers') {
-          <app-autocollants (choisi)="ajouterElement('sticker', $event.nom, $event.url)" />
-        }
-        <div class="outils symboles">
-          @for (symbole of outil === 'Stickers' ? stickers : formes; track symbole) {
-            <button class="retour" [style.color]="couleur" (click)="ajouterElement(outil === 'Stickers' ? 'sticker' : 'forme', symbole)">{{ symbole }}</button>
+      <aside #panneau id="panneau-creation" class="bloc creation-outils" aria-label="Menu de l’éditeur"
+             [hidden]="menu === 'masque'" tabindex="-1">
+        <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
+        <input hidden #liens type="file" accept="image/*" multiple (change)="associer(liens)">
+        <div class="entete-menu">
+          <h2>Menu</h2>
+          <button class="epingle-menu" [attr.aria-pressed]="menu === 'epingle'"
+                  (click)="changerMenu(menu === 'epingle' ? 'temporaire' : 'epingle')">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 3h12M8 3v7l-4 4v2h16v-2l-4-4V3M12 16v6"/>
+            </svg>
+            {{ menu === 'epingle' ? 'Désépingler' : 'Épingler' }}
+          </button>
+          <button class="fermer-outils" aria-label="Masquer le menu" title="Masquer le menu" (click)="changerMenu('masque')">×</button>
+        </div>
+        <div class="commandes">
+          <button [disabled]="!position" (click)="parcourir(-1)">↶ Annuler</button>
+          <button [disabled]="position >= historique.length - 1" (click)="parcourir(1)">↷ Rétablir</button>
+          <button [disabled]="!modifie || !nom.trim()" (click)="enregistrer(zone)">Enregistrer le tableau</button>
+        </div>
+        <details open>
+          <summary>Outils de création</summary>
+          <div class="outils">
+            <button (click)="champ.click()">Images</button>
+            @for (choixOutil of ['Texte', 'Stickers', 'Formes', 'Calques']; track choixOutil) {
+              <button class="retour" [attr.aria-pressed]="outil === choixOutil"
+                      (click)="outil = outil === choixOutil ? '' : choixOutil">{{ choixOutil }}</button>
+            }
+            <button class="retour" (click)="voirMedias = !voirMedias; bibliotheque()">Bibliothèque</button>
+            <button class="creer-sticker" [attr.aria-pressed]="outil === 'Atelier'"
+                    (click)="outil = outil === 'Atelier' ? '' : 'Atelier'">✎ Créer mon autocollant</button>
+          </div>
+          <app-atelier [hidden]="outil !== 'Atelier'" (ajout)="ajouterElement('sticker', $event.nom, $event.url)" />
+          @if (outil === 'Texte' || outil === 'Formes') {
+            <label>Couleur <input type="color" #teinte [value]="couleur" (input)="couleur = teinte.value"></label>
           }
-        </div>
-      }
-      @if (outil === 'Calques') {
-        <div class="calques">
-          @for (calque of calques; track calque) {
-            <button class="retour" (click)="selection = calque" [attr.aria-pressed]="selection === calque">
-              {{ calque.nom || 'Case vide' }}
-            </button>
-          } @empty { <p>Ajoute un élément pour créer ton premier calque.</p> }
-        </div>
-      }
-      @if (voirMedias) {
-        <div class="outils">
-          @for (media of medias(); track media.id) {
-            <button class="retour media" (click)="insererMedia(media)" [title]="media.nom">
-              <img [src]="media.url" [alt]="media.nom">
-            </button>
-          } @empty { <p>Aucune image partagée pour le moment.</p> }
-        </div>
-      }
-    </aside>
-    <div class="composition">
-    <div class="outils">
-      @if (theme.id !== 'libre') {
-        <button class="retour" (click)="selection = decor">Modifier le décor</button>
-        <button class="retour" (click)="ajouterCase()">＋ Ajouter une case</button>
-        @if (casesVides.length) {
-          <button class="retour" (click)="retirerCasesVides()">Retirer les cases vides ({{ casesVides.length }})</button>
+          @if (outil === 'Texte') {
+            <form class="outils" (submit)="$event.preventDefault(); ajouterElement('texte', texte.value)">
+              <input #texte type="text" required maxlength="80" placeholder="Mes rêves" aria-label="Texte à ajouter">
+              <button>Ajouter le texte</button>
+            </form>
+          } @else if (outil === 'Stickers' || outil === 'Formes') {
+            @if (outil === 'Stickers') {
+              <app-autocollants (choisi)="ajouterElement('sticker', $event.nom, $event.url)" />
+            }
+            <div class="outils symboles">
+              @for (symbole of outil === 'Stickers' ? stickers : formes; track symbole) {
+                <button class="retour" [style.color]="couleur" (click)="ajouterElement(outil === 'Stickers' ? 'sticker' : 'forme', symbole)">{{ symbole }}</button>
+              }
+            </div>
+          }
+          @if (outil === 'Calques') {
+            <div class="calques">
+              @for (calque of calques; track calque) {
+                <button class="retour" (click)="selection = calque" [attr.aria-pressed]="selection === calque">
+                  {{ calque.nom || 'Case vide' }}
+                </button>
+              } @empty { <p>Ajoute un élément pour créer ton premier calque.</p> }
+            </div>
+          }
+          @if (voirMedias) {
+            <div class="outils">
+              @for (media of medias(); track media.id) {
+                <button class="retour media" (click)="insererMedia(media)" [title]="media.nom">
+                  <img [src]="media.url" [alt]="media.nom">
+                </button>
+              } @empty { <p>Aucune image partagée pour le moment.</p> }
+            </div>
+          }
+        </details>
+        @if (theme.id !== 'libre') {
+          <details open>
+            <summary>Mise en page</summary>
+            <div class="outils">
+              <button class="retour" (click)="selection = decor">Modifier le décor</button>
+              <button class="retour" (click)="ajouterCase()">＋ Ajouter une case</button>
+              @if (casesVides.length) {
+                <button class="retour" (click)="retirerCasesVides()">Retirer les cases vides ({{ casesVides.length }})</button>
+              }
+            </div>
+          </details>
+        } @else if (manquantes.length) {
+          <button class="retour" (click)="liens.click()">Réassocier les photos ({{ manquantes.length }})</button>
         }
-        <span>{{ theme.nom }} · {{ photos.length - manquantes.length }} / {{ photos.length }} cases remplies</span>
-      }
-
-      @if (theme.id === 'libre' && manquantes.length) {
-        <button class="retour" (click)="liens.click()">Réassocier les photos ({{ manquantes.length }})</button>
-      }
+        <details>
+          <summary>Télécharger</summary>
+          <div class="outils">
+            <button aria-label="Télécharger en PDF" (click)="telecharger(zone, 'pdf')">PDF</button>
+            <button aria-label="Télécharger en PNG" (click)="telecharger(zone, 'png')">PNG</button>
+          </div>
+        </details>
+      </aside>
     </div>
+    <div class="composition">
+    @if (theme.id !== 'libre') {
+      <p class="etat">{{ theme.nom }} · {{ photos.length - manquantes.length }} / {{ photos.length }} cases remplies</p>
+    }
     <p role="status" class="etat">{{ message() }} {{ modifie && !occupe() ? '• Non enregistré' : '' }}</p>
 
     @if (selection; as photo) {
