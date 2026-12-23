@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { cadresBoite, hauteurBoite, repereBoite } from './boite';
 import { Photo } from './miniature';
 import { creerMotif, dessins, Dessin, Motif } from './decors';
 
@@ -16,7 +17,7 @@ export const themes = [
 
 export function hauteurModele(theme: string) {
   if (theme === 'chrome') return 1260;
-  if (theme === 'boite') return 750;
+  if (theme === 'boite') return hauteurBoite;
   return theme === 'souvenir' ? 400 : 900;
 }
 
@@ -43,13 +44,7 @@ export function disposition(theme: string) {
     [242, 140, 158, 151, 151], [115, 135, 161, 304],
     [223, 297, 303], [155, 119, 165, 146, 170], [164, 178, 170, 252]
   ]);
-  if (theme === 'boite') return [
-    { x: 137, y: 218, largeur: 133, hauteur: 118, angle: -3 },
-    { x: 278, y: 158, largeur: 91, hauteur: 101, angle: 7 },
-    { x: 274, y: 257, largeur: 87, hauteur: 78, angle: 8 },
-    { x: 216, y: 450, largeur: 121, hauteur: 120, angle: 4 },
-    { x: 375, y: 423, largeur: 114, hauteur: 145, angle: 12 }
-  ];
+  if (theme === 'boite') return cadresBoite;
   if (theme === 'souvenir') return [
     { x: 82, y: 82, largeur: 145, hauteur: 177, angle: 6 },
     { x: 400, y: 102, largeur: 104, hauteur: 119, angle: 8 },
@@ -90,6 +85,8 @@ export function cadrePour(base: ReturnType<typeof disposition>, id: number, haut
   styles: [`
     :host, :host > svg { display: block; width: 100%; }
     .case { cursor: grab; touch-action: none; }
+    .case.fixe { cursor: pointer; touch-action: auto; }
+    .case:hover .contour, .case:focus-visible .contour { stroke: #ce688f; stroke-width: 5; }
     .case:active { cursor: grabbing; }
     .motif { cursor: grab; touch-action: none; }
     .motif:active { cursor: grabbing; }
@@ -104,6 +101,7 @@ export function cadrePour(base: ReturnType<typeof disposition>, id: number, haut
 })
 export class Modele {
   readonly Math = Math;
+  readonly repereBoite = repereBoite;
   private static numero = 0;
   readonly prefixe = 'modele-' + Modele.numero++ + '-';
   // Fenêtres de découpe des dix chiffres sur les deux rangées de la planche.
@@ -115,7 +113,7 @@ export class Modele {
     'translate(-30 24) rotate(5)', 'translate(20 84) rotate(-10)'];
   get millesime() { return /^[1-9][0-9]{3}$/.test(this.annee) ? this.annee : '2026'; }
   lignesPapier(texte: string, cle: string) {
-    const longueur = cle === 'lettre' ? 8 : cle === 'billet' ? 10 : cle === 'mantra' ? 12 : 16;
+    const longueur = cle === 'billet' ? 10 : cle === 'mantra' ? 12 : 16;
     return texte.match(new RegExp('.{1,' + longueur + '}(?:\\s|$)|.{1,' + longueur + '}', 'gu')) ?? [];
   }
   @Input() theme = themes[0];
@@ -151,7 +149,8 @@ export class Modele {
       : base.map((_, i) => i);
     const cadres = ids.map((id, index) => ({
       cle: 'case-' + index,
-      cadre: { ...cadrePour(base, id, this.hauteur), id, index },
+      cadre: { ...cadrePour(base, id, this.hauteur), id, index,
+        contour: this.theme.id === 'boite' && !this.photos[index]?.type ? cadresBoite[id]?.contour : undefined },
       niveau: this.photos[index]?.plan || (this.souvenir && id >= 4 ? 0.5 : -1)
     }));
     const ornements = dessins(this.theme.id, this.annee).flatMap(d => {

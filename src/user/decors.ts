@@ -44,21 +44,6 @@ export function dessins(theme: string, annee: string): Dessin[] {
     ajouter('rappel', 'Affirmation', 406, 1167, 231, 138, '#9d4549',
       { texte: 'Je choisis de rester moi-même.', rotation: -2 });
   }
-  if (theme === 'boite') {
-    ajouter('haut', 'Titre du haut', 300, 79, 418, 99, '#ffffff', { texte: 'DANS MA' });
-    ajouter('bas', 'Titre du bas', 300, 662, 354, 96, '#ffffff', { texte: 'BOÎTE' });
-    ajouter('date', 'Année', 300, 375, 150, 36, '#684739');
-    ajouter('lettre', 'Lettre', 150, 518, 119, 166, '#29221e',
-      { texte: 'Du temps pour mes rêves.', rotation: -8, niveau: -2 });
-    ajouter('timbre', 'Timbre', 415, 221, 80, 95, '#ce653c', { rotation: 5 });
-    ajouter('lys', 'Lys rose', 114, 342, 137, 137, '#ffffff', { vignette: '8 0 498 492', rotation: 8 });
-    ajouter('appareil', 'Appareil photo', 125, 202, 85, 62, '#ffffff', { vignette: '530 72 486 346', rotation: -16 });
-    ajouter('trefle', 'Trèfle', 466, 173, 86, 90, '#ffffff', { vignette: '1062 30 447 460', rotation: 18 });
-    ajouter('cassette', 'Cassette', 336, 569, 132, 85, '#ffffff', { vignette: '512 610 513 326', rotation: -7 });
-    ajouter('pendentif', 'Pendentif', 422, 303, 89, 113, '#ffffff', { vignette: '1080 514 400 484', rotation: 12 });
-    [[64,104], [531,90], [108,681], [510,649], [273,414]].forEach(([x,y], i) =>
-      ajouter('etoile' + i, 'Étoile ' + (i+1), x, y, 61, 61, '#ffd451', { rotation: i % 2 ? 15 : -12, echelle: 0.72 }));
-  }
   if (theme === 'mosaique') {
     ajouter('millesime', 'Année', 300, 428, 245, 100, '#ffffff', { texte: annee });
     ajouter('etiquette', 'Étiquette', 134, 679, 172, 48, '#f3e5e2', { texte: 'DISCIPLINE' });
