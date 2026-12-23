@@ -17,14 +17,11 @@
 } @else {
   <nav [class.utilisateur]="espace === 'user'">
     <strong>{{ espace === 'admin' ? 'VISION BOARD / Studio Admin' : 'VISION BOARD / Mon univers' }}</strong>
-    @if (invite) {
-      <span>Mode invité · Les tableaux disparaissent au rechargement ou à la fermeture de l’onglet.</span>
-    } @else {
+    @if (demo) { <span>Démo · Données dans ce navigateur</span> }
       @if (espace === 'user') {
         <button (click)="aide = true; questions.showModal()">Aide et questions</button>
       }
       <button (click)="deconnecter()">Se déconnecter</button>
-    }
   </nav>
   <dialog #questions aria-labelledby="titreQuestions" (close)="aide = false">
     <button class="fermer" aria-label="Fermer" (click)="questions.close()">×</button>

@@ -29,7 +29,14 @@
           (input)="erreur = ''; message = ''">
       <div class="marque">VISION BOARD / {{ studio ? 'Studio Admin' : 'Mon univers' }}</div>
       <h1 aria-live="polite">{{ studio ? 'Accès au Studio' : inscription ? 'Inscription' : 'Connexion' }}</h1>
-      @if (inscription) {
+
+      @if (demo) {
+        <p>{{ studio ? 'Studio de démonstration accessible à tous · Code DEMO27' : 'Démo scolaire · Utilise des identifiants fictifs. Les données restent dans ce navigateur et sont accessibles depuis le Studio Admin.' }}</p>
+        @if (inscription) {
+          <label for="prenom">Prénom</label>
+          <input id="prenom" #nom required maxlength="60" pattern=".*\S.*" [value]="prenom" (input)="prenom = nom.value" [disabled]="enCours()">
+        }
+      } @else if (inscription) {
         @switch (etape) {
           @case ('adresse') { <p>1 sur 3 · Indique ton adresse pour recevoir ton code.</p> }
           @case ('code') { <p>2 sur 3 · Saisis les trois chiffres du code. Il est valable 20 minutes.</p> }
@@ -53,10 +60,10 @@
         <input id="invitation" #invitation type="password" autocomplete="off" [disabled]="!studio" required>
       </div>
 
-      <div [hidden]="studio || (inscription && etape !== 'passe')">
+      <div [hidden]="studio || (!demo && inscription && etape !== 'passe')">
         <label for="secret">Mot de passe</label>
         <div class="secret">
-          <input id="secret" #secret [disabled]="studio || (inscription && etape !== 'passe')" [type]="afficherMotDePasse ? 'text' : 'password'"
+          <input id="secret" #secret [disabled]="studio || (!demo && inscription && etape !== 'passe')" [type]="afficherMotDePasse ? 'text' : 'password'"
                  [autocomplete]="inscription ? 'new-password' : 'current-password'" maxlength="128" [attr.minlength]="inscription ? 5 : null" required>
           <button type="button" (click)="afficherMotDePasse = !afficherMotDePasse">
             {{ afficherMotDePasse ? 'Masquer' : 'Afficher' }}
@@ -64,10 +71,10 @@
         </div>
       </div>
 
-      @if (etape === 'passe') { <p>5 à 128 caractères. Préfère une phrase longue et unique.</p> }
+      @if (etape === 'passe' || (demo && inscription)) { <p>5 à 128 caractères. Préfère une phrase longue et unique.</p> }
       @if (erreur) { <p role="alert">{{ erreur }}</p> }
       @if (message) { <p role="status">{{ message }}</p> }
-      <button type="submit" [disabled]="enCours()">{{ enCours() ? 'Patiente…' : studio ? 'Ouvrir le Studio' : !inscription ? 'Se connecter' : etape === 'adresse' ? 'Recevoir mon code' : etape === 'code' ? 'Vérifier le code' : 'Créer mon compte' }}</button>
+      <button type="submit" [disabled]="enCours()">{{ enCours() ? 'Patiente…' : studio ? 'Ouvrir le Studio' : !inscription ? 'Se connecter' : demo ? 'Créer mon compte' : etape === 'adresse' ? 'Recevoir mon code' : etape === 'code' ? 'Vérifier le code' : 'Créer mon compte' }}</button>
       @if (etape === 'code') {
         <button type="button" class="espace" [disabled]="enCours()" (click)="envoyer(adresse, secret, '', true)">Renvoyer le code</button>
       }

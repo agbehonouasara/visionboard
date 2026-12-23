@@ -10,7 +10,7 @@ Ce projet sert aussi à apprendre Angular. Le [parcours de lecture du code](#com
 2. Envoie les modifications sur la branche `main`, y compris [.github/workflows/pages.yml](.github/workflows/pages.yml) et [scripts/pages.mjs](scripts/pages.mjs).
 3. Dans **Actions**, suis **Vision Board sur GitHub Pages**. Après validation de `build` puis `deploy`, ouvre [Vision Board](https://agbehonouasara.github.io/visionboard/). Pour relancer manuellement, utilise **Run workflow**.
 
-La commande `npm run build:pages` génère `dist/pages/browser` avec le chemin du site. GitHub Actions publie uniquement ce dossier. Le mode invité permet de créer des tableaux sans compte. Les créations et photos restent en mémoire et disparaissent au rechargement ou à la fermeture de l’onglet.
+La commande `npm run build:pages` génère `dist/pages/browser` avec le chemin du site. GitHub Actions publie uniquement ce dossier. Sans API, GitHub Pages utilise IndexedDB. Crée un compte de démonstration avec un prénom, une adresse fictive et un mot de passe de test (5 à 128 caractères). Aucun e-mail n’est envoyé. Les comptes, messages et tableaux sont propres au navigateur et au profil utilisés. Effacer les données du site les supprime. Exporte les tableaux importants en PNG ou PDF. Le Studio Admin de démonstration est ouvert à tous avec le code DEMO27. Utilise uniquement des données fictives.
 
 ### Activer les comptes sur Pages
 
@@ -18,7 +18,7 @@ En local avec `npm run start:local`, le serveur initialise `.visionboard-local/c
 
 Pour tester plusieurs comptes sans SMTP, lance `npm run start:local` et ouvre http://127.0.0.1:4200 dans des profils de navigateur distincts. Choisis **Créer un compte** avec une adresse différente pour chaque profil. Dans `.visionboard-local/codes.json`, lis le code associé à chaque adresse. Ce fichier est réservé aux tests sur ton ordinateur. Toute personne qui y accède peut voir les codes des autres. Ne publie jamais ce dossier ni ce serveur local.
 
-Cette étape est facultative. Héberge [Express](serveur/DEPLOIEMENT.md) séparément avec `VISIONBOARD_ORIGIN=https://agbehonouasara.github.io` (sans `/visionboard/`). Sur GitHub, dans **Settings → Secrets and variables → Actions → Variables**, crée la variable de dépôt `VISIONBOARD_API` avec l’origine HTTPS publique du serveur, par exemple `https://api.exemple.fr`, sans chemin ni barre finale. Relance le workflow pour remplacer le mode invité par la connexion. L’adresse de l’API est publique. Garde les identifiants SMTP et les données privées sur le serveur.
+Cette étape est facultative. Héberge [Express](serveur/DEPLOIEMENT.md) séparément avec `VISIONBOARD_ORIGIN=https://agbehonouasara.github.io` (sans `/visionboard/`). Sur GitHub, dans **Settings → Secrets and variables → Actions → Variables**, crée la variable de dépôt `VISIONBOARD_API` avec l’origine HTTPS publique du serveur, par exemple `https://api.exemple.fr`, sans chemin ni barre finale. Relance le workflow pour passer des comptes du navigateur aux comptes du serveur (sans migration automatique). L’adresse de l’API est publique. Garde les identifiants SMTP et les données privées sur le serveur.
 
 ## Héberger Vision Board pour plusieurs personnes
 

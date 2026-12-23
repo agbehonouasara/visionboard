@@ -2,7 +2,7 @@ import { dessiner, Etat } from './outils';
 import { Autocollants } from './autocollants';
 import { Atelier } from './atelier';
 import { Component, Input, signal, HostListener, ChangeDetectorRef, inject } from '@angular/core';
-import { api, invite } from '../api';
+import { api, demo } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
 import { Modele, themes, disposition, hauteurModele, cadrePour } from './modele';
@@ -32,8 +32,7 @@ interface Tableau {
   styleUrl: './user.css'
 })
 export class User {
-  invite = invite;
-  private projetsInvites = new Map<string, Tableau & { photos: Photo[]; decor: Photo }>();
+  demo = demo;
   @Input() titre = "Mon vision board";
 
   photos: Photo[] = [];
@@ -162,7 +161,6 @@ export class User {
   voirMedias = false;
 
   async bibliotheque() {
-    if (invite) return;
     try {
       const contenu = await api('bibliotheque');
       this.medias.set(contenu.medias);
@@ -227,8 +225,7 @@ export class User {
       this.occupe.set(true);
       this.message.set('Ouverture du tableau…');
       try {
-        const contenu = invite ? structuredClone(this.projetsInvites.get(tableau.id))
-          : await api('tableau/ouvrir', { id: tableau.id });
+        const contenu = await api('tableau/ouvrir', { id: tableau.id });
         photos = contenu.photos;
         this.decor = contenu.decor ?? { nom: '', x: 50, y: 50, angle: 0 };
         tableau.titre = contenu.titre;
@@ -278,10 +275,6 @@ export class User {
   modifie = false;
 
   async ngOnInit() {
-    if (invite) {
-      this.chargement.set(false);
-      return;
-    }
     this.chargerProfil();
     this.rappel = window.setInterval(() => this.verifierReponses(), 30000);
     await this.charger();
@@ -388,24 +381,16 @@ export class User {
       const projet = {
         id: this.id, titre: this.nom, photos, miniature, theme: this.theme.id, decor: this.decor, annee: this.annee || undefined
       };
-      let tableau: Tableau;
-      if (invite) {
-        const copie = structuredClone({ ...projet, id: this.id ?? crypto.randomUUID(),
-          nombre: photos.filter(p => p.url && !p.type).length });
-        this.projetsInvites.set(copie.id, copie);
-        tableau = copie;
-      } else {
-        tableau = await api('tableau/enregistrer', projet);
-      }
+      const tableau: Tableau = await api('tableau/enregistrer', projet);
       this.id = tableau.id;
       this.nom = tableau.titre;
       this.tableaux = [tableau, ...this.tableaux.filter(t => t.id !== tableau.id)];
       this.recherche = '';
       this.dernierGeste = '';
       this.modifie = false;
-      this.message.set(invite ? 'Tableau gardé dans cet onglet jusqu’au rechargement.' : 'Tableau enregistré ✓');
+      this.message.set('Tableau enregistré ✓');
     } catch (code) {
-      this.message.set(code === 403 ? 'Ce modèle est désactivé pour les nouveaux tableaux. Contacte l’administration.' : code === 413 ? 'Tableau trop volumineux. Retire quelques photos puis réessaie.'
+      this.message.set(code instanceof DOMException && code.name === 'QuotaExceededError' ? 'Stockage du navigateur plein. Libère de la place puis réessaie.' : code === 403 ? 'Ce modèle est désactivé pour les nouveaux tableaux. Contacte l’administration.' : code === 413 ? 'Tableau trop volumineux. Retire quelques photos puis réessaie.'
         : 'Échec de l’enregistrement. Garde cette page ouverte et réessaie.');
     } finally {
       this.occupe.set(false);
@@ -414,7 +399,7 @@ export class User {
 
   @HostListener('window:beforeunload', ['$event'])
   avantFermeture(event: BeforeUnloadEvent) {
-    if (this.modifie || this.occupe() || this.projetsInvites.size) event.preventDefault();
+    if (this.modifie || this.occupe()) event.preventDefault();
   }
 
   ajuster(photo: Photo, propriete: 'taille' | 'angle', valeur: number) {

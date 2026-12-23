@@ -1,5 +1,5 @@
 import { Messagerie } from './messagerie/messagerie';
-import { api, cleSession, invite, Session } from './api';
+import { api, cleSession, demo, nomSession, Session } from './api';
 import { Component, ChangeDetectorRef, ViewChild, inject, signal } from '@angular/core';
 import { Accueil } from './accueil/accueil';
 import { Connexion } from './connexion/connexion';
@@ -13,9 +13,9 @@ import { Admin } from './admin/admin';
   styleUrl: './app.css'
 })
 export class App {
-  invite = invite;
+  demo = demo;
   aide = false;
-  connexionDemandee = !invite && location.hash === '#admin';
+  connexionDemandee = location.hash === '#admin';
   transitionTerminee = this.connexionDemandee;
   espace: 'user' | 'admin' | null = null;
   titre = 'Mon vision board';
@@ -26,7 +26,7 @@ export class App {
   private rappel?: number;
 
   async ngOnInit() {
-    if (invite || !cleSession() || location.hash === '#admin') return;
+    if (!cleSession() || location.hash === '#admin') return;
     this.verification.set(true);
     await this.verifierSession();
     this.verification.set(false);
@@ -34,7 +34,6 @@ export class App {
 
   terminerAccueil() {
     this.transitionTerminee = true;
-    if (invite) this.espace = 'user';
   }
 
   async verifierSession() {
@@ -73,7 +72,7 @@ export class App {
 
   fermerEspace() {
     window.clearInterval(this.rappel);
-    sessionStorage.removeItem('visionboard.session');
+    sessionStorage.removeItem(nomSession);
     this.aide = false;
     this.espace = null;
     this.connexionDemandee = true;

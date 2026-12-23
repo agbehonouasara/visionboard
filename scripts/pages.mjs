@@ -19,4 +19,4 @@ accessSync(dossier + 'main.js');
 accessSync(dossier + 'autocollants/48.jpg');
 const config = `<meta name="visionboard-pages" content="${api}">`;
 writeFileSync(dossier + 'index.html', index.replace('</head>', config + '</head>'));
-console.log('GitHub Pages', base, api || 'mode invité');
+console.log('GitHub Pages', base, api || 'démo IndexedDB');

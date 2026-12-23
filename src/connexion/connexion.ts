@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output, signal } from '@angular/core';
-import { api, Session } from '../api';
+import { api, demo, Session } from '../api';
 
 @Component({
   selector: 'app-connexion',
@@ -26,6 +26,8 @@ export class Connexion {
     'texte', 'ruban', 'mini', 'cadre', 'amitie',
     'lettres', 'etoile-mini', 'etoile-bis', 'etoile-petite', 'etoile-bas'
   ];
+  demo = demo;
+  prenom = '';
   studio = location.hash === '#admin';
   inscription = false;
   etape: 'adresse' | 'code' | 'passe' = 'adresse';
@@ -77,7 +79,10 @@ export class Connexion {
     const donnees = this.studio ? { code: code.trim() } : { email: email.trim(), motDePasse: champ.value };
     try {
       if (this.inscription) {
-        if (this.etape === 'adresse' || renvoi) {
+        if (demo) {
+          await api('inscription', { ...donnees, nom: this.prenom.trim() });
+          this.prenom = '';
+        } else if (this.etape === 'adresse' || renvoi) {
           const adresse = renvoi ? this.adresse : email.trim();
           const resultat = await api('inscription/code', { email: adresse });
           this.demande = resultat.demande;
@@ -88,8 +93,7 @@ export class Connexion {
             ? 'Ouvre .visionboard-local/codes.json et utilise le code associé à ton adresse.'
             : 'Consulte ta boîte mail et tes courriers indésirables.';
           return;
-        }
-        if (this.etape === 'code') {
+        } else if (this.etape === 'code') {
           const resultat = await api('inscription/verifier', {
             email: this.adresse, demande: this.demande, code: this.codeMail
           });
@@ -99,7 +103,7 @@ export class Connexion {
           this.etape = 'passe';
           return;
         }
-        await api('inscription', { email: this.adresse, preuve: this.preuve, motDePasse: champ.value });
+        if (!demo) await api('inscription', { email: this.adresse, preuve: this.preuve, motDePasse: champ.value });
         this.changerMode();
         this.message = 'Ton compte est créé. Tu peux te connecter.';
       } else {
@@ -109,7 +113,9 @@ export class Connexion {
       }
       champ.value = '';
     } catch (code) {
-      if (code === 401) this.erreur = 'Adresse ou mot de passe incorrect.';
+      if (code === 409) this.erreur = 'Cette adresse est déjà utilisée dans ce navigateur.';
+      else if (demo && this.studio && code === 403) this.erreur = 'Code de démonstration incorrect.';
+      else if (code === 401) this.erreur = 'Adresse ou mot de passe incorrect.';
       else if (code === 403 && this.etape === 'code') this.erreur = 'Code incorrect, expiré ou bloqué après trois essais. Tu peux demander un nouveau code.';
       else if (code === 403 && this.etape === 'passe') {
         this.recommencer();
@@ -123,6 +129,7 @@ export class Connexion {
       else if (code === 502) this.erreur = 'Envoi du mail indisponible. Réessaie plus tard ou contacte l’administration.';
       else if (code === 503) this.erreur = 'Beaucoup de connexions en cours. Réessaie dans quelques instants.';
       else if (code === 400) this.erreur = this.studio ? 'Redémarre le serveur avec npm start.' : 'Vérifie ton adresse et la longueur du mot de passe.';
+      else if (demo) this.erreur = 'Stockage local indisponible. Vérifie les autorisations du navigateur.';
       else this.erreur = 'Serveur indisponible. Réessaie dans un instant.';
     } finally {
       this.enCours.set(false);

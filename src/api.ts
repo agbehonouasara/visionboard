@@ -5,16 +5,17 @@ export interface Session {
 
 // Seule la compilation Pages ajoute cette balise. Express reste local par défaut.
 const pages = document.querySelector<HTMLMetaElement>('meta[name="visionboard-pages"]');
-export const invite = pages !== null && !pages.content;
+export const demo = pages !== null && !pages.content;
 const origine = pages?.content ?? '';
 
 // Seule la clé est conservée pendant la vie de cet onglet.
+export const nomSession = demo ? 'visionboard.demo.session' : 'visionboard.session';
 export function cleSession() {
-  return sessionStorage.getItem('visionboard.session');
+  return sessionStorage.getItem(nomSession);
 }
 
 export async function api(action: string, donnees: object = {}) {
-  if (invite) throw new Error('Aucun serveur associé à cette démo.');
+  if (demo) return (await import('./demo')).apiDemo(action, donnees, nomSession);
   const idSession = cleSession();
   const headers = new Headers({ 'Content-Type': 'application/json' });
   if (idSession) headers.set('Authorization', 'Bearer ' + idSession);
@@ -28,7 +29,7 @@ export async function api(action: string, donnees: object = {}) {
 
   if (!reponse.ok) throw reponse.status;
   const resultat = await reponse.json();
-  if (action === 'connexion' || action === 'activation') sessionStorage.setItem('visionboard.session', resultat.idSession);
-  if (action === 'deconnexion') sessionStorage.removeItem('visionboard.session');
+  if (action === 'connexion' || action === 'activation') sessionStorage.setItem(nomSession, resultat.idSession);
+  if (action === 'deconnexion') sessionStorage.removeItem(nomSession);
   return resultat;
 }
