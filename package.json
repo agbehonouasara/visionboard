@@ -2,6 +2,7 @@
   "name": "visionboard",
   "private": true,
   "scripts": {
+    "start:local": "npm run build && node serveur/local.mjs",
     "start": "node --env-file-if-exists=.env serveur/start.mjs",
     "start:prod": "node serveur/production.mjs",
     "build:pages": "node scripts/pages.mjs",
