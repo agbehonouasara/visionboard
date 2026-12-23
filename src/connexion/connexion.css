@@ -9,6 +9,7 @@
   font: 15px/1.45 Arial, sans-serif;
 }
 main {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: min(100%, 1050px);
@@ -43,7 +44,8 @@ section {
 }
 .reliure {
   position: absolute;
-  inset: 3% auto 3% 0;
+  z-index: 2;
+  inset: 3% auto 3% 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -119,13 +121,29 @@ button[type=submit]:hover { background: #59382e; }
 .compte button, button:not([type=submit]):hover { text-decoration: underline; text-underline-offset: 4px; }
 .compte button { font-weight: bold; }
 button.espace { display: block; margin: 18px auto 0; font: bold 11px 'Courier New', monospace; color: #685247; }
+@media (width > 760px) {
+  main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  aside { z-index: 1; }
+  .inscription aside {
+    transform: translateX(100%);
+    box-shadow: inset 15px 0 24px -12px #100905;
+  }
+  .inscription section {
+    transform: translateX(-100%);
+    background: linear-gradient(270deg, #462b1f26, transparent 7%), #faf6ea;
+  }
+  .inscription .trombone { left: 9%; right: auto; transform: rotate(-17deg); }
+}
+@media (width > 760px) and (prefers-reduced-motion: no-preference) {
+  aside, section { transition: transform 650ms cubic-bezier(.65, 0, .35, 1); }
+}
 @media (max-width: 760px) {
   :host { padding: 20px 4vw 28px; }
   main { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
   aside { aspect-ratio: 1.33; padding: 0; background-size: cover; }
   .edition, .legende, .trombone { display: none; }
   section { padding: 34px 8% 24px; background: #faf6ea; }
-  .reliure { inset: 0 5% auto; flex-direction: row; transform: translateY(-50%); }
+  .reliure { grid-area: 2 / 1; inset: 0 5% auto; flex-direction: row; transform: translateY(-50%); }
   i { width: 5px; height: 26px; background: linear-gradient(90deg,#726961,white,#473f3c); }
   i::before, i::after { position: absolute; width: 9px; height: 8px; margin: -2px; }
   i::after { bottom: 0; }

@@ -1,12 +1,12 @@
-<main>
+<main [class.inscription]="inscription">
   <aside aria-label="Vision Board">
     <div class="edition"><span>Mon carnet<br>d’inspiration</span><span>Collection<br>personnelle</span></div>
     <div class="legende">Mes rêves, à mon rythme</div>
   </aside>
+  <div class="reliure" aria-hidden="true">
+    @for (anneau of anneaux; track $index) { <i></i> }
+  </div>
   <section>
-    <div class="reliure" aria-hidden="true">
-      @for (anneau of anneaux; track $index) { <i></i> }
-    </div>
     <span class="trombone" aria-hidden="true"></span>
     <form (submit)="$event.preventDefault(); envoyer(email.value, secret, invitation.value)"
           (input)="erreur = ''; message = ''">
