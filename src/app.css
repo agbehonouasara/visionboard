@@ -18,12 +18,21 @@ button {
 }
 
 nav.utilisateur {
-  background: #F2D8DD;
-  color: #790E25;
-  border-bottom: 1px solid #DCA3B1;
+  color: #ffe4e9;
+  background: #690c23;
+  padding: 14px max(4vw, (100vw - 1160px)/2);
+  font-size: 13px;
 }
-.utilisateur button { background: #790E25; color: #FFFFFF; }
-.utilisateur button:hover { background: #392721; }
+.utilisateur strong { font: bold italic 20px Georgia, serif; letter-spacing: -.04em; }
+.utilisateur strong::before { content: '✦ '; color: #ffaaba; }
+.utilisateur span { font-size: 12px; margin-right: 12px; }
+.utilisateur button { background: transparent; color: #fff3e7; border: 1px solid #ffaaba; padding: 8px 14px; }
+.utilisateur button:last-child, .utilisateur button:hover { background: #ffbfce; color: #58091c; }
+.utilisateur button:last-child:hover { background: #fff4ea; }
+@media (max-width: 720px) {
+  .utilisateur strong { width: 100%; }
+  .utilisateur span { width: 100%; }
+}
 
 nav { flex-wrap: wrap; }
 nav strong { margin-right: auto; }

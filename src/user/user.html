@@ -6,15 +6,16 @@
     <button (click)="charger()">Réessayer</button>
   </main>
 } @else {
-<main>
+<main [class.edition]="!accueil && !creation && !pageProfil">
   <nav class="navigation" aria-label="Mon univers" [attr.inert]="occupe() ? '' : null">
-    <button (click)="naviguer('accueil')">Accueil</button>
+    <button [attr.aria-current]="accueil && !pageProfil && !creation ? 'page' : null" (click)="naviguer('accueil')">Accueil</button>
     <button (click)="naviguer('tableaux')">Mes tableaux</button>
-    <button (click)="naviguer('profil')">Profil</button>
+    <button [attr.aria-current]="pageProfil ? 'page' : null" (click)="naviguer('profil')">Profil</button>
+    <i class="sticker bisou" aria-hidden="true"></i>
   </nav>
   @if (pageProfil) {
     <section class="dashboard profil">
-      <h1>Profil</h1>
+      <h1>Mon <em>profil</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
       @if (brouillon; as p) {
         <div [attr.inert]="occupe() ? '' : null">
           <section class="bloc">
@@ -58,7 +59,7 @@
     <form class="creation" (submit)="$event.preventDefault(); ouvrirTableau()">
       <header>
         <button type="button" class="retour" (click)="creation = false">← Tableau de bord</button>
-        <h1>Nouveau tableau</h1>
+        <h1>Nouveau <em>tableau</em> <i class="sticker cerise" aria-hidden="true"></i></h1>
       </header>
       <label for="annee">Pour quelle année crées-tu ton tableau ?</label>
       <input id="annee" #champAnnee type="text" inputmode="numeric" required pattern="[1-9][0-9]{3}"
@@ -75,34 +76,29 @@
       <button type="submit">Créer mon tableau →</button>
     </form>
   } @else if (accueil) {
-    <section class="dashboard" [attr.inert]="occupe() ? '' : null">
-      <header>
-        <h1>Mes Vision Boards</h1>
-        <button (click)="nouveau()">＋ Nouveau tableau</button>
-      </header>
+    <section class="dashboard carnet" [attr.inert]="occupe() ? '' : null">
       <section class="apercu">
         <div>
           <span class="rubrique">Bonjour{{ profil()?.nom ? " " + profil()?.nom : "" }} !</span>
-          <p>Imagine, crée et avance.</p>
-          <h2>{{ nom || titre }}</h2>
+          <h1>Mes Vision<br><em>Boards</em> <span aria-hidden="true">✧</span></h1>
           <p>{{ tableaux.length }} tableau{{ tableaux.length > 1 ? 'x' : '' }} enregistré{{ tableaux.length > 1 ? 's' : '' }}</p>
+          <div class="actions">
+          <button (click)="nouveau()">＋ Nouveau tableau</button>
           @if (nom || modifie) {
-            <button (click)="accueil = false">Reprendre {{ modifie ? 'mon brouillon' : 'mon tableau' }} →</button>
+            <button class="lien" (click)="accueil = false">Reprendre {{ modifie ? 'mon brouillon' : 'mon tableau' }} →</button>
           } @else if (tableaux.length) {
-            <button (click)="ouvrirTableau(tableaux[0])">Ouvrir le dernier tableau →</button>
-          } @else {
-            <button (click)="nouveau()">Créer mon premier tableau →</button>
+            <button class="lien" (click)="ouvrirTableau(tableaux[0])">Ouvrir le dernier tableau →</button>
           }
+          </div>
         </div>
-        <div class="pile" aria-hidden="true"><i class="camera"></i><i class="noeud"></i></div>
+        <div class="pile" aria-hidden="true"></div>
+        <i class="sticker etoile-rose" aria-hidden="true"></i>
+        <i class="sticker coeur" aria-hidden="true"></i>
       </section>
       @if (profil()?.notifications && reponses()) {
         <p role="status" class="bloc">L’administration a répondu dans {{ reponses() }} conversation(s). Consulte « Aide et questions ».</p>
       }
-      <section class="bloc objectif">
-        <div><h2>Mes objectifs</h2><p>{{ progression }} sur {{ profil()?.objectifs?.length || 0 }} réalisés</p></div>
-        <button (click)="naviguer('profil')">Suivre ma progression</button>
-      </section>
+      <div class="pages">
       <section id="collection" class="collection">
         <header>
           <h2>Mes tableaux</h2>
@@ -112,7 +108,7 @@
                    #filtre [value]="recherche" (input)="recherche = filtre.value">
           }
         </header>
-        <p role="status">{{ message() || "Ouvre un tableau pour voir ses photos." }}</p>
+        @if (message()) { <p role="status">{{ message() }}</p> }
         <div class="liste-tableaux">
           @for (t of galerie; track t.id) {
             <button (click)="id === t.id ? accueil = false : ouvrirTableau(t)">
@@ -129,13 +125,24 @@
               <small>{{ t.annee ? t.annee + ' · ' : '' }}{{ t.nombre }} photo{{ t.nombre > 1 ? 's' : '' }}</small>
             </button>
           } @empty {
-            <p>{{ tableaux.length ? 'Aucun résultat.' : 'Tes futurs tableaux apparaîtront ici.' }}</p>
+            @if (tableaux.length) { <p>Aucun résultat.</p> }
+            @else {
+              <button class="premier" (click)="nouveau()"><i class="sticker camera" aria-hidden="true"></i>Créer mon premier tableau →</button>
+            }
           }
         </div>
       </section>
-      <section class="bloc">
-        <h2>Bibliothèque</h2>
-        <p>Images et inspirations à utiliser dans tes créations.</p>
+      <section class="bloc suivi">
+        <i class="sticker vinyle" aria-hidden="true"></i>
+        <h2>Mes objectifs</h2>
+        <p>{{ progression }} sur {{ profil()?.objectifs?.length || 0 }} réalisés</p>
+        <progress aria-label="Progression des objectifs" [max]="profil()?.objectifs?.length || 1" [value]="progression"></progress>
+        <button (click)="naviguer('profil')">Suivre ma progression →</button>
+      </section>
+      </div>
+      <section class="bloc biblio">
+        <i class="sticker casque" aria-hidden="true"></i>
+        <h2>Bibliothèque <i class="sticker fleurs" aria-hidden="true"></i></h2>
         <div class="inspirations">
           @for (media of medias(); track media.id) {
             <button class="media" (click)="vueMedia.src = media.url; vueMedia.alt = media.nom; apercu.showModal()">
@@ -147,7 +154,7 @@
       </section>
     </section>
   } @else {
-    <h1 class="titre-editeur">Éditeur</h1>
+    <h1 class="titre-editeur"><em>Éditeur</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
     <input hidden #champ type="file" accept="image/*" multiple (change)="ajouterPhotos(champ)">
     <input hidden #casePhoto type="file" accept="image/*" (change)="associer(casePhoto, cible)">
     <input hidden #liens type="file" accept="image/*" multiple (change)="associer(liens)">
