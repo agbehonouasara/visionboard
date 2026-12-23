@@ -31,7 +31,7 @@ export function creerProduction(env, publicDir = interfaceAngular, envoyerMail) 
     next();
   });
   app.get('/healthz', (req, res) => res.json({ ok: true }));
-  const serveur = creerServeur(donnees, { app, origine, envoyerMail });
+  const serveur = creerServeur(donnees, { app, origine, envoyerMail, calculsMax: 1 });
   // Seul le résultat de la compilation Angular est accessible aux visiteurs.
   app.use(express.static(publicDir, { dotfiles: 'deny', redirect: false }));
   app.use((req, res) => res.sendStatus(404));
@@ -42,6 +42,6 @@ if (import.meta.main) {
   const port = Number(process.env.PORT || 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT invalide.');
   const serveur = creerProduction(process.env);
-  serveur.listen(port, '0.0.0.0', () => console.log('Vision Board écoute sur le port ' + port));
+  serveur.listen(port, process.env.IP || '0.0.0.0', () => console.log('Vision Board écoute sur le port ' + port));
   process.once('SIGTERM', () => serveur.close());
 }

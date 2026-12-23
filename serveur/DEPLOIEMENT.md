@@ -1,5 +1,25 @@
 # Déployer Vision Board avec Node.js et Express
 
+## API pour GitHub Pages sur alwaysdata Free
+
+Pour un usage personnel, choisis Node.js 24 et un seul processus. Sur le poste de développement, lance `npm ci` puis `npm run build:hebergement`. Transfère `dist/visionboard.tar.gz` par SFTP dans un répertoire privé dédié, par exemple `~/visionboard`, et extrais-le avec `tar -xzf visionboard.tar.gz` depuis ce répertoire. Les dépendances du serveur sont incluses. Ne copie aucun fichier de `.visionboard-local`.
+
+Dans **Web → Sites**, configure un site Node.js sur le sous-domaine fourni par alwaysdata. Utilise le répertoire de travail `/home/COMPTE/visionboard` et la commande `node serveur/production.mjs`. Remplace COMPTE par le nom du compte. Laisse la plateforme fournir IP et PORT.
+
+| Variable | Valeur |
+| --- | --- |
+| NODE_ENV | production |
+| VISIONBOARD_ORIGIN | https://agbehonouasara.github.io |
+| VISIONBOARD_DATA | /home/COMPTE/visionboard-prive |
+| SMTP_HOST | smtp-COMPTE.alwaysdata.net pour une boîte alwaysdata |
+| SMTP_PORT | 465 |
+| SMTP_USER et SMTP_FROM | Adresse de la boîte d’envoi |
+| SMTP_PASS | Mot de passe de la boîte à renseigner uniquement chez l’hébergeur |
+
+Vérifie que `https://COMPTE.alwaysdata.net/healthz` renvoie `{"ok":true}`. Teste la réception du code d’inscription depuis une compilation Pages pointant vers l’API avant de basculer le site public. Définis la variable de dépôt GitHub `VISIONBOARD_API` sur `https://COMPTE.alwaysdata.net` sans barre finale et relance le workflow Pages. L’interface de connexion s’utilise sur GitHub Pages, seule origine autorisée dans cette configuration.
+
+Surveille le stockage des photos et de leurs versions. La mémoire de l’offre gratuite peut être insuffisante pour de grands tableaux ou de nombreux utilisateurs simultanés. Consulte aussi les précautions concernant le Studio en section 2.
+
 Le navigateur envoie ses requêtes à la même adresse que celle du site. L’hébergeur reçoit le trafic HTTPS et le transmet au port interne de Node.js. Le serveur [production.mjs](production.mjs) sert le contenu de `dist/visionboard/browser` et utilise [api.mjs](api.mjs) pour les comptes et les tableaux.
 
 ## 1. Configurer le service

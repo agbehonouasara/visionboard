@@ -261,8 +261,8 @@ export function creerServeur(repertoire = dossier, options = {}) {
 
       const sel = inscription ? aleatoire() : compte?.sel ?? selFictif;
       let hash;
-      // Deux calculs simultanés maximum. La place libérée passe au premier en attente.
-      if (calculs < 2) calculs++;
+      // Sur les petits serveurs, chaque calcul scrypt réserve déjà 128 Mio.
+      if (calculs < (options.calculsMax ?? 2)) calculs++;
       else await new Promise(resolve => attente.push(resolve));
       try {
         if (res.destroyed) return;
