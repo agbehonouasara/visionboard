@@ -17,7 +17,7 @@
 } @else {
   <nav [class.utilisateur]="espace === 'user'">
     <strong>{{ espace === 'admin' ? 'VISION BOARD / Studio Admin' : 'VISION BOARD / Mon univers' }}</strong>
-    @if (demo) { <span>Démo · Données dans ce navigateur</span> }
+    @if (demo) { <span>Données dans ce navigateur</span> }
       @if (espace === 'user') {
         <button (click)="aide = true; questions.showModal()">Aide et questions</button>
       }

@@ -31,7 +31,7 @@
       <h1 aria-live="polite">{{ studio ? 'Accès au Studio' : inscription ? 'Inscription' : 'Connexion' }}</h1>
 
       @if (demo) {
-        <p>{{ studio ? 'Studio de démonstration accessible à tous · Code DEMO27' : 'Démo scolaire · Utilise des identifiants fictifs. Les données restent dans ce navigateur et sont accessibles depuis le Studio Admin.' }}</p>
+        <p>{{ studio ? 'Studio accessible à tous · Code DEMO27' : 'Utilise des identifiants fictifs. Les données restent dans ce navigateur et sont accessibles depuis le Studio Admin.' }}</p>
         @if (inscription) {
           <label for="prenom">Prénom</label>
           <input id="prenom" #nom required maxlength="60" pattern=".*\S.*" [value]="prenom" (input)="prenom = nom.value" [disabled]="enCours()">

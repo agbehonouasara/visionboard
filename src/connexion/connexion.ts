@@ -114,7 +114,7 @@ export class Connexion {
       champ.value = '';
     } catch (code) {
       if (code === 409) this.erreur = 'Cette adresse est déjà utilisée dans ce navigateur.';
-      else if (demo && this.studio && code === 403) this.erreur = 'Code de démonstration incorrect.';
+      else if (demo && this.studio && code === 403) this.erreur = 'Code du Studio incorrect.';
       else if (code === 401) this.erreur = 'Adresse ou mot de passe incorrect.';
       else if (code === 403 && this.etape === 'code') this.erreur = 'Code incorrect, expiré ou bloqué après trois essais. Tu peux demander un nouveau code.';
       else if (code === 403 && this.etape === 'passe') {
