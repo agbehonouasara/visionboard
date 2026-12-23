@@ -55,7 +55,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   }
   let serveur;
   async function demarrer() {
-    serveur = creerServeur(dossier, { envoyerMail: (email, code) => boite.set(email, code) });
+    serveur = creerServeur(dossier, { initialiserComptes: true, envoyerMail: (email, code) => boite.set(email, code) });
     await new Promise(resolve => serveur.listen(0, '127.0.0.1', resolve));
   }
   const arreter = () => new Promise(resolve => serveur.close(resolve));
@@ -85,6 +85,7 @@ test('Comptes, persistance, sessions et droits', async t => {
   }
 
   await demarrer();
+  assert.deepEqual(JSON.parse(readFileSync(fichier, 'utf8')).comptes, []);
   await requete('tableau', {}, 401);
   await requete('tableau/ouvrir', {}, 401);
   await requete('tableau/enregistrer', { photos: [] }, 401);

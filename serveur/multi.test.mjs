@@ -1,9 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { creerServeurLocal } from './local.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { creerProduction } from './production.mjs';
+
+test('Les quatre codes locaux restent utilisables après des demandes simultanées', async t => {
+  const dossier = mkdtempSync(join(tmpdir(), 'vb-local-'));
+  const serveur = creerServeurLocal(dossier);
+  t.after(async () => {
+    await new Promise(resolve => serveur.close(resolve));
+    rmSync(dossier, { recursive: true, force: true });
+  });
+  await new Promise(resolve => serveur.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + serveur.address().port;
+  async function appeler(route, corps) {
+    const reponse = await fetch(url + '/api/inscription/' + route, {
+      method: 'POST', headers: { origin: 'http://127.0.0.1:4200', 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps)
+    });
+    assert.equal(reponse.status, 200);
+    return reponse.json();
+  }
+  const adresses = [1, 2, 3, 4].map(i => 'test' + i + '@example.org');
+  const demandes = await Promise.all(adresses.map(email => appeler('code', { email })));
+  const codes = JSON.parse(readFileSync(join(dossier, 'codes.json'), 'utf8'));
+  assert.equal((await fetch(url + '/codes.json')).status, 404);
+  await Promise.all(adresses.map(async (email, i) => {
+    assert.equal(demandes[i].codesLocaux, true);
+    const { preuve } = await appeler('verifier', { email, demande: demandes[i].demande, code: codes[email] });
+    assert.ok(preuve);
+  }));
+});
 
 test('Express en production avec quatre utilisateurs simultanés', async t => {
   const racine = mkdtempSync(join(tmpdir(), 'vb-multi-'));

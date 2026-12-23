@@ -32,7 +32,7 @@
       @if (inscription) {
         @switch (etape) {
           @case ('adresse') { <p>1 sur 3 · Indique ton adresse pour recevoir ton code.</p> }
-          @case ('code') { <p>2 sur 3 · Saisis les trois chiffres reçus par mail. Le code est valable 20 minutes.</p> }
+          @case ('code') { <p>2 sur 3 · Saisis les trois chiffres du code. Il est valable 20 minutes.</p> }
           @case ('passe') { <p>3 sur 3 · Adresse vérifiée. Tu as 10 minutes pour choisir ton mot de passe.</p> }
         }
       } @else {
@@ -42,7 +42,7 @@
       <label for="email" [hidden]="studio">Adresse e-mail</label>
       <input id="email" type="email" #email autocomplete="username" [hidden]="studio" [disabled]="studio || enCours()" [readOnly]="etape !== 'adresse'" required placeholder="prenom@example.com">
       @if (inscription && etape === 'code') {
-        <label for="code-mail">Code reçu par mail</label>
+        <label for="code-mail">Code de vérification</label>
         <input id="code-mail" type="text" #verification inputmode="numeric" autocomplete="one-time-code"
                placeholder="000" maxlength="3" pattern="[0-9]{3}" required
                [value]="codeMail" (input)="codeMail = verification.value">

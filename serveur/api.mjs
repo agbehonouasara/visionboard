@@ -54,11 +54,14 @@ export function ecrireTableaux(fichier, tableaux) {
   renameSync(temporaire, fichier);
 }
 
-export function stockage(repertoire) {
+export function stockage(repertoire, initialiser = false) {
   const fichier = join(repertoire, 'comptes.json');
-  const donnees = existsSync(fichier)
-    ? JSON.parse(readFileSync(fichier, 'utf8'))
-    : { titre: 'Mon vision board', comptes: [] };
+  const vide = { titre: 'Mon vision board', comptes: [] };
+  if (initialiser && !existsSync(fichier)) {
+    mkdirSync(repertoire, { recursive: true, mode: 0o700 });
+    writeFileSync(fichier, JSON.stringify(vide, null, 2), { mode: 0o600, flag: 'wx' });
+  }
+  const donnees = existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')) : vide;
 
   function sauvegarder(nouveau) {
     mkdirSync(repertoire, { recursive: true, mode: 0o700 });
@@ -79,7 +82,7 @@ export function creerServeur(repertoire = dossier, options = {}) {
   const app = options.app ?? express();
   app.disable('x-powered-by');
   const origines = options.origine ? [options.origine] : ['http://localhost:4200', 'http://127.0.0.1:4200'];
-  const { donnees, sauvegarder } = stockage(repertoire);
+  const { donnees, sauvegarder } = stockage(repertoire, options.initialiserComptes);
   const sessions = creerGestionSessions();
   const inscriptions = creerInscriptions(options.envoyerMail ?? creerEnvoi(process.env));
   const tentatives = new Map();
@@ -223,7 +226,7 @@ export function creerServeur(repertoire = dossier, options = {}) {
           if (!/^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(adresse)) return envoyer(400);
           const existe = donnees.comptes.some(c => c.email === adresse);
           const { statut, demande } = await inscriptions.demander(adresse, existe);
-          return envoyer(statut, { demande });
+          return envoyer(statut, { demande, codesLocaux: options.codesLocaux });
         }
         if (verifierCode) {
           const preuve = inscriptions.verifier(adresse, corps.demande, corps.code);

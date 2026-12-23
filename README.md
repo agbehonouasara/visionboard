@@ -14,7 +14,9 @@ La commande `npm run build:pages` génère `dist/pages/browser` avec le chemin d
 
 ### Activer les comptes sur Pages
 
-Pour tester la connexion sur ton ordinateur sans hébergeur ni SMTP, lance `npm run start:local` et ouvre http://127.0.0.1:4200. Choisis **Créer un compte** avec une adresse de test. Lis le dernier code dans `.visionboard-local/code.txt` au lieu de consulter tes mails. Ce mode utilise des comptes de test séparés, sans vérification réelle de l’adresse. Ne publie jamais ce dossier ni ce serveur local.
+En local avec `npm run start:local`, le serveur initialise `.visionboard-local/comptes.json` au premier démarrage. Chaque inscription y ajoute un compte avec une empreinte du mot de passe et son sel. Les tableaux enregistrés sont conservés dans un fichier `tableau-….json` par compte dans ce même dossier. Les données restent disponibles après un redémarrage.
+
+Pour tester plusieurs comptes sans SMTP, lance `npm run start:local` et ouvre http://127.0.0.1:4200 dans des profils de navigateur distincts. Choisis **Créer un compte** avec une adresse différente pour chaque profil. Dans `.visionboard-local/codes.json`, lis le code associé à chaque adresse. Ce fichier est réservé aux tests sur ton ordinateur. Toute personne qui y accède peut voir les codes des autres. Ne publie jamais ce dossier ni ce serveur local.
 
 Cette étape est facultative. Héberge [Express](serveur/DEPLOIEMENT.md) séparément avec `VISIONBOARD_ORIGIN=https://agbehonouasara.github.io` (sans `/visionboard/`). Sur GitHub, dans **Settings → Secrets and variables → Actions → Variables**, crée la variable de dépôt `VISIONBOARD_API` avec l’origine HTTPS publique du serveur, par exemple `https://api.exemple.fr`, sans chemin ni barre finale. Relance le workflow pour remplacer le mode invité par la connexion. L’adresse de l’API est publique. Garde les identifiants SMTP et les données privées sur le serveur.
 

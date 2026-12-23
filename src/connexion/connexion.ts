@@ -84,7 +84,9 @@ export class Connexion {
           this.adresse = adresse;
           this.codeMail = '';
           this.etape = 'code';
-          this.message = 'Consulte ta boîte mail et tes courriers indésirables.';
+          this.message = resultat.codesLocaux
+            ? 'Ouvre .visionboard-local/codes.json et utilise le code associé à ton adresse.'
+            : 'Consulte ta boîte mail et tes courriers indésirables.';
           return;
         }
         if (this.etape === 'code') {
