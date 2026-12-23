@@ -8,26 +8,9 @@ import { api, demo, Session } from '../api';
 })
 export class Connexion {
   @Output() connexionReussie = new EventEmitter<Session>();
-  // Chaque autocollant traverse le volet à son propre rythme.
-  autocollants = [
-    'noeud', 'vinyle', 'coeur', 'camera', 'fleurs',
-    'boule', 'ticket', 'etoile', 'album', 'lettre',
-    'huit', 'bisou', 'clap', 'ourson', 'souvenirs',
-    'love', 'retro', 'cerise', 'guitare', 'roses',
-    'duo', 'sucette', 'doree', 'disque', 'noire',
-    'exit', 'moments', 'casque', 'timbre', 'concert',
-    'gateau', 'reflex', 'disco', 'etoile-rose', 'etoile-rouge',
-    'son', 'herbier', 'peluches', 'memories', 'pictures',
-    'levres', 'argentique', 'forever', 'besties', 'amour',
-    'personne', 'you', 'truly', 'whole', 'heart',
-    'journal', 'journal-bis', 'journal-mini', 'musique', 'notes',
-    'bonheur', 'bouquet', 'couple', 'vertical', 'grand-ticket',
-    'lunettes', 'definition', 'citation', 'courrier', 'bisous',
-    'texte', 'ruban', 'mini', 'cadre', 'amitie',
-    'lettres', 'etoile-mini', 'etoile-bis', 'etoile-petite', 'etoile-bas'
-  ];
   demo = demo;
   prenom = '';
+  readonly anneaux = Array(17);
   studio = location.hash === '#admin';
   inscription = false;
   etape: 'adresse' | 'code' | 'passe' = 'adresse';

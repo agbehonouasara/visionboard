@@ -1,33 +1,16 @@
-<main [class.studio]="studio" [class.inscription]="inscription">
-  <aside>
-    <div class="pluie" aria-hidden="true">
-      @for (motif of autocollants; track $index; let i = $index) {
-        <span [class]="motif" [style.left.%]="4 + (i % 15) * 6.55"
-              [style.animation-delay.s]="-((i * 17 + 31) % 75)"></span>
-      }
-    </div>
-    <div class="illustration" aria-hidden="true">
-      <div class="carte"><div class="paysage"></div></div>
-      <div class="note">Mes rêves,<br>à mon rythme.</div>
-    </div>
-    <h2>{{ studio ? 'Studio Admin' : inscription ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}</h2>
-    @if (!studio) {
-      <button type="button" [disabled]="enCours()" (click)="secret.value = ''; changerMode(); email.focus()">
-        {{ inscription ? 'Se connecter' : 'Créer un compte' }}
-      </button>
-    }
+<main>
+  <aside aria-label="Vision Board">
+    <div class="edition"><span>Mon carnet<br>d’inspiration</span><span>Collection<br>personnelle</span></div>
+    <div class="legende">Mes rêves, à mon rythme</div>
   </aside>
-
   <section>
-    <div class="pluie" aria-hidden="true">
-      @for (motif of autocollants; track $index; let i = $index) {
-        <span [class]="motif" [style.left.%]="4 + (i % 15) * 6.55"
-              [style.animation-delay.s]="-((i * 17) % 75)"></span>
-      }
+    <div class="reliure" aria-hidden="true">
+      @for (anneau of anneaux; track $index) { <i></i> }
     </div>
+    <span class="trombone" aria-hidden="true"></span>
     <form (submit)="$event.preventDefault(); envoyer(email.value, secret, invitation.value)"
           (input)="erreur = ''; message = ''">
-      <div class="marque">VISION BOARD / {{ studio ? 'Studio Admin' : 'Mon univers' }}</div>
+      <div class="marque"><span aria-hidden="true">✦</span> {{ studio ? "Studio Admin" : "Mon univers" }}</div>
       <h1 aria-live="polite">{{ studio ? 'Accès au Studio' : inscription ? 'Inscription' : 'Connexion' }}</h1>
 
       @if (demo) {
@@ -82,7 +65,13 @@
         <button type="button" class="espace" [disabled]="enCours()" (click)="secret.value = ''; recommencer()">Changer d’adresse</button>
       }
 
-    <button class="espace" type="button" [disabled]="enCours()"
+    @if (!studio) {
+        <div class="compte">{{ inscription ? 'Déjà un compte ?' : 'Pas encore de compte ?' }}
+      <button type="button" [disabled]="enCours()" (click)="secret.value = ''; changerMode(); email.focus()">
+        {{ inscription ? 'Se connecter' : 'Créer un compte' }}
+      </button></div>
+    }
+      <button class="espace" type="button" [disabled]="enCours()"
               (click)="secret.value = ''; invitation.value = ''; changerEspace()">
         {{ studio ? 'Retour à l’espace utilisateur' : 'Studio Admin' }}
       </button>

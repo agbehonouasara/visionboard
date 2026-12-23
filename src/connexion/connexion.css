@@ -1,491 +1,133 @@
-@import './motifs.css';
+:host {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 42px 4vw;
+  box-sizing: border-box;
+  background: #e8bebe;
+  color: #281c19;
+  font: 15px/1.45 Arial, sans-serif;
+}
 main {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 100dvh;
-  background: #F8F0E3;
-  color: #392721;
-  font: 16px system-ui, sans-serif;
+  width: min(100%, 1050px);
+  box-shadow: 0 2px #d8caba, 0 4px #fff8eb, 0 6px #b28f84, 0 18px 34px #65333038;
 }
+aside, section { position: relative; }
 aside {
-  position: relative;
-  background: radial-gradient(#DCA3B166 1px, transparent 1px) 0 0 / 18px 18px #790E25;
-}
-.carte, .note {
-  position: absolute;
-  box-shadow: 0 14px 32px #39272155;
-}
-.carte {
-  width: 61%;
-  left: 13%;
-  top: 48%;
-  transform: translateY(-50%) rotate(-7deg);
-  background: white;
-  padding: 3% 3% 10%;
-}
-.carte::before {
-  content: '';
-  position: absolute;
-  background: #c8b791ab;
-  width: 38%;
-  height: 10%;
-  left: 31%;
-  top: -4%;
-  transform: rotate(4deg);
-}
-.paysage {
-  aspect-ratio: 1;
-  background:
-    radial-gradient(ellipse 95% 55% at 15% 110%, #790E25 99%, transparent 100%),
-    radial-gradient(ellipse 85% 65% at 100% 105%, #CE688F 99%, transparent 100%),
-    radial-gradient(ellipse 70% 40% at 10% 85%, #A77C78 99%, transparent 100%),
-    radial-gradient(circle at 65% 31%, #F8F0E3 14%, transparent 14.5%),
-    linear-gradient(#DCA3B1, #F2D8DD 60%);
-}
-.note {
-  right: 9%;
-  top: 61%;
-  background: #F2D8DD;
-  padding: 5%;
-  transform: rotate(8deg);
-  font: italic clamp(20px, 2vw, 32px) Georgia, serif;
-}
-section { display: grid; place-items: center; padding: 36px 7%; }
-form { width: min(100%, 390px); }
-.marque { font-weight: 700; margin-bottom: 42px; }
-h1 { color: #790E25; margin: 0; font: 48px Georgia, serif; }
-p { color: #392721; margin: 10px 0 30px; }
-label { display: block; margin: 20px 0 8px; font-size: 14px; font-weight: 600; }
-input, button { font: inherit; border-radius: 10px; padding: 14px; }
-input { width: 100%; box-sizing: border-box; border: 1px solid #A77C78; }
-button { border: none; cursor: pointer; font-weight: 600; }
-.secret { position: relative; }
-.secret input { padding-right: 95px; }
-.secret button {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  color: #790E25;
-  background: transparent;
-  font-size: 14px;
-}
-button[type="submit"] { background: #790E25; color: white; width: 100%; margin-top: 24px; }
-button[type="submit"]:hover { background: #392721; }
-[role="alert"] { color: #9c3224; margin-bottom: 0; }
-/* Les deux volets se déplacent en sens opposés. */
-main { overflow-x: clip; }
-aside, section { transition: transform 650ms cubic-bezier(.65, 0, .35, 1); }
-.inscription aside { transform: translateX(100%); }
-.inscription section { transform: translateX(-100%); }
-aside {
-  z-index: 1;
+  background: #2b1d16 url('./couverture.png') center / 100% 100% no-repeat;
+  color: ivory;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 0;
+  justify-content: space-between;
+  padding: 32px 38px;
+  text-shadow: 0 1px 5px #000;
+  box-shadow: inset -15px 0 24px -12px #100905;
 }
-.illustration { position: relative; width: min(94%, 480px); aspect-ratio: 1; }
-h2 { color: #F8F0E3; font: 30px Georgia, serif; margin: 24px 0 16px; }
-aside button { color: #790E25; background: #F8F0E3; padding-inline: 38px; }
-aside button:hover { background: #F2D8DD; }
-.marque { color: #790E25; }
-:focus-visible { outline: 3px solid #790E25; outline-offset: 3px; }
-aside button:focus-visible { outline-color: white; }
-@media (max-width: 760px) {
-  main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .illustration { display: none; }
-  aside { flex-direction: row; gap: 12px; flex-wrap: wrap; padding: 18px 10px; }
-  h2 { font-size: 20px; margin: 0; }
-  aside button { padding: 10px 16px; }
-  .inscription aside, .inscription section { transform: none; }
-  .marque { margin-bottom: 20px; }
+.edition, .legende, .marque, label, .espace {
+  font: bold 11px/1.3 'Courier New', monospace;
+  text-transform: uppercase;
+  letter-spacing: .12em;
 }
-@media (prefers-reduced-motion: reduce) {
-  aside, section { transition: none; }
+.edition { display: flex; justify-content: space-between; }
+.edition span:last-child { text-align: right; }
+.legende { text-align: center; }
+section {
+  background: linear-gradient(90deg, #462b1f26, transparent 7%), #faf6ea;
+  display: grid;
+  place-items: center;
+  min-height: min(58vw, 646px);
+  padding: 50px 12%;
+  box-sizing: border-box;
 }
-
-/* Les autocollants passent derrière le contenu de chaque volet. */
-aside, section { position: relative; isolation: isolate; }
-.pluie {
+.reliure {
   position: absolute;
-  inset: 0;
-  container-type: size;
-  overflow: hidden;
+  inset: 3% auto 3% 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   pointer-events: none;
-  user-select: none;
+}
+i {
+  display: block;
+  width: 40px;
+  height: 6px;
+  border-radius: 45%;
+  background: linear-gradient(#776759,white 27%,#d1cbc2 47%,#413934 78%,#a49d93);
+  box-shadow: 0 3px 3px #241b18a6;
+}
+i::before, i::after {
+  content: '';
+  float: left;
+  width: 11px;
+  height: 12px;
+  margin: -3px;
+  border-radius: 4px;
+  background: #231814;
+  position: relative;
   z-index: -1;
+  box-shadow: 0 1px #fff9;
 }
-
-.pluie span {
+i::after { float: right; }
+.trombone, .trombone::after {
   position: absolute;
-  top: -90px;
-  width: clamp(32px, 4vw, 56px);
-  background-image: url('./autocollants.jpg');
-  background-repeat: no-repeat;
-  opacity: .38;
-  animation: tomber 75s linear infinite;
+  border: 2px solid #a68d69;
+  border-radius: 18px;
+  box-shadow: 1px 1px 1px #5c483744, inset 1px 1px white;
 }
-aside .pluie span { opacity: .57; }
-section .pluie { transform: scaleX(-1); }
-section .pluie span { scale: -1 1; }
-.pluie span:nth-child(3n) { width: clamp(26px, 3vw, 40px); }
-
-/* Chaque classe affiche une zone de la planche originale. */
-
-
-
-
-
-
-.ticket {
-  aspect-ratio: 145 / 78;
-  background-size: 507.586% 1676.923%;
-  background-position: 4.738% 59.024%;
-  clip-path: inset(0 round 20%);
+.trombone { right: 9%; top: -10px; height: 66px; width: 19px; transform: rotate(17deg); }
+.trombone::after { content: ''; inset: 7px 3px 4px; border-top: 0; }
+form { width: min(100%, 356px); }
+.marque { display: flex; align-items: center; gap: 9px; }
+.marque span { font-size: 19px; }
+h1 { margin: 6px 0 14px; font: italic 400 clamp(38px, 5vw, 62px)/1.08 Georgia, serif; letter-spacing: -.055em; }
+p { font-size: 14px; color: #65534b; margin: 10px 0; }
+[role=alert] { color: #971739; }
+[role=status] { color: #235a41; }
+label:not([hidden]) { display: block; margin-top: 23px; }
+input {
+  font: 16px Arial, sans-serif;
+  color: inherit;
+  background: transparent;
+  width: 100%;
+  padding: 12px 0;
+  box-sizing: border-box;
+  border: 0;
+  border-bottom: 1px solid #887669;
+  border-radius: 0;
 }
-
-.album {
-  aspect-ratio: 83 / 83;
-  background-size: 886.747% 1575.904%;
-  background-position: 21.286% 1.224%;
-  clip-path: circle(50%);
-}
-
-.huit {
-  aspect-ratio: 70 / 70;
-  background-size: 1051.429% 1868.571%;
-  background-position: 22.823% 23.990%;
-  clip-path: circle(50%);
-}
-
-
-
-.pluie .souvenirs {
-  aspect-ratio: 109 / 59;
-  background-size: 675.229% 2216.949%;
-  background-position: 3.030% 1.601%;
-  clip-path: inset(0 round 10%);
-}
-
-.pluie .retro {
-  aspect-ratio: 122 / 68;
-  background-size: 603.279% 1923.529%;
-  background-position: 1.140% 7.339%;
-  clip-path: inset(0 round 10%);
-}
-
-.pluie .guitare {
-  aspect-ratio: 158 / 194;
-  background-size: 465.823% 674.227%;
-  background-position: 17.474% 8.707%;
-  clip-path: polygon(74% 0%, 100% 0%, 98% 8%, 85% 13%, 59% 53%, 61% 66%, 52% 72%, 41% 97%, 26% 100%, 0% 87%, 0% 70%, 23% 54%, 32% 41%, 40% 43%, 42% 50%);
-}
-
-
-.pluie .sucette {
-  aspect-ratio: 69 / 33;
-  background-size: 1066.667% 3963.636%;
-  background-position: 34.033% 16.314%;
-  clip-path: polygon(0% 0%, 34% 0%, 41% 45%, 100% 88%, 100% 100%, 34% 68%, 13% 86%, 0% 64%);
-}
-
-.pluie .disque {
-  aspect-ratio: 94 / 94;
-  background-size: 782.979% 1391.489%;
-  background-position: 34.268% 20.511%;
-  clip-path: circle(50%);
-}
-.pluie .noire {
-  aspect-ratio: 46 / 46;
-  background-size: 1600.000% 2843.478%;
-  background-position: 0.290% 20.840%;
-  clip-path: polygon(32% 0%, 57% 27%, 94% 9%, 75% 49%, 100% 75%, 58% 71%, 38% 100%, 30% 65%, 0% 55%, 37% 38%);
-}
-.pluie .exit {
-  aspect-ratio: 96 / 103;
-  background-size: 766.667% 1269.903%;
-  background-position: 0.469% 21.660%;
-  clip-path: polygon(66% 0%, 100% 13%, 72% 88%, 56% 100%, 0% 100%, 0% 66%, 43% 53%);
-}
-.pluie .moments {
-  aspect-ratio: 72 / 72;
-  background-size: 1022.222% 1816.667%;
-  background-position: 18.072% 30.016%;
-  clip-path: circle(50%);
-}
-
-
-
-
-.pluie .reflex {
-  aspect-ratio: 119 / 95;
-  background-size: 618.487% 1376.842%;
-  background-position: 30.956% 38.335%;
-  clip-path: polygon(0% 50%, 17% 11%, 50% 13%, 72% 0%, 100% 24%, 95% 95%, 0% 100%);
-}
-.pluie .disco {
-  aspect-ratio: 151 / 152;
-  background-size: 487.417% 860.526%;
-  background-position: 57.607% 14.792%;
-  clip-path: circle(50%);
-}
-
-.pluie .etoile-rouge {
-  aspect-ratio: 37 / 36;
-  background-size: 1989.189% 3633.333%;
-  background-position: 47.067% 21.384%;
-  clip-path: polygon(50% 0,62% 34%,100% 38%,71% 60%,81% 100%,50% 76%,12% 100%,28% 60%,0 35%,37% 33%);
-}
-.pluie .son {
-  aspect-ratio: 149 / 54;
-  background-size: 493.960% 2422.222%;
-  background-position: 56.729% 27.751%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .herbier {
-  aspect-ratio: 144 / 166;
-  background-size: 511.111% 787.952%;
-  background-position: 56.419% 35.377%;
-  clip-path: polygon(0% 0%, 33% 5%, 48% 31%, 69% 21%, 100% 34%, 93% 78%, 73% 79%, 70% 100%, 0% 100%);
-}
-.pluie .peluches {
-  aspect-ratio: 90 / 93;
-  background-size: 817.778% 1406.452%;
-  background-position: 99.536% 42.716%;
-  clip-path: polygon(9% 0%, 100% 0%, 100% 70%, 50% 100%, 0% 100%, 0% 45%);
-}
-.pluie .memories {
-  aspect-ratio: 252 / 74;
-  background-size: 292.063% 1767.568%;
-  background-position: 5.992% 48.055%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .pictures {
-  aspect-ratio: 128 / 30;
-  background-size: 575.000% 4360.000%;
-  background-position: 6.579% 53.678%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .levres {
-  aspect-ratio: 85 / 72;
-  background-size: 865.882% 1816.667%;
-  background-position: 32.565% 54.369%;
-  clip-path: circle(50%);
-}
-.pluie .argentique {
-  aspect-ratio: 111 / 78;
-  background-size: 663.063% 1676.923%;
-  background-position: 28.960% 60.976%;
-  clip-path: polygon(0% 22%, 26% 16%, 38% 0%, 82% 0%, 100% 28%, 100% 100%, 0% 100%);
-}
-.pluie .forever {
-  aspect-ratio: 127 / 43;
-  background-size: 579.528% 3041.860%;
-  background-position: 27.750% 66.482%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .besties {
-  aspect-ratio: 154 / 56;
-  background-size: 477.922% 2335.714%;
-  background-position: 24.399% 71.565%;
-  clip-path: polygon(8% 0%, 60% 21%, 100% 10%, 100% 99%, 0% 78%);
-}
-.pluie .amour {
-  aspect-ratio: 119 / 134;
-  background-size: 618.487% 976.119%;
-  background-position: 51.053% 50.511%;
-  clip-path: polygon(0% 10%, 17% 0%, 47% 10%, 78% 0%, 100% 11%, 99% 45%, 79% 82%, 100% 83%, 100% 100%, 37% 100%, 8% 72%);
-}
-.pluie .personne {
-  aspect-ratio: 82 / 117;
-  background-size: 897.561% 1117.949%;
-  background-position: 65.749% 50.294%;
-  clip-path: polygon(45% 0%, 100% 0%, 100% 78%, 30% 100%, 0% 92%, 39% 75%);
-}
-.pluie .you {
-  aspect-ratio: 91 / 22;
-  background-size: 808.791% 5945.455%;
-  background-position: 84.496% 47.123%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .truly {
-  aspect-ratio: 157 / 27;
-  background-size: 468.790% 4844.444%;
-  background-position: 89.119% 49.024%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .whole {
-  aspect-ratio: 134 / 28;
-  background-size: 549.254% 4671.429%;
-  background-position: 90.365% 51.016%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .heart {
-  aspect-ratio: 103 / 26;
-  background-size: 714.563% 5030.769%;
-  background-position: 81.043% 52.730%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .journal {
-  aspect-ratio: 66 / 56;
-  background-size: 1115.152% 2335.714%;
-  background-position: 91.045% 55.591%;
-  clip-path: polygon(0 12%,24% 0,48% 10%,80% 0,100% 12%,100% 54%,60% 100%,6% 65%);
-}
-.pluie .journal-bis {
-  aspect-ratio: 54 / 44;
-  background-size: 1362.963% 2972.727%;
-  background-position: 82.845% 58.465%;
-  clip-path: polygon(0 12%,24% 0,48% 10%,80% 0,100% 12%,100% 54%,60% 100%,6% 65%);
-}
-.pluie .journal-mini {
-  aspect-ratio: 34 / 31;
-  background-size: 2164.706% 4219.355%;
-  background-position: 88.177% 59.828%;
-  clip-path: polygon(0 12%,24% 0,48% 10%,80% 0,100% 12%,100% 54%,60% 100%,6% 65%);
-}
-
-.pluie .notes {
-  aspect-ratio: 56 / 50;
-  background-size: 1314.286% 2616.000%;
-  background-position: 56.029% 57.790%;
-  clip-path: polygon(0% 36%, 54% 0%, 100% 40%, 58% 100%, 36% 86%, 68% 40%, 52% 23%, 17% 63%);
-}
-.pluie .bonheur {
-  aspect-ratio: 129 / 77;
-  background-size: 570.543% 1698.701%;
-  background-position: 70.346% 59.058%;
-  clip-path: polygon(9% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 46%, 9% 26%);
-}
-.pluie .bouquet {
-  aspect-ratio: 109 / 133;
-  background-size: 675.229% 983.459%;
-  background-position: 50.558% 68.340%;
-  clip-path: polygon(0% 24%, 42% 14%, 46% 0%, 100% 8%, 83% 64%, 100% 100%, 65% 100%, 51% 67%);
-}
-.pluie .couple {
-  aspect-ratio: 121 / 131;
-  background-size: 608.264% 998.473%;
-  background-position: 79.837% 69.414%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .vertical {
-  aspect-ratio: 28 / 111;
-  background-size: 2628.571% 1178.378%;
-  background-position: 91.243% 68.839%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .grand-ticket {
-  aspect-ratio: 208 / 113;
-  background-size: 353.846% 1157.522%;
-  background-position: 4.356% 80.502%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .lunettes {
-  aspect-ratio: 76 / 77;
-  background-size: 968.421% 1698.701%;
-  background-position: 36.061% 81.803%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .definition {
-  aspect-ratio: 159 / 76;
-  background-size: 462.893% 1721.053%;
-  background-position: 54.593% 78.003%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .citation {
-  aspect-ratio: 95 / 61;
-  background-size: 774.737% 2144.262%;
-  background-position: 76.287% 77.145%;
-  clip-path: inset(0 round 10%);
-}
-
-
-.pluie .texte {
-  aspect-ratio: 79 / 60;
-  background-size: 931.646% 2180.000%;
-  background-position: 56.469% 87.179%;
-  clip-path: polygon(0 12%,24% 0,48% 10%,80% 0,100% 12%,100% 54%,60% 100%,6% 65%);
-}
-.pluie .ruban {
-  aspect-ratio: 37 / 151;
-  background-size: 1989.189% 866.225%;
-  background-position: 65.093% 92.740%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .mini {
-  aspect-ratio: 33 / 69;
-  background-size: 2230.303% 1895.652%;
-  background-position: 59.175% 94.996%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .cadre {
-  aspect-ratio: 173 / 209;
-  background-size: 425.434% 625.837%;
-  background-position: 88.632% 93.995%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .amitie {
-  aspect-ratio: 110 / 116;
-  background-size: 669.091% 1127.586%;
-  background-position: 30.990% 91.695%;
-  clip-path: polygon(0% 32%, 35% 28%, 59% 0%, 73% 0%, 100% 34%, 83% 53%, 100% 100%, 0% 100%);
-}
-.pluie .lettres {
-  aspect-ratio: 137 / 44;
-  background-size: 537.226% 2972.727%;
-  background-position: 5.008% 91.456%;
-  clip-path: inset(0 round 10%);
-}
-.pluie .etoile-mini {
-  aspect-ratio: 27 / 26;
-  background-size: 2725.926% 5030.769%;
-  background-position: 4.937% 29.095%;
-  clip-path: polygon(50% 0,62% 34%,100% 38%,71% 60%,81% 100%,50% 76%,12% 100%,28% 60%,0 35%,37% 33%);
-}
-.pluie .etoile-bis {
-  aspect-ratio: 23 / 22;
-  background-size: 3200.000% 5945.455%;
-  background-position: 11.921% 33.126%;
-  clip-path: polygon(50% 0,62% 34%,100% 38%,71% 60%,81% 100%,50% 76%,12% 100%,28% 60%,0 35%,37% 33%);
-}
-.pluie .etoile-petite {
-  aspect-ratio: 15 / 15;
-  background-size: 4906.667% 8720.000%;
-  background-position: 14.147% 32.483%;
-  clip-path: polygon(50% 0,62% 34%,100% 38%,71% 60%,81% 100%,50% 76%,12% 100%,28% 60%,0 35%,37% 33%);
-}
-.pluie .etoile-bas {
-  aspect-ratio: 17 / 17;
-  background-size: 4329.412% 7694.118%;
-  background-position: 3.477% 35.321%;
-  clip-path: polygon(50% 0,62% 34%,100% 38%,71% 60%,81% 100%,50% 76%,12% 100%,28% 60%,0 35%,37% 33%);
-}
-
-/* Chaque motif traverse le volet en 15 secondes, puis laisse sa place. */
-.pluie :is(.vertical, .ruban, .mini) { width: 18px; }
-.pluie :is(.etoile-mini, .etoile-bis, .etoile-petite, .etoile-bas) { width: 22px; }
-@keyframes tomber {
-  0% { transform: translate(-50%, 0) rotate(-24deg); }
-  9% { transform: translate(-15%, 49cqh) rotate(18deg); }
-  20%, 100% { transform: translate(-65%, calc(100cqh + 120px)) rotate(-15deg); }
-}
-@media (max-width: 760px) {
-  .pluie span { width: 30px; }
-  aside .pluie span { width: 18px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pluie { display: none; }
-}
-
+input:focus { border-color: #241715; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 5px 0; }
 button:disabled { opacity: .65; cursor: wait; }
-
-.studio aside { background: #191c17; color: #ecd7b9; }
-.studio aside button { background: #39291e; color: #ecd7b9; border-color: currentColor; }
-.studio .illustration, .studio .pluie { display: none; }
-.studio button[type="submit"] { background: #191c17; color: #ecd7b9; }
-form button.espace { background: transparent; color: #392721; text-decoration: underline; border: none; }
-
-form [hidden] { display: none; }
+:focus-visible { outline: 2px solid #9a395a; outline-offset: 3px; }
+.secret { position: relative; }
+.secret input { padding-right: 75px; }
+.secret button { position: absolute; right: 0; top: 5px; font-size: 13px; }
+button[type=submit] {
+  width: 100%;
+  margin: 28px 0 10px;
+  padding: 15px;
+  background: #281b17;
+  color: #fff6ed;
+  border-radius: 3px;
+  font-weight: bold;
+}
+button[type=submit]:hover { background: #59382e; }
+.compte { font-size: 14px; text-align: center; }
+.compte button, button:not([type=submit]):hover { text-decoration: underline; text-underline-offset: 4px; }
+.compte button { font-weight: bold; }
+button.espace { display: block; margin: 18px auto 0; font: bold 11px 'Courier New', monospace; color: #685247; }
+@media (max-width: 760px) {
+  :host { padding: 20px 4vw 28px; }
+  main { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
+  aside { aspect-ratio: 1.33; padding: 0; background-size: cover; }
+  .edition, .legende, .trombone { display: none; }
+  section { padding: 34px 8% 24px; background: #faf6ea; }
+  .reliure { inset: 0 5% auto; flex-direction: row; transform: translateY(-50%); }
+  i { width: 5px; height: 26px; background: linear-gradient(90deg,#726961,white,#473f3c); }
+  i::before, i::after { position: absolute; width: 9px; height: 8px; margin: -2px; }
+  i::after { bottom: 0; }
+  label:not([hidden]) { margin-top: 16px; }
+}
