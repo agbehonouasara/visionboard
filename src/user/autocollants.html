@@ -26,4 +26,4 @@
     <p>Aucun motif trouvé. Essaie un autre mot ou une autre collection.</p>
   }
 </div>
-<p role="status">{{ dernier ? 'Ajout au tableau · ' + dernier : 'Clique sur un motif pour le poser sur le tableau.' }}</p>
+@if (dernier) { <p role="status">Ajout au tableau · {{ dernier }}</p> }

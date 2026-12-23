@@ -79,7 +79,6 @@ export class User {
   }
   outil = '';
   couleur = '#790E25';
-  stickers = ['🎀', '🌸', '🍒', '🧸', '🪩', '💌', '✨', '🦋'];
   formes = ['●', '■', '▲', '♥', '★', '◆'];
   historique: Etat[] = [];
   position = 0;

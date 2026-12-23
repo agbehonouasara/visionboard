@@ -210,13 +210,12 @@
               <input #texte type="text" required maxlength="80" placeholder="Mes rêves" aria-label="Texte à ajouter">
               <button>Ajouter le texte</button>
             </form>
-          } @else if (outil === 'Stickers' || outil === 'Formes') {
-            @if (outil === 'Stickers') {
-              <app-autocollants (choisi)="ajouterElement('sticker', $event.nom, $event.url)" />
-            }
+          } @else if (outil === 'Stickers') {
+            <app-autocollants (choisi)="ajouterElement('sticker', $event.nom, $event.url)" />
+          } @else if (outil === 'Formes') {
             <div class="outils symboles">
-              @for (symbole of outil === 'Stickers' ? stickers : formes; track symbole) {
-                <button class="retour" [style.color]="couleur" (click)="ajouterElement(outil === 'Stickers' ? 'sticker' : 'forme', symbole)">{{ symbole }}</button>
+              @for (symbole of formes; track symbole) {
+                <button class="retour" [style.color]="couleur" (click)="ajouterElement('forme', symbole)">{{ symbole }}</button>
               }
             </div>
           }
