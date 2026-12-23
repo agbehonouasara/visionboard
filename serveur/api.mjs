@@ -1,6 +1,6 @@
 import { invitationValide, suivreInvitation } from './code-admin.mjs';
 import { creerEnvoi, creerInscriptions } from './inscription.mjs';
-import { archiver, studio } from './studio.mjs';
+import { archiver, studio, themes } from './studio.mjs';
 import { creerGestionSessions } from './sessions.mjs';
 import { createServer } from 'node:http';
 import express from 'express';
@@ -201,7 +201,7 @@ export function creerServeur(repertoire = dossier, options = {}) {
 
         if (annee !== undefined && (typeof annee !== 'string' || !/^[1-9][0-9]{3}$/.test(annee))) return envoyer(400);
         if (theme !== undefined && theme !== 'libre' &&
-            (!annee || !['mosaique', 'carnet', 'coeur', 'souvenir'].includes(theme))) return envoyer(400);
+            (!annee || !themes.includes(theme))) return envoyer(400);
         if (miniature !== undefined && (typeof miniature !== 'string' || miniature.length > 700000 ||
             !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(miniature))) return envoyer(400);
         if (typeof titre !== 'string' || !titre.trim() || titre.length > 60 ||

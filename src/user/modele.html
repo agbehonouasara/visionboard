@@ -1,8 +1,20 @@
 <svg [attr.viewBox]="'0 0 600 ' + hauteur" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
-  <rect width="600" height="900" [attr.fill]="theme.fond"/>
+  <rect width="600" [attr.height]="hauteur" [attr.fill]="theme.fond"/>
+  @if (theme.id === 'chrome' || theme.id === 'boite') {
+    <defs>
+      <image [attr.id]="prefixe + 'objets'" href="themes/objets.png" width="1536" height="1024"/>
+      @if (theme.id === 'chrome') {
+        <image [attr.id]="prefixe + 'chiffres'" href="themes/chiffres.png" width="1536" height="1024"/>
+        <path [attr.id]="prefixe + 'vague'" d="M-310 -94 C-193 -111 -167 -340 -77 -145 S168 -118 151 64 C145 123 61 176 98 216 S230 100 312 139"/>
+      }
+    </defs>
+  }
+  @if (theme.id === 'boite') {
+    <image href="themes/boite.png" width="600" height="750" preserveAspectRatio="xMidYMid slice"/>
+  }
   @if (theme.id === 'libre' && !interactif) {
-    <rect x="75" y="122" width="226" height="254" fill="#DCA3B1" transform="rotate(-9 188 249)"/>
-    <rect x="300" y="440" width="213" height="270" fill="#A77C78" transform="rotate(10 406 575)"/>
+    <rect x="75" y="122" width="226" height="254" fill="none" stroke="#777" stroke-width="2" transform="rotate(-9 188 249)"/>
+    <rect x="300" y="440" width="213" height="270" fill="none" stroke="#777" stroke-width="2" transform="rotate(10 406 575)"/>
     <text x="300" y="445" fill="#790E25" font-size="84" font-style="italic">{{ annee }}</text>
   }
   @if (souvenir) {
@@ -18,6 +30,7 @@
       </linearGradient>
     </defs>
   }
+  @let repere = theme.id === 'carnet' ? '#ffffff' : '#414141';
   @for (couche of couches; track couche.cle) {
   @if ('cadre' in couche) {
     @let c = couche.cadre;
@@ -29,24 +42,22 @@
        [class.case]="interactif" [attr.role]="interactif ? 'button' : null"
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="photo?.nom || 'Ajouter une photo dans la case ' + (i+1)"
        (click)="clic(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
-      @if (souvenir && !photo?.type) {
+      @if ((souvenir || theme.id === 'boite') && photo?.url && !photo?.type) {
         <rect [attr.x]="-c.largeur/2-4" [attr.y]="-c.hauteur/2-2" [attr.width]="c.largeur+13" [attr.height]="c.hauteur+24" fill="#38241d" opacity=".23"/>
         <rect [attr.x]="-c.largeur/2-6" [attr.y]="-c.hauteur/2-6" [attr.width]="c.largeur+12" [attr.height]="c.hauteur+24" fill="#fffaf0"/>
       }
-      <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-            [attr.fill]="photo?.type ? 'transparent' : theme.couleurs[c.id % theme.couleurs.length]"/>
       @if (photo?.url) {
         <image [attr.href]="photo.url" [attr.data-index]="i"
                [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="photo.type ? 'xMidYMid meet' : 'xMidYMid slice'"/>
       } @else {
         @if (souvenir) {
-          <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" filter="url(#grainPapier)" opacity=".21"/>
-          <circle r="16" stroke="#fffaf0" fill="none"/>
+          <circle r="16" [attr.stroke]="repere" fill="none"/>
         }
-        <text fill="white" [attr.font-size]="souvenir ? 24 : 38" [attr.y]="souvenir ? 8 : 12">+</text>
+        <text [attr.fill]="repere" [attr.font-size]="souvenir ? 24 : 38" [attr.y]="souvenir ? 8 : 12">+</text>
       }
       <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-            fill="transparent" [attr.stroke]="photo?.type ? 'none' : theme.fond" stroke-width="2"/>
+            fill="transparent" [attr.stroke]="photo?.type || (photo?.url && theme.id === 'chrome') ? 'none' : photo?.url ? theme.fond : repere"
+            [attr.stroke-opacity]="photo?.url ? 1 : 0.55" [attr.stroke-dasharray]="photo?.url ? null : '6 4'" stroke-width="2"/>
       @if (photo && selection === photo) {
         <rect data-edition="" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
               fill="none" stroke="#ffda61" stroke-width="6"/>
@@ -62,11 +73,54 @@
        (pointerdown)="debut($event, m)" (pointermove)="glisser($event)" (pointerup)="fin()" (pointercancel)="fin()"
        (click)="choisirMotif.emit(m)" (keydown.enter)="choisirMotif.emit(m)"
        (keydown.space)="$event.preventDefault(); choisirMotif.emit(m)">
-      @if (interactif) {
+      @if (interactif && m.cle !== 'ruban') {
         <rect data-edition="" [attr.x]="-d.largeur/2" [attr.y]="-d.hauteur/2" [attr.width]="d.largeur"
               [attr.height]="d.hauteur" fill="transparent"/>
       }
+      @if (d.vignette) {
+        <svg [attr.viewBox]="d.vignette" [attr.x]="-d.largeur/2" [attr.y]="-d.hauteur/2"
+             [attr.width]="d.largeur" [attr.height]="d.hauteur" overflow="hidden" preserveAspectRatio="none">
+          <use [attr.href]="'#' + prefixe + 'objets'"/>
+        </svg>
+      }
       @switch (m.cle) {
+        @case ('ballons') {
+          @for (chiffre of millesime; track $index) {
+            <g [attr.transform]="poses[$index]">
+              <svg [attr.x]="chiffre === '1' ? -34 : -41" y="-53.5" [attr.width]="chiffre === '1' ? 68 : 82" height="107"
+                   preserveAspectRatio="none" overflow="hidden" [attr.viewBox]="chiffres[+chiffre]">
+                <use [attr.href]="'#' + prefixe + 'chiffres'"/>
+              </svg>
+            </g>
+          }
+        }
+        @case ('ruban') {
+          <use [attr.href]="'#' + prefixe + 'vague'" fill="none" stroke="#382818" stroke-width="58" opacity=".17" y="3"/>
+          <use [attr.href]="'#' + prefixe + 'vague'" fill="none" [attr.stroke]="m.couleur" stroke-width="55"/>
+          <text font-family="Arial, sans-serif" font-weight="900" font-size="29" fill="#171614" dy="10" letter-spacing="3">
+            <textPath [attr.href]="'#' + prefixe + 'vague'" startOffset="50%" textLength="960" lengthAdjust="spacingAndGlyphs">{{ m.texte }}</textPath>
+          </text>
+        }
+        @case ('haut') {
+          <g font-family="Impact, Arial Black, sans-serif" font-weight="400" letter-spacing="3" font-size="92"
+             stroke="#251a16" stroke-opacity=".4" stroke-width="5" paint-order="stroke">
+            <text y="34" rotate="-8 6 -4 5 0 -7 8" textLength="415" lengthAdjust="spacingAndGlyphs">{{ m.texte }}</text>
+          </g>
+        }
+        @case ('bas') {
+          <text y="33" font-family="Impact, Arial Black, sans-serif" font-weight="400" letter-spacing="3" font-size="96"
+                stroke="#281e19" stroke-opacity=".4" stroke-width="5" paint-order="stroke"
+                rotate="-7 5 -4 8 -5" textLength="345" lengthAdjust="spacingAndGlyphs">{{ m.texte }}</text>
+        }
+        @case ('date') {
+          <rect x="-75" y="-18" width="150" height="36" rx="18"/>
+          <text y="7" fill="#fffdf3" font-family="monospace" font-size="21" font-weight="bold" letter-spacing="3">{{ millesime }}</text>
+        }
+        @case ('timbre') {
+          <rect x="-37" y="-44" width="74" height="88" fill="#fff9dc" stroke="#fff9dc" stroke-width="7" stroke-dasharray="4 4"/>
+          <rect x="-30" y="-36" width="60" height="72" stroke="#bea47c" fill="#f3e5bf"/>
+          <path d="M0-29 L6-13 13-16 10-6 25-11 21-1 25 3 8 15 11 19 1 17 1 29 -1 29 -1 17 -11 19 -8 15 -25 3 -21-1 -25-11 -10-6 -13-16 -6-13Z"/>
+        }
         @case ('papier') {
           <g transform="translate(-298 -200)">
             <path d="M37 54L48 44 179 45 183 43 314 46 441 43 541 45 546 50 554 51 555 125 561 133 559 239 547 247 548 342 533 357 378 356 370 359 244 355 51 359 38 351 40 270 47 263 49 156 37 151Z"/>
@@ -155,7 +209,28 @@
           <path transform="translate(-300 -416)" d="M300 527 C242 474 149 410 190 350 Q228 298 300 358 Q372 298 410 350 C451 410 358 474 300 527" stroke="#f2d8dd" stroke-width="5"/>
         }
         @default {
-          @if (m.cle.startsWith('argent')) {
+          @if (['lettre', 'mantra', 'billet', 'memo', 'rappel'].includes(m.cle)) {
+            <rect [attr.x]="-d.largeur/2" [attr.y]="-d.hauteur/2" [attr.width]="d.largeur" [attr.height]="d.hauteur"
+                  [attr.fill]="m.cle === 'memo' ? '#fbb0d6' : '#fffaf0'"/>
+            @if (m.cle === 'billet') {
+              <rect x="-106" y="-56" width="212" height="112" rx="7" stroke="#a23b38" stroke-width="2" fill="none"/>
+              <path d="M-77 -56V56 M77 -56V56" stroke="#a23b38" stroke-dasharray="4 3"/>
+              <text transform="translate(-86 0) rotate(-90)" font-size="16" font-family="monospace" fill="#a23b38">N° {{ millesime }}</text>
+            }
+            @if (m.cle === 'lettre') {
+              <rect x="-37" y="-94" width="74" height="24" fill="#bcb9b3" opacity=".8" transform="rotate(-4)"/>
+            }
+            @let lignesMot = lignesPapier(m.texte ?? '', m.cle);
+            @let hauteurMot = m.cle === 'billet' ? 100 : d.hauteur - 18;
+            @let pas = Math.min(hauteurMot / (lignesMot.length || 1), m.cle === 'mantra' ? 33 : m.cle === 'memo' ? 19 : 26);
+            <g [attr.font-family]="m.cle === 'billet' ? 'Arial, sans-serif' : 'Georgia, serif'"
+               [attr.font-weight]="m.cle === 'billet' ? 'bold' : null" [attr.font-style]="m.cle === 'billet' ? null : 'italic'">
+              @for (ligne of lignesMot; track $index) {
+                <text [attr.y]="($index - (lignesMot.length-1)/2 + 0.3)*pas"
+                      [attr.font-size]="pas * .83">{{ ligne }}</text>
+              }
+            </g>
+          } @else if (m.cle.startsWith('argent')) {
             <path d="M0-15 4-4 15-4 6 3 9 14 0 7 -10 14 -6 3 -15-4 -4-4Z"
                   [attr.fill]="m.couleur === d.couleur ? 'url(#metal)' : m.couleur" stroke="#776f65" stroke-width=".5"/>
           } @else if (m.cle.startsWith('etoile')) {

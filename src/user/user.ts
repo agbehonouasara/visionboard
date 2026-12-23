@@ -227,6 +227,10 @@ export class User {
   motifs: Motif[] = [];
   dessinsTheme: Dessin[] = [];
   get motifActif() { return this.motifs.find(m => m === this.selection); }
+  get couleurModifiable() {
+    const actif = this.motifActif;
+    return actif && actif.cle !== 'ballons' && !this.dessinsTheme.find(d => d.cle === actif.cle)?.vignette;
+  }
   get ficheSouvenir() { return this.motifs.find(m => m.cle === 'fiche'); }
   get motifsRetires() { return this.dessinsTheme.filter(d => !this.motifs.some(m => m.cle === d.cle)); }
 

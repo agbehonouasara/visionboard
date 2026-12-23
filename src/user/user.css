@@ -146,7 +146,7 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
   aspect-ratio: 1;
   width: 100%;
   color: #790E25;
-  background: #F2D8DD;
+  outline: 1px dashed #888;
   overflow-wrap: anywhere;
   overflow: hidden;
   font-size: 13px;
@@ -332,7 +332,8 @@ dialog img { width: min(72vw, 520px); max-height: 65vh; }
 .calques button { white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 article.graphique, .graphique .photo { background: transparent; box-shadow: none; }
 
-.modeles .paysage { grid-column: 1 / -1; width: min(100%, 520px); justify-self: center; }
+.modeles .paysage { grid-column: span 2; width: min(100%, 520px); justify-self: center; }
+.modeles .vertical app-modele { width: 71.43%; margin-inline: auto; }
 .portrait.paysage { max-width: 1030px; }
 .reglages textarea { display: block; max-width: 100%; font: 15px Georgia, serif; padding: 8px; border: 1px solid #dca3b1; border-radius: 8px; }
 

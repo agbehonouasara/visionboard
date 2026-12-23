@@ -52,8 +52,8 @@ export async function dessinerTableau(photos: Photo[], largeur: number, hauteur:
       await image.decode().catch(() => undefined);
     }
     if (!image.naturalWidth) {
-      dessin.fillStyle = '#F2D8DD';
-      dessin.fillRect(x + 7, y + 7, cote, cote);
+      dessin.strokeStyle = '#888';
+      dessin.strokeRect(x + 7, y + 7, cote, cote);
       continue;
     }
 
@@ -86,12 +86,31 @@ export async function dessinerModele(svg: SVGSVGElement, photos: Photo[], resolu
   copie.setAttribute('width', String(Math.round(600 * echelle)));
   copie.setAttribute('height', String(Math.round(hauteur * echelle)));
   copie.querySelectorAll('[data-edition]').forEach(element => element.remove());
-  copie.querySelectorAll('image').forEach(image => {
-    image.setAttribute('href', photos[Number(image.getAttribute('data-index'))].url!);
-  });
+  await Promise.all(Array.from(copie.querySelectorAll('image'), async image => {
+    const index = image.getAttribute('data-index');
+    if (index !== null) {
+      image.setAttribute('href', photos[Number(index)].url!);
+      return;
+    }
+    // Un SVG utilisé comme image ne peut pas charger les planches externes.
+    const reponse = await fetch(image.getAttribute('href')!);
+    if (!reponse.ok) throw new Error('Illustration du thème indisponible');
+    const fichier = await reponse.blob();
+    const url = await new Promise<string>((resolve, reject) => {
+      const lecteur = new FileReader();
+      lecteur.onload = () => resolve(String(lecteur.result));
+      lecteur.onerror = () => reject(lecteur.error);
+      lecteur.readAsDataURL(fichier);
+    });
+    image.setAttribute('href', url);
+  }));
   const image = new Image();
-  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copie));
-  await image.decode();
+  const source = new Blob([new XMLSerializer().serializeToString(copie)], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(source);
+  try {
+    image.src = url;
+    await image.decode();
+  } finally { URL.revokeObjectURL(url); }
   const toile = document.createElement('canvas');
   toile.width = Math.round(600 * echelle);
   toile.height = Math.round(hauteur * echelle);

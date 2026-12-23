@@ -11,7 +11,10 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
-            "assets": [{ "glob": "*.jpg", "input": "src/autocollants", "output": "autocollants" }],
+            "assets": [
+              { "glob": "*.jpg", "input": "src/autocollants", "output": "autocollants" },
+              { "glob": "*.png", "input": "src/themes", "output": "themes" }
+            ],
             "index": "src/index.html",
             "tsConfig": "tsconfig.json"
           }

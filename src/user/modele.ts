@@ -5,14 +5,18 @@ import { creerMotif, dessins, Dessin, Motif } from './decors';
 export const noteSouvenir = 'Découvrir de nouveaux horizons, collectionner les petits bonheurs et garder du temps pour créer.';
 
 export const themes = [
-  { id: 'libre', nom: 'Canevas libre', fond: '#F8F0E3', couleurs: ['#F2D8DD', '#DCA3B1', '#A77C78'] },
-  { id: 'mosaique', nom: 'Mosaïque', fond: '#eee1d0', couleurs: ['#a78d72','#d2bda5','#746357','#e6d9cd','#969f90'] },
-  { id: 'carnet', nom: 'Carnet étoilé', fond: '#435642', couleurs: ['#849477','#b39b78','#667662','#d7c594','#8d735e'] },
-  { id: 'coeur', nom: 'Cœur de rêve', fond: '#f6e8df', couleurs: ['#93b7b7','#d59a98','#e2c6af','#835356','#708778'] },
-  { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1', couleurs: ['#526759','#9aaec0','#94705c','#7a5159','#373738'] }
+  { id: 'libre', nom: 'Canevas libre', fond: '#F8F0E3' },
+  { id: 'mosaique', nom: 'Mosaïque', fond: '#eee1d0' },
+  { id: 'carnet', nom: 'Carnet étoilé', fond: '#435642' },
+  { id: 'coeur', nom: 'Cœur de rêve', fond: '#f6e8df' },
+  { id: 'chrome', nom: 'Collage argenté', fond: '#f6efe5' },
+  { id: 'boite', nom: 'Boîte à trésors', fond: '#e5ddd1' },
+  { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1' }
 ];
 
 export function hauteurModele(theme: string) {
+  if (theme === 'chrome') return 1260;
+  if (theme === 'boite') return 750;
   return theme === 'souvenir' ? 400 : 900;
 }
 
@@ -34,6 +38,18 @@ function grille(lignes: number[][]) {
 }
 
 export function disposition(theme: string) {
+  if (theme === 'chrome') return grille([
+    [205, 158, 193, 249], [156, 196, 206, 198],
+    [242, 140, 158, 151, 151], [115, 135, 161, 304],
+    [223, 297, 303], [155, 119, 165, 146, 170], [164, 178, 170, 252]
+  ]);
+  if (theme === 'boite') return [
+    { x: 137, y: 218, largeur: 133, hauteur: 118, angle: -3 },
+    { x: 278, y: 158, largeur: 91, hauteur: 101, angle: 7 },
+    { x: 274, y: 257, largeur: 87, hauteur: 78, angle: 8 },
+    { x: 216, y: 450, largeur: 121, hauteur: 120, angle: 4 },
+    { x: 375, y: 423, largeur: 114, hauteur: 145, angle: 12 }
+  ];
   if (theme === 'souvenir') return [
     { x: 82, y: 82, largeur: 145, hauteur: 177, angle: 6 },
     { x: 400, y: 102, largeur: 104, hauteur: 119, angle: 8 },
@@ -72,13 +88,13 @@ export function cadrePour(base: ReturnType<typeof disposition>, id: number, haut
   selector: 'app-modele',
   templateUrl: './modele.html',
   styles: [`
-    :host, svg { display: block; width: 100%; }
+    :host, :host > svg { display: block; width: 100%; }
     .case { cursor: grab; touch-action: none; }
     .case:active { cursor: grabbing; }
     .motif { cursor: grab; touch-action: none; }
     .motif:active { cursor: grabbing; }
     .motif:hover > .limites, .motif:focus-visible > .limites { stroke: #790e25; }
-    .case:hover rect, .case:focus-visible rect { stroke: white; stroke-width: 7; }
+    .case:hover rect, .case:focus-visible rect { stroke: #ce688f; stroke-width: 4; }
     .note { cursor: text; }
     .note:hover, .note:focus-visible, .case:hover .note {
       stroke: #790e25; stroke-width: 1; stroke-dasharray: 3 2; fill: #790e250a;
@@ -87,6 +103,21 @@ export function cadrePour(base: ReturnType<typeof disposition>, id: number, haut
   `]
 })
 export class Modele {
+  readonly Math = Math;
+  private static numero = 0;
+  readonly prefixe = 'modele-' + Modele.numero++ + '-';
+  // Fenêtres de découpe des dix chiffres sur les deux rangées de la planche.
+  readonly chiffres = [
+    '12 70 336 422', '353 70 260 422', '615 70 303 422', '922 70 295 422', '1218 70 315 422',
+    '9 550 307 430', '318 550 304 430', '624 550 290 430', '916 550 300 430', '1217 550 318 430'
+  ];
+  readonly poses = ['translate(-24 -88) rotate(-8)', 'translate(29 -31) rotate(9)',
+    'translate(-30 24) rotate(5)', 'translate(20 84) rotate(-10)'];
+  get millesime() { return /^[1-9][0-9]{3}$/.test(this.annee) ? this.annee : '2026'; }
+  lignesPapier(texte: string, cle: string) {
+    const longueur = cle === 'lettre' ? 8 : cle === 'billet' ? 10 : cle === 'mantra' ? 12 : 16;
+    return texte.match(new RegExp('.{1,' + longueur + '}(?:\\s|$)|.{1,' + longueur + '}', 'gu')) ?? [];
+  }
   @Input() theme = themes[0];
   @Input() annee = '';
   @Input() photos: Photo[] = [];

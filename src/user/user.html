@@ -67,7 +67,7 @@
       <h2>Choisis ta disposition</h2>
       <div class="modeles">
         @for (modele of themes; track modele.id) {
-          <button type="button" [class.paysage]="modele.id === 'souvenir'" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
+          <button type="button" [class.paysage]="modele.id === 'souvenir'" [class.vertical]="modele.id === 'chrome'" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
             <app-modele aria-hidden="true" [theme]="modele" [annee]="anneeChoisie || '••••'"></app-modele>
             {{ modele.nom }}
           </button>
@@ -295,10 +295,12 @@
         @let actif = motifActif;
         @if (actif) {
           <b>{{ actif.nom }}</b>
-          <label>Couleur
-            <input #nuance type="color" [value]="actif.couleur"
-                   (input)="actif.couleur = nuance.value; modifier('couleur-' + actif.cle)">
-          </label>
+          @if (couleurModifiable) {
+            <label>Couleur
+              <input #nuance type="color" [value]="actif.couleur"
+                     (input)="actif.couleur = nuance.value; modifier('couleur-' + actif.cle)">
+            </label>
+          }
           @if (actif.texte !== undefined) {
             @if (actif.cle === 'titre') {
               <label>Titre · 3 lignes maximum
@@ -307,7 +309,7 @@
               </label>
             } @else {
               <label>Texte du décor
-                <input #texteMotif type="text" maxlength="40" [value]="actif.texte"
+                <input #texteMotif type="text" maxlength="60" [value]="actif.texte"
                        (input)="changerTexteMotif(actif, texteMotif.value)">
               </label>
             }
