@@ -31,6 +31,15 @@ function emplacementValide(photo) {
     && [photo.x, photo.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100);
 }
 
+function motifsValides(motifs) {
+  return Array.isArray(motifs) && motifs.length <= 40 &&
+    motifs.every(m => emplacementValide(m) && !m.url && !m.type &&
+      typeof m.cle === 'string' && /^[a-z0-9-]{1,32}$/.test(m.cle) &&
+      typeof m.couleur === 'string' && /^#[a-f0-9]{6}$/i.test(m.couleur) &&
+      (m.texte === undefined || (typeof m.texte === 'string' && m.texte.length <= 60 && m.texte.split('\n').length <= 3))) &&
+    new Set(motifs.map(m => m.cle)).size === motifs.length;
+}
+
 // La liste contient uniquement le résumé et une vue réduite du tableau.
 function resume(tableau) {
   return { id: tableau.id, titre: tableau.titre, nombre: tableau.photos.filter(p => p.nom && !p.type).length, theme: tableau.theme, annee: tableau.annee, miniature: tableau.miniature };
@@ -186,7 +195,8 @@ export function creerServeur(repertoire = dossier, options = {}) {
           return tableau ? envoyer(200, tableau) : envoyer(404);
         }
 
-        const { id, titre, photos, miniature, theme, annee, decor } = corps;
+        const { id, titre, photos, miniature, theme, annee, decor, motifs } = corps;
+        if (motifs !== undefined && !motifsValides(motifs)) return envoyer(400);
         if (decor !== undefined && (!emplacementValide(decor) || decor.url || (theme === 'souvenir' ? decor.nom.length > 120 : decor.nom))) return envoyer(400);
 
         if (annee !== undefined && (typeof annee !== 'string' || !/^[1-9][0-9]{3}$/.test(annee))) return envoyer(400);
@@ -200,6 +210,8 @@ export function creerServeur(repertoire = dossier, options = {}) {
 
         if (id == null && donnees.masques?.includes(theme)) return envoyer(403);
         const tableau = { id: id ?? aleatoire(), titre: titre.trim(), theme, annee, miniature, decor: decor && emplacements([decor])[0], photos: emplacements(photos) };
+        if (motifs) tableau.motifs = motifs.map(({ cle, nom, couleur, texte, x, y, angle, taille, plan }) =>
+          ({ cle, nom, couleur, texte, x, y, angle, taille, plan }));
         const autres = tableaux.filter(t => t.id !== tableau.id);
         archiver(fichier, tableau, tableaux.find(t => t.id === tableau.id));
         ecrireTableaux(fichier, [tableau, ...autres]);

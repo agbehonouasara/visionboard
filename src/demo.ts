@@ -1,5 +1,6 @@
 // Simulation scolaire uniquement. Le navigateur et ses données sont sous le contrôle du visiteur.
 import type { Photo } from './user/miniature';
+import type { Motif } from './user/decors';
 
 interface Profil {
   email: string; nom: string; notifications: boolean; discret: boolean;
@@ -9,6 +10,7 @@ interface Compte {
   profil: Profil; sel: Uint8Array<ArrayBuffer>; empreinte: string; suspendu: boolean; revision: number;
 }
 interface Projet {
+  motifs?: Motif[];
   id: string; titre: string; theme: string; photos: Photo[]; decor: Photo; miniature?: string; annee?: string;
 }
 interface Version { id: string; date: number; projet: Projet }

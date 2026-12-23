@@ -1,0 +1,72 @@
+import type { Photo } from './miniature';
+
+// Seuls les réglages sont enregistrés. La géométrie SVG reste celle du modèle.
+export interface Motif extends Photo {
+  cle: string;
+  couleur: string;
+  texte?: string;
+}
+
+export interface Dessin {
+  cle: string;
+  nom: string;
+  x: number;
+  y: number;
+  largeur: number;
+  hauteur: number;
+  couleur: string;
+  texte?: string;
+  police?: number;
+  rotation?: number;
+  echelle?: number;
+  niveau?: number;
+}
+
+export function dessins(theme: string, annee: string): Dessin[] {
+  const liste: Dessin[] = [];
+  function ajouter(cle: string, nom: string, x: number, y: number, largeur: number,
+                   hauteur: number, couleur: string, options: Partial<Dessin> = {}) {
+    liste.push({ cle, nom, x, y, largeur, hauteur, couleur, ...options });
+  }
+  if (theme === 'mosaique') {
+    ajouter('millesime', 'Année', 300, 428, 245, 100, '#ffffff', { texte: annee });
+    ajouter('etiquette', 'Étiquette', 134, 679, 172, 48, '#f3e5e2', { texte: 'DISCIPLINE' });
+  }
+  if (theme === 'carnet') {
+    [[380,81], [168,319], [407,575], [145,861]].forEach(([x,y], i) =>
+      ajouter('etoile' + i, 'Étoile ' + (i+1), x, y-22, 64, 64, '#f6db75'));
+    ajouter('medaillon', 'Médaillon', 288, 425, 226, 292, '#f6db75');
+    ajouter('titre', 'Titre du carnet', 288, 425, 202, 168, '#435642',
+      { texte: annee + '\nVISION\nBOARD', rotation: -5 });
+    ajouter('devise', 'Devise', 292, 644, 154, 34, '#ffe489',
+      { texte: 'Oser rêver', police: 26, rotation: -8 });
+  }
+  if (theme === 'coeur') {
+    ajouter('grand-coeur', 'Grand cœur', 300, 416, 240, 228, '#790e25');
+    ajouter('annee', 'Année', 300, 400, 148, 64, '#ffffff', { texte: annee, police: 60 });
+    ajouter('legende', 'Légende', 300, 445, 114, 28, '#ffffff', { texte: 'mon année', police: 22 });
+    [[148,177], [456,316], [164,575], [420,753]].forEach(([x,y], i) =>
+      ajouter('coeur' + i, 'Cœur ' + (i+1), x, y-22, 56, 58, '#9d1836'));
+  }
+  if (theme === 'souvenir') {
+    ajouter('papier', 'Papier rose', 298, 200, 524, 316, '#d88e98', { niveau: -3 });
+    ajouter('feuille', 'Feuille lignée', 266, 205, 207, 230, '#c6d6e1', { rotation: -9, niveau: -2 });
+    ajouter('ticket', 'Ticket', 459, 238, 140, 50, '#888026', { rotation: -8, niveau: -2 });
+    ajouter('entete', 'Titre du carnet', 300, 22, 230, 32, '#49352c', { texte: 'Carnet souvenir', police: 26 });
+    ajouter('marque', 'En-tête gauche', 92, 21, 110, 16, '#473a33', { texte: 'VISION BOARD', police: 8 });
+    ajouter('numero', 'En-tête droit', 511, 21, 100, 16, '#473a33', { texte: 'N° ' + annee, police: 8 });
+    ajouter('pied', 'Pied de page', 300, 380, 240, 18, '#473a33', { texte: 'SOUVENIRS  ·  RÊVES  ·  PROJETS', police: 8 });
+    ajouter('fiche', 'Fiche souvenir', 300, 200, 208, 265, '#f3e9db', { rotation: -3 });
+    ajouter('tampon', 'Tampon', 361, 298, 66, 32, '#626db0', { texte: 'RÊVER', rotation: -16 });
+    ajouter('trombone', 'Trombone', 435, 64, 19, 46, '#837968', { rotation: 14, niveau: 0.6 });
+    [[47,85,-17,1], [30,65,0,.5], [532,153,12,1.35], [557,134,0,.7]].forEach(([x,y,rotation,echelle], i) =>
+      ajouter('argent' + i, 'Étoile argentée ' + (i+1), x, y, 32, 32, '#bdbbb4', { rotation, echelle, niveau: 0.7 }));
+    ajouter('fleur', 'Marguerite', 73, 241, 54, 54, '#fffae5', { niveau: 0.7 });
+  }
+  return liste;
+}
+
+export function creerMotif(d: Dessin, hauteur: number): Motif {
+  return { cle: d.cle, nom: d.nom, couleur: d.couleur, texte: d.texte,
+    x: d.x / 6, y: d.y * 100 / hauteur, angle: 0 };
+}

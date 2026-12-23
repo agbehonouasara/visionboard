@@ -1,6 +1,8 @@
 ﻿import { Photo } from './miniature';
+import type { Motif } from './decors';
 
 export interface Etat {
+  motifs: Motif[];
   nom: string;
   photos: Photo[];
   decor: Photo;

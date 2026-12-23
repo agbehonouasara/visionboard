@@ -171,6 +171,16 @@ test('Comptes, persistance, sessions et droits', async t => {
     assert.equal(ouvert.annee, '2031');
     assert.deepEqual(ouvert.photos, photos);
     assert.deepEqual(ouvert.decor, decor);
+    if (theme === 'carnet') {
+      const motif = { cle: 'etoile0', nom: 'Étoile 1', couleur: '#97072c', x: 45, y: 30, angle: 12, taille: 75, plan: 1 };
+      for (const motifs of [[motif], []]) {
+        await requete('tableau/enregistrer', { ...modele, id: cree.id, motifs });
+        assert.deepEqual((await requete('tableau/ouvrir', { id: cree.id })).motifs, motifs);
+      }
+      for (const motifs of [[motif, motif], [{ ...motif, couleur: 'url(#test)' }], [{ ...motif, taille: 350 }]]) {
+        await requete('tableau/enregistrer', { ...modele, id: cree.id, motifs }, 400);
+      }
+    }
     if (theme !== 'libre') {
       const cases = photos.map((p, caseId) => ({ ...p, caseId }));
       cases.push({ ...photo, caseId: nombre });

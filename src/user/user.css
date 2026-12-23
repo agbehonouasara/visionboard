@@ -289,6 +289,18 @@ dialog img { width: min(72vw, 520px); max-height: 65vh; }
   padding: 14px 2px;
 }
 .creation-outils summary:hover { color: #b11032; }
+.decorations button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  padding: 9px;
+  font-size: 14px;
+}
+.decorations span { width: 16px; height: 16px; border: 1px solid #39272155; border-radius: 50%; }
+.reglages input[type=color] { width: 44px; height: 34px; }
 .creation-outils .creer-sticker { width: 100%; }
 .creation-outils .calques { flex-direction: column; }
 .creation-outils .calques button { max-width: 100%; }

@@ -5,8 +5,9 @@ import { Component, Input, signal, HostListener, ChangeDetectorRef, inject, View
 import { api, demo } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
-import { Modele, themes, disposition, hauteurModele, cadrePour } from './modele';
+import { Modele, themes, disposition, hauteurModele, cadrePour, noteSouvenir } from './modele';
 import { creerMiniature, dessinerModele, dessinerTableau, miniatureModele, Photo } from './miniature';
+import { creerMotif, dessins, Dessin, Motif } from './decors';
 
 interface Profil {
   nom: string;
@@ -118,7 +119,7 @@ export class User {
   }
 
   private copie(): Etat {
-    return { nom: this.nom, decor: { ...this.decor }, photos: this.photos.map(p => ({ ...p })) };
+    return { nom: this.nom, motifs: this.motifs.map(m => ({ ...m })), decor: { ...this.decor }, photos: this.photos.map(p => ({ ...p })) };
   }
 
   parcourir(pas: number) {
@@ -127,6 +128,7 @@ export class User {
     this.position += pas;
     this.photos = etat.photos.map(p => ({ ...p }));
     this.decor = { ...etat.decor };
+    this.motifs = etat.motifs.map(m => ({ ...m }));
     this.nom = etat.nom;
     this.selection = null;
     this.dernierGeste = '';
@@ -223,6 +225,59 @@ export class User {
   get hauteur() { return hauteurModele(this.theme.id); }
   get estDecor() { return this.selection === this.decor; }
 
+  motifs: Motif[] = [];
+  dessinsTheme: Dessin[] = [];
+  get motifActif() { return this.motifs.find(m => m === this.selection); }
+  get ficheSouvenir() { return this.motifs.find(m => m.cle === 'fiche'); }
+  get motifsRetires() { return this.dessinsTheme.filter(d => !this.motifs.some(m => m.cle === d.cle)); }
+
+  selectionnerMotif(motif: Motif) {
+    if (this.menu === 'temporaire') this.menu = 'masque';
+    this.selection = motif;
+    this.dernierGeste = '';
+  }
+
+  retirerMotif(motif: Motif) {
+    this.motifs = this.motifs.filter(m => m !== motif);
+    this.selection = null;
+    this.modifier();
+  }
+
+  retirerDecor() {
+    this.motifs = [];
+    this.selection = null;
+    this.modifier();
+  }
+
+  restaurerDecor() {
+    this.motifs.push(...this.motifsRetires.map(d => creerMotif(d, this.hauteur)));
+    this.modifier();
+  }
+
+  restaurerMotif(dessin: Dessin) {
+    const motif = creerMotif(dessin, this.hauteur);
+    this.motifs.push(motif);
+    this.selectionnerMotif(motif);
+    this.modifier();
+  }
+
+  changerTexteMotif(motif: Motif, texte: string) {
+    motif.texte = texte.split('\n').slice(0, 3).join('\n');
+    this.modifier('texte-' + motif.cle);
+  }
+
+  @ViewChild('fiche') fiche?: ElementRef<HTMLTextAreaElement>;
+
+  modifierNote() {
+    const fiche = this.ficheSouvenir;
+    if (!fiche) return;
+    this.selectionnerMotif(fiche);
+    this.vue.detectChanges();
+    const champ = this.fiche?.nativeElement;
+    champ?.focus();
+    champ?.select();
+  }
+
   nouveau() {
     this.bibliotheque();
     this.choix = themes[0];
@@ -260,12 +315,14 @@ export class User {
     if (this.modifie && !confirm('Abandonner les modifications non enregistrées ?')) return;
     if (!tableau && !/^[1-9][0-9]{3}$/.test(this.anneeChoisie)) return;
     let photos: Photo[] = [];
+    let motifs: Motif[] | undefined;
     if (tableau) {
       this.occupe.set(true);
       this.message.set('Ouverture du tableau…');
       try {
         const contenu = await api('tableau/ouvrir', { id: tableau.id });
         photos = contenu.photos;
+        motifs = contenu.motifs;
         this.decor = contenu.decor ?? { nom: '', x: 50, y: 50, angle: 0 };
         tableau.titre = contenu.titre;
         this.theme = themes.find(t => t.id === contenu.theme) ?? themes[0];
@@ -286,6 +343,10 @@ export class User {
         nom: '', angle: 0, x: c.x / 6, y: c.y * 100 / this.hauteur
       }));
     }
+    this.dessinsTheme = dessins(this.theme.id, this.annee);
+    // Une liste absente correspond à un ancien tableau, une liste vide à un décor supprimé.
+    this.motifs = motifs ?? this.dessinsTheme.map(d => creerMotif(d, this.hauteur));
+    if (!motifs && this.theme.id === 'souvenir' && !this.decor.nom) this.decor.nom = noteSouvenir;
     this.voirMedias = false;
     this.creation = false;
     this.libererPhotos();
@@ -418,7 +479,8 @@ export class User {
         ? await creerMiniature(this.photos, zone.clientWidth, zone.clientHeight, this.annee)
         : await miniatureModele(zone.querySelector('svg')!, photos);
       const projet = {
-        id: this.id, titre: this.nom, photos, miniature, theme: this.theme.id, decor: this.decor, annee: this.annee || undefined
+        id: this.id, titre: this.nom, photos, miniature, theme: this.theme.id, decor: this.decor,
+        motifs: this.motifs, annee: this.annee || undefined
       };
       const tableau: Tableau = await api('tableau/enregistrer', projet);
       this.id = tableau.id;
@@ -443,18 +505,35 @@ export class User {
 
   ajuster(photo: Photo, propriete: 'taille' | 'angle', valeur: number) {
     photo[propriete] = valeur;
-    this.modifier(propriete + this.photos.indexOf(photo));
+    this.modifier(propriete + (this.motifActif?.cle ?? this.photos.indexOf(photo)));
+  }
+
+  terminerDeplacement(photo: Photo) {
+    // Glisser le papier de fond ne doit pas recouvrir toutes les photos.
+    if (this.motifs.some(m => m === photo)) {
+      this.selection = photo;
+      this.modifier();
+    } else {
+      this.premierPlan(photo);
+    }
   }
 
   premierPlan(photo: Photo) {
     this.selection = photo;
     if (photo !== this.decor) {
-      photo.plan = Math.max(0, ...this.photos.map(p => p.plan ?? 0)) + 1;
+      photo.plan = Math.max(0, ...this.photos.map(p => p.plan ?? 0), ...this.motifs.map(m => m.plan ?? 0)) + 1;
     }
     this.modifier();
   }
 
   reinitialiser(photo: Photo) {
+    const motif = this.motifs.find(m => m === photo);
+    if (motif) {
+      const dessin = this.dessinsTheme.find(d => d.cle === motif.cle)!;
+      Object.assign(motif, creerMotif(dessin, this.hauteur), { taille: 100, plan: 0 });
+      this.modifier();
+      return;
+    }
     const cadre = photo.caseId === undefined ? null
       : cadrePour(disposition(this.theme.id), photo.caseId, this.hauteur);
     if (cadre) {

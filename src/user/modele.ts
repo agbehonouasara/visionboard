@@ -1,5 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Photo } from './miniature';
+import { creerMotif, dessins, Dessin, Motif } from './decors';
+
+export const noteSouvenir = 'Découvrir de nouveaux horizons, collectionner les petits bonheurs et garder du temps pour créer.';
 
 export const themes = [
   { id: 'libre', nom: 'Canevas libre', fond: '#F8F0E3', couleurs: ['#F2D8DD', '#DCA3B1', '#A77C78'] },
@@ -72,7 +75,14 @@ export function cadrePour(base: ReturnType<typeof disposition>, id: number, haut
     :host, svg { display: block; width: 100%; }
     .case { cursor: grab; touch-action: none; }
     .case:active { cursor: grabbing; }
+    .motif { cursor: grab; touch-action: none; }
+    .motif:active { cursor: grabbing; }
+    .motif:hover > .limites, .motif:focus-visible > .limites { stroke: #790e25; }
     .case:hover rect, .case:focus-visible rect { stroke: white; stroke-width: 7; }
+    .note { cursor: text; }
+    .note:hover, .note:focus-visible, .case:hover .note {
+      stroke: #790e25; stroke-width: 1; stroke-dasharray: 3 2; fill: #790e250a;
+    }
     text { user-select: none; }
   `]
 })
@@ -83,16 +93,19 @@ export class Modele {
   @Input() interactif = false;
   @Input() selection: Photo | null = null;
   @Output() choisir = new EventEmitter<number>();
+  @Output() modifierNote = new EventEmitter<void>();
 
   @Input() decor!: Photo;
+  @Input() motifs?: Motif[];
+  @Output() choisirMotif = new EventEmitter<Motif>();
   @Output() changement = new EventEmitter<Photo>();
-  private geste?: { photo: Photo; x: number; y: number; gauche: number; haut: number };
+  private geste?: { photo: Photo; x: number; y: number; gauche: number; haut: number; inverse: DOMMatrix };
   private deplace = false;
 
   get souvenir() { return this.theme.id === 'souvenir'; }
   get hauteur() { return hauteurModele(this.theme.id); }
   get lignes() {
-    const texte = this.decor?.nom || 'Découvrir de nouveaux horizons, collectionner les petits bonheurs et garder du temps pour créer.';
+    const texte = this.decor?.nom ?? noteSouvenir;
     const lignes = texte.split('\n').flatMap(ligne => ligne.match(/.{1,28}(?:\s|$)|.{1,28}/gu) ?? ['']);
     if (lignes.length <= 5) return lignes;
     // Garder les 120 caractères visibles même si la note contient beaucoup de retours à la ligne.
@@ -106,12 +119,27 @@ export class Modele {
       ? this.photos.map((p, i) => p.caseId ?? i)
       : base.map((_, i) => i);
     const cadres = ids.map((id, index) => ({
-      ...cadrePour(base, id, this.hauteur), id, index, plan: this.photos[index]?.plan ?? 0
-    })).sort((a,b) => a.plan - b.plan);
-    if (!this.souvenir) return [cadres];
-    // La photo agrafée et les calques ajoutés passent devant la fiche.
-    const devant = (c: typeof cadres[number]) => c.id >= 4 || c.plan > 0;
-    return [cadres.filter(c => !devant(c)), cadres.filter(devant)];
+      cle: 'case-' + index,
+      cadre: { ...cadrePour(base, id, this.hauteur), id, index },
+      niveau: this.photos[index]?.plan || (this.souvenir && id >= 4 ? 0.5 : -1)
+    }));
+    const ornements = dessins(this.theme.id, this.annee).flatMap(d => {
+      const motif = this.motifs ? this.motifs.find(m => m.cle === d.cle) : creerMotif(d, this.hauteur);
+      return motif ? [{ cle: d.cle, dessin: d, motif, niveau: motif.plan || d.niveau || 0 }] : [];
+    });
+    return [...cadres, ...ornements].sort((a,b) => a.niveau - b.niveau);
+  }
+
+  // Les anciens tableaux ont une seule transformation pour le décor central.
+  groupe(cle: string) {
+    if (!this.decor || (this.souvenir && cle !== 'fiche' && cle !== 'tampon')) return null;
+    return this.transformation(this.decor, this.decor.x * 6, this.decor.y * this.hauteur / 100, 0)
+      + ' translate(-300 -' + this.hauteur / 2 + ')';
+  }
+
+  positionMotif(motif: Motif, dessin: Dessin) {
+    return this.transformation(motif, motif.x * 6, motif.y * this.hauteur / 100, dessin.rotation ?? 0)
+      + ' scale(' + (dessin.echelle ?? 1) + ')';
   }
 
   transformation(photo: Photo | undefined, x: number, y: number, angle: number) {
@@ -122,9 +150,13 @@ export class Modele {
   debut(event: PointerEvent, photo: Photo) {
     if (!this.interactif || !event.isPrimary || event.button !== 0) return;
     const groupe = event.currentTarget as SVGGElement;
+    const parent = groupe.parentNode;
+    if (!(parent instanceof SVGGraphicsElement)) return;
+    const matrice = parent.getScreenCTM();
+    if (!matrice) return;
     groupe.setPointerCapture(event.pointerId);
     this.deplace = false;
-    this.geste = { photo, x: event.clientX, y: event.clientY, gauche: photo.x, haut: photo.y };
+    this.geste = { photo, x: event.clientX, y: event.clientY, gauche: photo.x, haut: photo.y, inverse: matrice.inverse() };
   }
 
   glisser(event: PointerEvent, largeur = 0, hauteur = 0) {
@@ -133,11 +165,10 @@ export class Modele {
     const dx = event.clientX - geste.x;
     const dy = event.clientY - geste.y;
     if (!this.deplace && Math.hypot(dx, dy) < 4) return;
-    const svg = (event.currentTarget as SVGGElement).ownerSVGElement!;
-    const cadre = svg.getBoundingClientRect();
+    const delta = new DOMPoint(dx, dy, 0, 0).matrixTransform(geste.inverse);
     this.deplace = true;
-    geste.photo.x = Math.max(0, Math.min(100 - largeur / 6, geste.gauche + dx * 100 / cadre.width));
-    geste.photo.y = Math.max(0, Math.min(100 - hauteur * 100 / this.hauteur, geste.haut + dy * 100 / cadre.height));
+    geste.photo.x = Math.max(0, Math.min(100 - largeur / 6, geste.gauche + delta.x / 6));
+    geste.photo.y = Math.max(0, Math.min(100 - hauteur * 100 / this.hauteur, geste.haut + delta.y * 100 / this.hauteur));
   }
 
   fin() {
