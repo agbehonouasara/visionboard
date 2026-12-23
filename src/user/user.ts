@@ -5,6 +5,7 @@ import { Component, Input, signal, HostListener, ChangeDetectorRef, inject, View
 import { api, demo } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
+import { cadresBoite } from './boite';
 import { Modele, themes, disposition, hauteurModele, cadrePour, noteSouvenir } from './modele';
 import { creerMiniature, dessinerModele, dessinerTableau, miniatureModele, Photo } from './miniature';
 import { creerMotif, dessins, Dessin, Motif } from './decors';
@@ -222,6 +223,10 @@ export class User {
   cible?: Photo;
   decor: Photo = { nom: '', x: 50, y: 50, angle: 0 };
   get hauteur() { return hauteurModele(this.theme.id); }
+  cadreFixe(photo: Photo) {
+    return this.theme.id === 'boite' && !photo.type && photo.caseId !== undefined && photo.caseId < cadresBoite.length;
+  }
+
   get estDecor() { return this.selection === this.decor; }
 
   motifs: Motif[] = [];
@@ -330,6 +335,18 @@ export class User {
         tableau.titre = contenu.titre;
         this.theme = themes.find(t => t.id === contenu.theme) ?? themes[0];
         this.annee = contenu.annee ?? '';
+        // Replacer les photos de la première boîte à cinq cases et réserver les deux médaillons.
+        if (this.theme.id === 'boite' && (motifs?.length || !photos.some(p => p.caseId === 6 && !p.type))) {
+          motifs = [];
+          for (const [i, photo] of photos.entries()) {
+            photo.caseId ??= i;
+            if (photo.caseId >= 5 || photo.type) photo.caseId += 2;
+          }
+          photos = cadresBoite.map<Photo>((c, caseId) => ({
+            nom: '', ...photos.find(p => p.caseId === caseId && !p.type),
+            caseId, angle: 0, taille: 100, x: c.x / 6, y: c.y * 100 / this.hauteur
+          })).concat(photos.filter(p => !this.cadreFixe(p)));
+        }
       } catch {
         this.message.set('Impossible d’ouvrir ce tableau. Réessaie dans un instant.');
         return;
@@ -585,9 +602,13 @@ export class User {
   }
 
   retirerCasesVides() {
-    this.photos = this.photos.filter(p => p.url || p.nom);
+    this.photos = this.photos.filter(p => this.cadreFixe(p) || p.url || p.nom);
     this.selection = null;
     this.modifier();
+  }
+
+  get casesRetirables() {
+    return this.casesVides.filter(p => !this.cadreFixe(p));
   }
 
   get casesVides() {
@@ -666,6 +687,7 @@ export class User {
     } else {
       photo.nom = '';
       delete photo.url;
+      if (this.cadreFixe(photo)) return this.reinitialiser(photo);
     }
     this.modifier();
   }

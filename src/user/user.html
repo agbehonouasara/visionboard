@@ -239,24 +239,26 @@
           }
         </details>
         @if (theme.id !== 'libre') {
-          <details class="decorations">
-            <summary>Décor du thème ({{ motifs.length }})</summary>
-            <p>Sélectionne un élément pour le personnaliser ou le retirer.</p>
-            @if (motifs.length) {
-              <button (click)="retirerDecor()">Retirer tout le décor</button>
-            }
-            @if (motifsRetires.length > 1) {
-              <button (click)="restaurerDecor()">Restaurer les éléments retirés</button>
-            }
-            @for (motif of motifs; track motif.cle) {
-              <button class="retour" [attr.aria-pressed]="selection === motif" (click)="selectionnerMotif(motif)">
-                <span [style.background-color]="motif.couleur"></span>{{ motif.nom }}
-              </button>
-            }
-            @for (dessin of motifsRetires; track dessin.cle) {
-              <button (click)="restaurerMotif(dessin)">＋ Restaurer {{ dessin.nom }}</button>
-            }
-          </details>
+          @if (dessinsTheme.length) {
+            <details class="decorations">
+              <summary>Décor du thème ({{ motifs.length }})</summary>
+              <p>Sélectionne un élément pour le personnaliser ou le retirer.</p>
+              @if (motifs.length) {
+                <button (click)="retirerDecor()">Retirer tout le décor</button>
+              }
+              @if (motifsRetires.length > 1) {
+                <button (click)="restaurerDecor()">Restaurer les éléments retirés</button>
+              }
+              @for (motif of motifs; track motif.cle) {
+                <button class="retour" [attr.aria-pressed]="selection === motif" (click)="selectionnerMotif(motif)">
+                  <span [style.background-color]="motif.couleur"></span>{{ motif.nom }}
+                </button>
+              }
+              @for (dessin of motifsRetires; track dessin.cle) {
+                <button (click)="restaurerMotif(dessin)">＋ Restaurer {{ dessin.nom }}</button>
+              }
+            </details>
+          }
           <details open>
             <summary>Mise en page</summary>
             <div class="outils">
@@ -267,8 +269,8 @@
                 <button class="retour" (click)="selection = decor">{{ theme.id === 'souvenir' ? 'Déplacer la fiche et le tampon' : 'Modifier le décor entier' }}</button>
               }
               <button class="retour" (click)="ajouterCase()">＋ Ajouter une case</button>
-              @if (casesVides.length) {
-                <button class="retour" (click)="retirerCasesVides()">Retirer les cases vides ({{ casesVides.length }})</button>
+              @if (casesRetirables.length) {
+                <button class="retour" (click)="retirerCasesVides()">Retirer les cases vides ({{ casesRetirables.length }})</button>
               }
             </div>
           </details>
@@ -337,7 +339,7 @@
           <input type="range" min="0" max="360" #angle [value]="photo.angle"
                  (input)="ajuster(photo, 'angle', angle.valueAsNumber)">
         </label>
-        @if (!estDecor) {
+        @if (!estDecor && !cadreFixe(photo)) {
           <button class="retour" (click)="premierPlan(photo)">Au premier plan</button>
         }
         <button class="retour" (click)="reinitialiser(photo)">Réinitialiser</button>
@@ -348,11 +350,13 @@
         } @else if (!estDecor && (photo.url || theme.id === 'libre')) {
           <button class="retour" (click)="retirerPhoto(photo)">Retirer la photo</button>
         }
-        @if (!estDecor && !actif && !photo.type && theme.id !== 'libre') {
+        @if (!estDecor && !actif && !photo.type && !cadreFixe(photo) && theme.id !== 'libre') {
           <button class="retour" (click)="supprimerCase(photo)">Supprimer la case</button>
         }
         <button (click)="selection = null">✓ Confirmer</button>
       </div>
+    } @else if (theme.id === 'boite') {
+      <p class="aide">Clique dans un cadre ou un cœur pour ajouter une photo. Fais-la glisser pour ajuster le cadrage.</p>
     } @else if (ficheSouvenir) {
       <p class="aide">Clique sur « Note à moi-même » pour écrire ou sur un autocollant pour le modifier ou le retirer.</p>
     } @else if (photos.length) {

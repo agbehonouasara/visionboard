@@ -59,26 +59,26 @@
                 fill="transparent" [attr.stroke]="selection === photo ? '#ffda61' : 'none'" stroke-width="6"/>
         }
       } @else {
-      @if (souvenir && photo?.url && !photo?.type) {
-        <rect [attr.x]="-c.largeur/2-4" [attr.y]="-c.hauteur/2-2" [attr.width]="c.largeur+13" [attr.height]="c.hauteur+24" fill="#38241d" opacity=".23"/>
-        <rect [attr.x]="-c.largeur/2-6" [attr.y]="-c.hauteur/2-6" [attr.width]="c.largeur+12" [attr.height]="c.hauteur+24" fill="#fffaf0"/>
-      }
-      @if (photo?.url) {
-        <image [attr.href]="photo.url" [attr.data-index]="i"
-               [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="photo.type ? 'xMidYMid meet' : 'xMidYMid slice'"/>
-      } @else {
-        @if (souvenir) {
-          <circle r="16" [attr.stroke]="repere" fill="none"/>
+        @if (souvenir && photo?.url && !photo?.type) {
+          <rect [attr.x]="-c.largeur/2-4" [attr.y]="-c.hauteur/2-2" [attr.width]="c.largeur+13" [attr.height]="c.hauteur+24" fill="#38241d" opacity=".23"/>
+          <rect [attr.x]="-c.largeur/2-6" [attr.y]="-c.hauteur/2-6" [attr.width]="c.largeur+12" [attr.height]="c.hauteur+24" fill="#fffaf0"/>
         }
-        <text [attr.fill]="repere" [attr.font-size]="souvenir ? 24 : 38" [attr.y]="souvenir ? 8 : 12">+</text>
-      }
-      <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-            fill="transparent" [attr.stroke]="photo?.type || (photo?.url && theme.id === 'chrome') ? 'none' : photo?.url ? theme.fond : repere"
-            [attr.stroke-opacity]="photo?.url ? 1 : 0.55" [attr.stroke-dasharray]="photo?.url ? null : '6 4'" stroke-width="2"/>
-      @if (photo && selection === photo) {
-        <rect data-edition="" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-              fill="none" stroke="#ffda61" stroke-width="6"/>
-      }
+        @if (photo?.url) {
+          <image [attr.href]="photo.url" [attr.data-index]="i"
+                 [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="photo.type ? 'xMidYMid meet' : 'xMidYMid slice'"/>
+        } @else {
+          @if (souvenir) {
+            <circle r="16" [attr.stroke]="repere" fill="none"/>
+          }
+          <text [attr.fill]="repere" [attr.font-size]="souvenir ? 24 : 38" [attr.y]="souvenir ? 8 : 12">+</text>
+        }
+        <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
+              fill="transparent" [attr.stroke]="photo?.type || (photo?.url && theme.id === 'chrome') ? 'none' : photo?.url ? theme.fond : repere"
+              [attr.stroke-opacity]="photo?.url ? 1 : 0.55" [attr.stroke-dasharray]="photo?.url ? null : '6 4'" stroke-width="2"/>
+        @if (photo && selection === photo) {
+          <rect data-edition="" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
+                fill="none" stroke="#ffda61" stroke-width="6"/>
+        }
       }
     </g>
   } @else {
