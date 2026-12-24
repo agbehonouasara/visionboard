@@ -6,7 +6,8 @@ app-root :focus-visible {
 }
 app-root main:focus { outline: none !important; box-shadow: none !important; }
 app-root > :is(app-user, app-admin)::after { content: ''; display: block; height: 84px; }
-app-root > app-connexion { padding-bottom: max(86px, env(safe-area-inset-bottom)) !important; }
+app-root > app-connexion { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+app-accueil main { overflow-x: clip; }
 .vb-lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 app-accessibilite { font: 16px/1.4 system-ui, sans-serif; color: #431227; }
 app-accessibilite button {
@@ -97,7 +98,7 @@ html.vb-contraste app-root :is(button, summary):not(.photo) {
   border: 2px solid white !important;
   box-shadow: 0 0 0 1px black;
 }
-html.vb-contraste app-root :is(button, summary) :is(span, strong, h2, small) { color: inherit !important; background: transparent !important; }
+html.vb-contraste app-root :is(button, summary):not(.photo, .tableau *) :is(span, strong, h2, small) { color: inherit !important; background: transparent !important; }
 html.vb-contraste app-root :is(button[aria-pressed=true], button[aria-current=page], button:hover):not(.photo) {
   background: #ffea54 !important;
   color: black !important;
@@ -126,4 +127,17 @@ html.vb-mouvement *, html.vb-mouvement *::before, html.vb-mouvement *::after {
   app-root .reglages { position: static !important; }
   html.vb-agrandir app-root .modeles { grid-template-columns: minmax(0, 1fr); }
   html.vb-agrandir app-root .modeles .paysage { grid-column: auto; }
+  app-accessibilite:has(~ app-connexion) {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 16px 6px;
+    background: #e8bebe;
+  }
+  app-accessibilite:has(~ app-connexion) .vb-acces { position: static; }
+  app-root > app-connexion { padding-bottom: 30px !important; min-height: calc(100dvh - 68px); }
+}
+@media (max-width: 760px) {
+  html.vb-contraste app-connexion :is(aside, .reliure) { display: none; }
+  html.vb-contraste app-connexion main { box-shadow: none; }
+  html.vb-contraste :is(app-connexion, app-accessibilite:has(~ app-connexion)) { background: white; }
 }
