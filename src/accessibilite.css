@@ -67,7 +67,55 @@ app-accessibilite .vb-acces {
   cursor: pointer;
   font-weight: 700;
 }
-#vb-options input { width: 23px; height: 23px; margin: 0; flex: none; accent-color: #750e29; }
+#vb-options input[role="switch"] {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  order: 1;
+  width: 50px;
+  height: 30px;
+  margin: 0 0 0 auto;
+  padding: 3px;
+  border-radius: 20px;
+  border: 2px solid #865064;
+  background: #f4dce4;
+  color: #703449;
+  cursor: pointer;
+}
+#vb-options input[role="switch"]::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 160ms ease;
+}
+#vb-options input[role="switch"]:checked {
+  color: #fff;
+  background: #790e25;
+  border-color: #790e25;
+}
+#vb-options input[role="switch"]:checked::before { transform: translateX(20px); }
+#vb-options label:hover input[role="switch"] { box-shadow: 0 0 0 4px #ce688f33; }
+html.vb-cibles #vb-options input[role="switch"] { width: 60px; height: 40px; }
+html.vb-cibles #vb-options input[role="switch"]::before { width: 30px; height: 30px; }
+html.vb-contraste #vb-options input[role="switch"]:checked {
+  background: black !important;
+  color: white !important;
+}
+@media (forced-colors: active) {
+  #vb-options input[role="switch"] {
+    forced-color-adjust: none;
+    border-color: ButtonText !important;
+    background: Canvas !important;
+    color: ButtonText !important;
+  }
+  html #vb-options input[role="switch"]:checked {
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}
 #vb-options small, #vb-options .vb-note { display: block; font-size: 14px; font-weight: 400; color: #60414a; }
 #vb-options footer button:last-child { background: #750e29; color: white; }
 #vb-options footer button:last-child:hover { background: #490619; }

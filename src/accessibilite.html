@@ -20,7 +20,7 @@
   <p>Adapte l’interface sans changer tes créations.</p>
   @for (option of options; track option.id) {
     <label>
-      <input type="checkbox" [checked]="actifs.has(option.id)" (change)="modifier(option.id)"
+      <input type="checkbox" role="switch" [checked]="actifs.has(option.id)" (change)="modifier(option.id)"
              [attr.aria-describedby]="'vb-info-' + option.id" [attr.aria-label]="option.nom">
       <span>{{ option.nom }}<small [id]="'vb-info-' + option.id">{{ option.detail }}</small></span>
     </label>
