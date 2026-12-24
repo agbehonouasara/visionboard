@@ -19,10 +19,14 @@ function fichierTableau(repertoire, email) {
   return join(repertoire, 'tableau-' + nom + '.json');
 }
 
+const polices = ['georgia', 'arial', 'manuscrite', 'signature', 'impact', 'courier', 'times', 'verdana'];
+
 function emplacementValide(photo) {
   return photo && (photo.url === undefined || (typeof photo.url === 'string'
       && /^data:image\/(jpeg|png|gif|webp|avif);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.url)))
     && (photo.type === undefined || (photo.url && ['texte', 'sticker', 'forme'].includes(photo.type)))
+    && (photo.police === undefined || polices.includes(photo.police))
+    && (photo.couleurTexte === undefined || (photo.type === 'texte' && typeof photo.couleurTexte === 'string' && /^#[a-f0-9]{6}$/i.test(photo.couleurTexte)))
     && typeof photo.nom === 'string' && photo.nom.length <= 512
     && Number.isFinite(photo.angle) && photo.angle >= 0 && photo.angle <= 360
     && (photo.taille === undefined || (Number.isFinite(photo.taille) && photo.taille >= 30 && photo.taille <= 200))
@@ -31,12 +35,13 @@ function emplacementValide(photo) {
     && [photo.x, photo.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100);
 }
 
-function motifsValides(motifs) {
+function motifsValides(motifs, theme) {
+  const collage = theme === 'dreamer';
   return Array.isArray(motifs) && motifs.length <= 40 &&
     motifs.every(m => emplacementValide(m) && !m.url && !m.type &&
       typeof m.cle === 'string' && /^[a-z0-9-]{1,32}$/.test(m.cle) &&
       typeof m.couleur === 'string' && /^#[a-f0-9]{6}$/i.test(m.couleur) &&
-      (m.texte === undefined || (typeof m.texte === 'string' && m.texte.length <= 60 && m.texte.split('\n').length <= 3))) &&
+      (m.texte === undefined || (typeof m.texte === 'string' && m.texte.length <= (collage ? 240 : 60) && m.texte.split('\n').length <= (collage ? 16 : 3)))) &&
     new Set(motifs.map(m => m.cle)).size === motifs.length;
 }
 
@@ -46,7 +51,7 @@ function resume(tableau) {
 }
 
 function emplacements(photos) {
-  return photos.map(({ nom, angle, x, y, url, taille, plan, caseId, type }) => ({ nom, angle, x, y, url, taille, plan, caseId, type }));
+  return photos.map(({ nom, angle, x, y, url, taille, plan, caseId, type, police, couleurTexte }) => ({ nom, angle, x, y, url, taille, plan, caseId, type, police, couleurTexte }));
 }
 
 export function lireTableaux(fichier, titre) {
@@ -196,7 +201,7 @@ export function creerServeur(repertoire = dossier, options = {}) {
         }
 
         const { id, titre, photos, miniature, theme, annee, decor, motifs } = corps;
-        if (motifs !== undefined && !motifsValides(motifs)) return envoyer(400);
+        if (motifs !== undefined && !motifsValides(motifs, theme)) return envoyer(400);
         if (decor !== undefined && (!emplacementValide(decor) || decor.url || (theme === 'souvenir' ? decor.nom.length > 120 : decor.nom))) return envoyer(400);
 
         if (annee !== undefined && (typeof annee !== 'string' || !/^[1-9][0-9]{3}$/.test(annee))) return envoyer(400);
@@ -210,8 +215,8 @@ export function creerServeur(repertoire = dossier, options = {}) {
 
         if (id == null && donnees.masques?.includes(theme)) return envoyer(403);
         const tableau = { id: id ?? aleatoire(), titre: titre.trim(), theme, annee, miniature, decor: decor && emplacements([decor])[0], photos: emplacements(photos) };
-        if (motifs) tableau.motifs = motifs.map(({ cle, nom, couleur, texte, x, y, angle, taille, plan }) =>
-          ({ cle, nom, couleur, texte, x, y, angle, taille, plan }));
+        if (motifs) tableau.motifs = motifs.map(({ cle, nom, couleur, texte, x, y, angle, taille, plan, police }) =>
+          ({ cle, nom, couleur, texte, x, y, angle, taille, plan, police }));
         const autres = tableaux.filter(t => t.id !== tableau.id);
         archiver(fichier, tableau, tableaux.find(t => t.id === tableau.id));
         ecrireTableaux(fichier, [tableau, ...autres]);

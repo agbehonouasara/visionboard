@@ -1,3 +1,4 @@
+import { famillePolice } from './polices';
 ﻿import { Photo } from './miniature';
 import type { Motif } from './decors';
 
@@ -9,7 +10,7 @@ export interface Etat {
 }
 
 // Chaque calque graphique garde un fond transparent.
-export function dessiner(type: 'texte' | 'sticker' | 'forme', valeur: string, couleur: string) {
+export function dessiner(type: 'texte' | 'sticker' | 'forme', valeur: string, couleur: string, police?: string) {
   const toile = document.createElement('canvas');
   toile.width = toile.height = 512;
   const dessin = toile.getContext('2d')!;
@@ -18,7 +19,7 @@ export function dessiner(type: 'texte' | 'sticker' | 'forme', valeur: string, co
   dessin.textBaseline = 'middle';
 
   if (type === 'texte') {
-    dessin.font = 'bold 76px Georgia';
+    dessin.font = 'bold 76px ' + (famillePolice(police) ?? 'Georgia, serif');
     const lignes: string[] = [];
     let ligne = '';
     for (const mot of valeur.split(/\s+/)) {

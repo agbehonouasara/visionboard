@@ -5,10 +5,11 @@ import { Accueil } from './accueil/accueil';
 import { Connexion } from './connexion/connexion';
 import { User } from './user/user';
 import { Admin } from './admin/admin';
+import { Accessibilite } from './accessibilite';
 
 @Component({
   selector: 'app-root',
-  imports: [Accueil, Connexion, User, Admin, Messagerie],
+  imports: [Accueil, Connexion, User, Admin, Messagerie, Accessibilite],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

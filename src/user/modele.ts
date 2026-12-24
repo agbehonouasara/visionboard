@@ -1,3 +1,4 @@
+import { famillePolice } from './polices';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { cadresBoite, hauteurBoite, repereBoite } from './boite';
 import { Photo } from './miniature';
@@ -12,10 +13,12 @@ export const themes = [
   { id: 'coeur', nom: 'Cœur de rêve', fond: '#f6e8df' },
   { id: 'chrome', nom: 'Collage argenté', fond: '#f6efe5' },
   { id: 'boite', nom: 'Boîte à trésors', fond: '#e5ddd1' },
+  { id: 'dreamer', nom: 'Little Dreamer', fond: '#faf5ec' },
   { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1' }
 ];
 
 export function hauteurModele(theme: string) {
+  if (theme === 'dreamer') return 1064;
   if (theme === 'chrome') return 1260;
   if (theme === 'boite') return hauteurBoite;
   return theme === 'souvenir' ? 400 : 900;
@@ -45,6 +48,23 @@ export function disposition(theme: string) {
     [223, 297, 303], [155, 119, 165, 146, 170], [164, 178, 170, 252]
   ]);
   if (theme === 'boite') return cadresBoite;
+  if (theme === 'dreamer') {
+    // Coins des photos du collage, dans les coordonnées de l’image de fond.
+    return [
+      [0,0,190,344], [190,0,413,180], [413,0,595,267], [595,0,727,267], [727,0,981,342],
+      [190,180,422,413], [0,344,215,614], [215,413,419,684], [422,267,670,538], [670,342,981,719],
+      [0,614,91,752], [91,614,230,750], [0,752,91,869], [91,750,230,869],
+      [230,684,418,869], [418,538,559,865], [559,538,675,866], [675,719,981,1105],
+      [0,869,235,1227], [235,869,409,1227], [409,865,678,1113], [409,1113,550,1227],
+      [550,1105,731,1370], [731,1105,981,1370],
+      [0,1227,159,1370], [159,1227,358,1370], [358,1227,456,1334], [456,1227,551,1334],
+      [0,1370,157,1604], [157,1370,265,1527], [265,1370,378,1527],
+      [157,1527,268,1604], [268,1527,378,1604], [378,1334,551,1604],
+      [551,1370,770,1604], [770,1370,981,1604]
+    ].map(([x,y,droite,bas]) => ({
+      x: x * 600 / 981, y: y * 1064 / 1604, largeur: (droite-x)*600/981, hauteur: (bas-y)*1064/1604, angle: 0
+    }));
+  }
   if (theme === 'souvenir') return [
     { x: 82, y: 82, largeur: 145, hauteur: 177, angle: 6 },
     { x: 400, y: 102, largeur: 104, hauteur: 119, angle: 8 },
@@ -101,6 +121,7 @@ export function cadrePour(base: ReturnType<typeof disposition>, id: number, haut
 })
 export class Modele {
   readonly Math = Math;
+  readonly famillePolice = famillePolice;
   readonly repereBoite = repereBoite;
   private static numero = 0;
   readonly prefixe = 'modele-' + Modele.numero++ + '-';
@@ -116,6 +137,25 @@ export class Modele {
     const longueur = cle === 'billet' ? 10 : cle === 'mantra' ? 12 : 16;
     return texte.match(new RegExp('.{1,' + longueur + '}(?:\\s|$)|.{1,' + longueur + '}', 'gu')) ?? [];
   }
+  lignesBoite(texte: string, manuscrit: boolean) {
+    const limite = manuscrit ? 6 : 16;
+    const lignes: string[] = [];
+    for (const mot of texte.trim().split(/\s+/u)) {
+      if (!mot) continue;
+      const i = lignes.length - 1;
+      if (i >= 0 && lignes[i].length + 1 + mot.length <= limite) {
+        lignes[i] += ' ' + mot;
+      } else {
+        const morceaux = Array.from(mot);
+        // Le SVG resserre un mot isolé. Ne fractionner que les mots très longs.
+        const maximum = manuscrit ? 11 : 21;
+        const taille = Math.ceil(morceaux.length / Math.ceil(morceaux.length / maximum));
+        while (morceaux.length) lignes.push(morceaux.splice(0, taille).join(''));
+      }
+    }
+    return lignes;
+  }
+
   @Input() theme = themes[0];
   @Input() annee = '';
   @Input() photos: Photo[] = [];
@@ -131,6 +171,7 @@ export class Modele {
   private geste?: { photo: Photo; x: number; y: number; gauche: number; haut: number; inverse: DOMMatrix };
   private deplace = false;
 
+  get fondDreamer() { return this.theme.id === 'dreamer' && (!this.motifs || this.motifs.some(m => m.cle === 'fond')); }
   get souvenir() { return this.theme.id === 'souvenir'; }
   get hauteur() { return hauteurModele(this.theme.id); }
   get lignes() {
@@ -149,11 +190,12 @@ export class Modele {
       : base.map((_, i) => i);
     const cadres = ids.map((id, index) => ({
       cle: 'case-' + index,
-      cadre: { ...cadrePour(base, id, this.hauteur), id, index,
+      cadre: { ...cadrePour(base, id, this.hauteur), id, index, modele: id < base.length,
         contour: this.theme.id === 'boite' && !this.photos[index]?.type ? cadresBoite[id]?.contour : undefined },
       niveau: this.photos[index]?.plan || (this.souvenir && id >= 4 ? 0.5 : -1)
     }));
     const ornements = dessins(this.theme.id, this.annee).flatMap(d => {
+      if (d.cle === 'fond') return [];
       const motif = this.motifs ? this.motifs.find(m => m.cle === d.cle) : creerMotif(d, this.hauteur);
       return motif ? [{ cle: d.cle, dessin: d, motif, niveau: motif.plan || d.niveau || 0 }] : [];
     });

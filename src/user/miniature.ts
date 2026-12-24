@@ -7,6 +7,8 @@ export interface Photo {
   taille?: number;
   plan?: number;
   caseId?: number;
+  police?: string;
+  couleurTexte?: string;
   type?: 'texte' | 'sticker' | 'forme';
 }
 

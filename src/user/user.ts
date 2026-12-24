@@ -1,3 +1,4 @@
+import { polices, famillePolice } from './polices';
 import { dessiner, Etat } from './outils';
 import { Autocollants } from './autocollants';
 import { Atelier } from './atelier';
@@ -80,6 +81,9 @@ export class User {
   }
   outil = '';
   couleur = '#790E25';
+  readonly polices = polices;
+  readonly famillePolice = famillePolice;
+  policeAjout = 'georgia';
   formes = ['●', '■', '▲', '♥', '★', '◆'];
   historique: Etat[] = [];
   position = 0;
@@ -93,7 +97,8 @@ export class User {
   ajouterElement(type: 'texte' | 'sticker' | 'forme', texte: string, image?: string) {
     if (!texte.trim()) return;
     const element: Photo = {
-      type, nom: texte.trim(), url: image ?? dessiner(type, texte.trim(), this.couleur),
+      type, nom: texte.trim(), url: image ?? dessiner(type, texte.trim(), this.couleur, this.policeAjout),
+      ...(type === 'texte' ? { police: this.policeAjout, couleurTexte: this.couleur } : {}),
       x: 35, y: 30, angle: 0
     };
     // Répartir les nouveaux autocollants pour ne pas masquer le précédent.
@@ -111,10 +116,20 @@ export class User {
     if (!image) this.outil = '';
   }
 
+  changerPolice(photo: Photo, police: string) {
+    photo.police = police || undefined;
+    if (photo.type === 'texte') {
+      photo.couleurTexte ??= this.couleur;
+      photo.url = dessiner('texte', photo.nom, photo.couleurTexte, photo.police);
+    }
+    this.modifier();
+  }
+
   modifierTexte(photo: Photo, texte: string) {
     if (!texte.trim()) return;
     photo.nom = texte.trim();
-    photo.url = dessiner('texte', photo.nom, this.couleur);
+    photo.couleurTexte ??= this.couleur;
+    photo.url = dessiner('texte', photo.nom, photo.couleurTexte, photo.police);
     this.modifier();
   }
 
@@ -231,6 +246,7 @@ export class User {
 
   motifs: Motif[] = [];
   dessinsTheme: Dessin[] = [];
+  get fondDreamer() { return this.motifs.find(m => m.cle === 'fond'); }
   get motifActif() { return this.motifs.find(m => m === this.selection); }
   get couleurModifiable() {
     const actif = this.motifActif;
@@ -265,12 +281,12 @@ export class User {
   restaurerMotif(dessin: Dessin) {
     const motif = creerMotif(dessin, this.hauteur);
     this.motifs.push(motif);
-    this.selectionnerMotif(motif);
+    if (motif.cle !== 'fond') this.selectionnerMotif(motif);
     this.modifier();
   }
 
   changerTexteMotif(motif: Motif, texte: string) {
-    motif.texte = texte.split('\n').slice(0, 3).join('\n');
+    motif.texte = texte.split('\n').slice(0, this.theme.id === 'dreamer' ? 16 : 3).join('\n');
     this.modifier('texte-' + motif.cle);
   }
 
@@ -336,7 +352,7 @@ export class User {
         this.theme = themes.find(t => t.id === contenu.theme) ?? themes[0];
         this.annee = contenu.annee ?? '';
         // Replacer les photos de la première boîte à cinq cases et réserver les deux médaillons.
-        if (this.theme.id === 'boite' && (motifs?.length || !photos.some(p => p.caseId === 6 && !p.type))) {
+        if (this.theme.id === 'boite' && (motifs?.some(m => m.cle === 'haut') || !photos.some(p => p.caseId === 6 && !p.type))) {
           motifs = [];
           for (const [i, photo] of photos.entries()) {
             photo.caseId ??= i;
@@ -364,6 +380,8 @@ export class User {
       }));
     }
     this.dessinsTheme = dessins(this.theme.id, this.annee);
+    // La boîte à sept cadres avait ses deux messages imprimés sur le fond.
+    if (this.theme.id === 'boite' && !motifs?.length) motifs = undefined;
     // Une liste absente correspond à un ancien tableau, une liste vide à un décor supprimé.
     this.motifs = motifs ?? this.dessinsTheme.map(d => creerMotif(d, this.hauteur));
     if (!motifs && this.theme.id === 'souvenir' && !this.decor.nom) this.decor.nom = noteSouvenir;
@@ -550,6 +568,7 @@ export class User {
     const motif = this.motifs.find(m => m === photo);
     if (motif) {
       const dessin = this.dessinsTheme.find(d => d.cle === motif.cle)!;
+      delete motif.police;
       Object.assign(motif, creerMotif(dessin, this.hauteur), { taille: 100, plan: 0 });
       this.modifier();
       return;

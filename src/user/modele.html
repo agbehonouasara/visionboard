@@ -1,5 +1,13 @@
 <svg [attr.viewBox]="'0 0 600 ' + hauteur" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
   <rect width="600" [attr.height]="hauteur" [attr.fill]="theme.fond"/>
+  @if (theme.id === 'dreamer') {
+    @if (fondDreamer) {
+      <image href="themes/dreamer.png" width="600" height="1064" preserveAspectRatio="none"/>
+    }
+    <defs>
+      <path [attr.id]="prefixe + 'onde'" d="M-193 3 Q-114 -52 0 0 T193 -3"/>
+    </defs>
+  }
   @if (theme.id === 'chrome') {
     <defs>
       <image [attr.id]="prefixe + 'objets'" href="themes/objets.png" width="1536" height="1024"/>
@@ -38,6 +46,7 @@
     @let c = couche.cadre;
     @let i = c.index;
     @let photo = photos[i];
+    @let exemple = fondDreamer && c.modele;
     @let position = transformation(photo, (photo ? photo.x*6 : c.x) + c.largeur/2, (photo ? photo.y*hauteur/100 : c.y) + c.hauteur/2, c.angle);
     @if (c.contour) {
       <clipPath [attr.id]="prefixe + 'cadre-' + i">
@@ -70,14 +79,14 @@
         @if (photo?.url) {
           <image [attr.href]="photo.url" [attr.data-index]="i"
                  [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="photo.type ? 'xMidYMid meet' : 'xMidYMid slice'"/>
-        } @else {
+        } @else if (!exemple) {
           @if (souvenir) {
             <circle r="16" [attr.stroke]="repere" fill="none"/>
           }
           <text [attr.fill]="repere" [attr.font-size]="souvenir ? 24 : 38" [attr.y]="souvenir ? 8 : 12">+</text>
         }
         <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-              fill="transparent" [attr.stroke]="photo?.type || (photo?.url && theme.id === 'chrome') ? 'none' : photo?.url ? theme.fond : repere"
+              fill="transparent" [attr.stroke]="exemple || photo?.type || (photo?.url && (theme.id === 'chrome' || theme.id === 'dreamer')) ? 'none' : photo?.url ? theme.fond : repere"
               [attr.stroke-opacity]="photo?.url ? 1 : 0.55" [attr.stroke-dasharray]="photo?.url ? null : '6 4'" stroke-width="2"/>
         @if (photo && selection === photo) {
           <rect data-edition="" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
@@ -88,14 +97,15 @@
   } @else {
     @let m = couche.motif;
     @let d = couche.dessin;
+    @let famille = famillePolice(m.police);
     <g [attr.transform]="groupe(m.cle)">
-    <g [attr.transform]="positionMotif(m, d)" [attr.fill]="m.couleur"
+    <g [attr.font-family]="m.cle === 'fiche' ? null : famille" [attr.transform]="positionMotif(m, d)" [attr.fill]="m.couleur"
        [class.motif]="interactif" [attr.role]="interactif ? 'button' : null"
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="m.nom"
        (pointerdown)="debut($event, m)" (pointermove)="glisser($event)" (pointerup)="fin()" (pointercancel)="fin()"
        (click)="choisirMotif.emit(m)" (keydown.enter)="choisirMotif.emit(m)"
        (keydown.space)="$event.preventDefault(); choisirMotif.emit(m)">
-      @if (interactif && m.cle !== 'ruban') {
+      @if (interactif && m.cle !== 'ruban' && m.cle !== 'wave') {
         <rect data-edition="" [attr.x]="-d.largeur/2" [attr.y]="-d.hauteur/2" [attr.width]="d.largeur"
               [attr.height]="d.hauteur" fill="transparent"/>
       }
@@ -105,7 +115,53 @@
           <use [attr.href]="'#' + prefixe + 'objets'"/>
         </svg>
       }
+      @if (theme.id === 'boite') {
+        @let manuscrit = m.cle === 'manuscrit';
+        @let lignesMot = lignesBoite(m.texte ?? '', manuscrit);
+        @let pas = Math.min(d.hauteur / (lignesMot.length || 1), manuscrit ? 18 : 13);
+        <g [attr.font-family]="famille ?? (manuscrit ? 'Segoe Print, Comic Sans MS, cursive' : 'Arial, sans-serif')"
+           [attr.font-weight]="manuscrit ? 'bold' : null" [attr.font-size]="pas * (manuscrit ? .76 : .88)">
+          @for (ligne of lignesMot; track $index) {
+            <text [attr.y]="($index - (lignesMot.length-1)/2 + .3)*pas"
+                  [attr.textLength]="ligne.length >= (manuscrit ? 6 : 15) ? d.largeur : null"
+                  lengthAdjust="spacingAndGlyphs">{{ ligne }}</text>
+          }
+        </g>
+      }
+      @if (theme.id === 'dreamer' && d.style) {
+        @let lignes = (m.texte ?? '').split('\n');
+        @let pas = Math.min(d.hauteur / lignes.length, (d.police ?? 14) * 1.15);
+        @let liste = m.cle === 'envies';
+        @let papier = d.style === 'machine';
+        @let ecriture = d.style === 'script';
+        @let relief = m.cle === 'style';
+        @if (d.support && m.texte) {
+          <rect [attr.x]="-d.largeur/2" [attr.y]="-d.hauteur/2" [attr.width]="d.largeur"
+                [attr.height]="d.hauteur" [attr.fill]="d.support" [attr.rx]="papier || m.cle === 'drama' || d.hauteur < 20 ? 1 : d.hauteur * .41"/>
+        }
+        <g [attr.font-family]="famille ?? (ecriture ? 'Segoe Print, Comic Sans MS, cursive' : papier ? 'Courier New, monospace' : d.style === 'simple' ? 'Arial, sans-serif' : 'Georgia, serif')"
+           [attr.font-style]="d.style === 'serif' ? 'italic' : null" font-weight="bold"
+           [attr.stroke]="relief ? '#fffdf7' : d.support ? 'none' : '#221910'"
+           [attr.stroke-width]="relief ? 9 : 2" [attr.stroke-opacity]="relief || m.cle === 'japan' ? 1 : .35"
+           stroke-linejoin="round" paint-order="stroke">
+          @for (ligne of lignes; track $index) {
+            @let taille = pas * (m.cle === 'delulu' && !$index ? .53 : .86);
+            @let largeur = d.largeur - (d.support ? 11 : 2);
+            <text [attr.x]="liste ? -d.largeur/2 : 0" [attr.text-anchor]="liste ? 'start' : 'middle'"
+                  [attr.y]="($index - (lignes.length-1)/2)*pas + taille*.33" [attr.font-size]="taille"
+                  [attr.textLength]="ligne.length * taille * .64 > largeur ? largeur : null"
+                  lengthAdjust="spacingAndGlyphs">{{ ligne }}</text>
+          }
+        </g>
+      }
       @switch (m.cle) {
+        @case ('wave') {
+          <use [attr.href]="'#' + prefixe + 'onde'" stroke="#eee5dd" stroke-width="76" stroke-linecap="round" fill="none"/>
+          <text [attr.font-family]="famille" font-size="40" dy="13">
+            <textPath [attr.href]="'#' + prefixe + 'onde'" startOffset="50%" [attr.textLength]="Math.min(411, (m.texte?.length || 1)*26)"
+                      lengthAdjust="spacingAndGlyphs">{{ m.texte }}</textPath>
+          </text>
+        }
         @case ('ballons') {
           @for (chiffre of millesime; track $index) {
             <g [attr.transform]="poses[$index]">
@@ -119,7 +175,7 @@
         @case ('ruban') {
           <use [attr.href]="'#' + prefixe + 'vague'" fill="none" stroke="#382818" stroke-width="58" opacity=".17" y="3"/>
           <use [attr.href]="'#' + prefixe + 'vague'" fill="none" [attr.stroke]="m.couleur" stroke-width="55"/>
-          <text font-family="Arial, sans-serif" font-weight="900" font-size="29" fill="#171614" dy="10" letter-spacing="3">
+          <text [attr.font-family]="famille ?? 'Arial, sans-serif'" font-weight="900" font-size="29" fill="#171614" dy="10" letter-spacing="3">
             <textPath [attr.href]="'#' + prefixe + 'vague'" startOffset="50%" textLength="960" lengthAdjust="spacingAndGlyphs">{{ m.texte }}</textPath>
           </text>
         }
@@ -158,7 +214,7 @@
             }
             @let notes = lignes;
             @for (ligne of notes; track $index) {
-              <text x="231" [attr.y]="196 + $index*20" font-size="12" font-style="italic"
+              <text [attr.font-family]="famille" x="231" [attr.y]="196 + $index*20" font-size="12" font-style="italic"
                     [attr.textLength]="ligne.length > 21 ? 154 : null" lengthAdjust="spacingAndGlyphs">{{ ligne }}</text>
             }
           </g>
@@ -203,7 +259,7 @@
         @case ('titre') {
           @let lignesTitre = (m.texte ?? '').split('\n');
           @for (ligne of lignesTitre; track $index) {
-            <text [attr.y]="20 + ($index - (lignesTitre.length-1)/2)*60" font-family="cursive" font-weight="bold" font-size="49"
+            <text [attr.y]="20 + ($index - (lignesTitre.length-1)/2)*60" [attr.font-family]="famille ?? 'cursive'" font-weight="bold" font-size="49"
                   [attr.textLength]="ligne.length > 6 ? 188 : null" lengthAdjust="spacingAndGlyphs">{{ ligne }}</text>
           }
         }
@@ -222,7 +278,7 @@
             @let lignesMot = lignesPapier(m.texte ?? '', m.cle);
             @let hauteurMot = m.cle === 'billet' ? 100 : d.hauteur - 18;
             @let pas = Math.min(hauteurMot / (lignesMot.length || 1), m.cle === 'mantra' ? 33 : m.cle === 'memo' ? 19 : 26);
-            <g [attr.font-family]="m.cle === 'billet' ? 'Arial, sans-serif' : 'Georgia, serif'"
+            <g [attr.font-family]="famille ?? (m.cle === 'billet' ? 'Arial, sans-serif' : 'Georgia, serif')"
                [attr.font-weight]="m.cle === 'billet' ? 'bold' : null" [attr.font-style]="m.cle === 'billet' ? null : 'italic'">
               @for (ligne of lignesMot; track $index) {
                 <text [attr.y]="($index - (lignesMot.length-1)/2 + 0.3)*pas"
@@ -236,9 +292,9 @@
             <text y="22" font-size="62">★</text>
           } @else if (m.cle.startsWith('coeur')) {
             <text y="22" font-size="63" stroke="#f2d8dd" stroke-width="2">♥</text>
-          } @else if (d.police) {
+          } @else if (d.police && !d.style) {
             <text [attr.y]="d.police/3" [attr.font-size]="d.police"
-                  [attr.font-family]="d.police === 8 ? 'monospace' : null"
+                  [attr.font-family]="famille ?? (d.police === 8 ? 'monospace' : null)"
                   [attr.font-style]="d.police === 8 || m.cle === 'annee' ? null : 'italic'"
                   [attr.letter-spacing]="d.police === 8 ? 2 : null"
                   [attr.textLength]="(m.texte?.length ?? 0) > (d.texte?.length ?? 0) ? d.largeur : null"

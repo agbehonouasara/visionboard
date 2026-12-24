@@ -186,6 +186,17 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
   background: #fffaf3;
   box-shadow: 0 4px 16px #3927211c;
 }
+.police {
+  display: block;
+  max-width: 100%;
+  border: 1px solid #dca3b1;
+  border-radius: 10px;
+  background: white;
+  color: #790e25;
+  padding: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
 .reglages label { font-size: 13px; font-weight: 600; }
 .reglages input { display: block; accent-color: #790E25; cursor: pointer; }
 @media (max-width: 620px) {

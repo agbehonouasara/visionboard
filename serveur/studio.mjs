@@ -23,7 +23,7 @@ export function archiver(fichier, tableau, precedent) {
   ecrire(chemin, [version(tableau), ...versions.slice(0, 4), ...autres]);
 }
 
-export const themes = ['mosaique', 'carnet', 'coeur', 'souvenir', 'chrome', 'boite'];
+export const themes = ['mosaique', 'carnet', 'coeur', 'souvenir', 'chrome', 'boite', 'dreamer'];
 const sujets = ['Question', 'Problème technique', 'Tableau perdu', 'Signalement'];
 
 export function studio(contexte, route, session, corps, envoyer) {

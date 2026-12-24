@@ -207,7 +207,15 @@
           }
           @if (outil === 'Texte') {
             <form class="outils" (submit)="$event.preventDefault(); ajouterElement('texte', texte.value)">
-              <input #texte type="text" required maxlength="80" placeholder="Mes rêves" aria-label="Texte à ajouter">
+              <label>Police
+                <select class="police" #choixPolice [style.font-family]="famillePolice(policeAjout)"
+                        (change)="policeAjout = choixPolice.value">
+                  @for (p of polices; track p.id) {
+                    <option [value]="p.id" [selected]="policeAjout === p.id" [style.font-family]="p.famille">{{ p.nom }}</option>
+                  }
+                </select>
+              </label>
+              <input [style.font-family]="famillePolice(policeAjout)" #texte type="text" required maxlength="80" placeholder="Mes rêves" aria-label="Texte à ajouter">
               <button>Ajouter le texte</button>
             </form>
           } @else if (outil === 'Stickers') {
@@ -243,16 +251,20 @@
             <details class="decorations">
               <summary>Décor du thème ({{ motifs.length }})</summary>
               <p>Sélectionne un élément pour le personnaliser ou le retirer.</p>
-              @if (motifs.length) {
+              @if (motifs.length && theme.id !== 'boite') {
                 <button (click)="retirerDecor()">Retirer tout le décor</button>
               }
               @if (motifsRetires.length > 1) {
                 <button (click)="restaurerDecor()">Restaurer les éléments retirés</button>
               }
               @for (motif of motifs; track motif.cle) {
+                @if (motif.cle === 'fond') {
+                  <button class="retour" (click)="retirerMotif(motif)">Retirer les photos d’exemple</button>
+                } @else {
                 <button class="retour" [attr.aria-pressed]="selection === motif" (click)="selectionnerMotif(motif)">
                   <span [style.background-color]="motif.couleur"></span>{{ motif.nom }}
                 </button>
+                }
               }
               @for (dessin of motifsRetires; track dessin.cle) {
                 <button (click)="restaurerMotif(dessin)">＋ Restaurer {{ dessin.nom }}</button>
@@ -265,7 +277,7 @@
               @if (ficheSouvenir) {
                 <button (click)="modifierNote()">Modifier la note</button>
               }
-              @if (theme.id === 'souvenir' ? ficheSouvenir : motifs.length) {
+              @if (theme.id !== 'boite' && (theme.id === 'souvenir' ? ficheSouvenir : motifs.length)) {
                 <button class="retour" (click)="selection = decor">{{ theme.id === 'souvenir' ? 'Déplacer la fiche et le tampon' : 'Modifier le décor entier' }}</button>
               }
               <button class="retour" (click)="ajouterCase()">＋ Ajouter une case</button>
@@ -295,6 +307,20 @@
     @if (selection; as photo) {
       <div class="outils reglages">
         @let actif = motifActif;
+        @if (actif?.texte !== undefined || actif?.cle === 'fiche' || photo.type === 'texte') {
+          <label>Police
+            <select class="police" #police [style.font-family]="famillePolice(photo.police)"
+                    (change)="changerPolice(photo, police.value)">
+              @if (actif) {
+                <option value="" [selected]="!photo.police">Police du thème</option>
+              }
+              @for (p of polices; track p.id) {
+                <option [value]="p.id" [selected]="(photo.police ?? (actif ? '' : 'georgia')) === p.id"
+                        [style.font-family]="p.famille">{{ p.nom }}</option>
+              }
+            </select>
+          </label>
+        }
         @if (actif) {
           <b>{{ actif.nom }}</b>
           @if (couleurModifiable) {
@@ -304,13 +330,18 @@
             </label>
           }
           @if (actif.texte !== undefined) {
-            @if (actif.cle === 'titre') {
+            @if (theme.id === 'dreamer' && actif.cle !== 'wave') {
+              <label>Texte · 16 lignes maximum
+                <textarea #messageMotif rows="4" cols="24" maxlength="240" [value]="actif.texte"
+                          (input)="changerTexteMotif(actif, messageMotif.value)"></textarea>
+              </label>
+            } @else if (actif.cle === 'titre') {
               <label>Titre · 3 lignes maximum
                 <textarea #titreMotif rows="3" cols="18" maxlength="60" [value]="actif.texte"
                           (input)="changerTexteMotif(actif, titreMotif.value)"></textarea>
               </label>
             } @else {
-              <label>Texte du décor
+              <label>{{ theme.id === 'boite' ? actif.nom : 'Texte du décor' }}
                 <input #texteMotif type="text" maxlength="60" [value]="actif.texte"
                        (input)="changerTexteMotif(actif, texteMotif.value)">
               </label>
@@ -324,7 +355,11 @@
           </label>
         }
         @if (photo.type === 'texte') {
-          <input type="text" #texteCalque aria-label="Texte du calque" maxlength="80" [value]="photo.nom">
+          <label>Couleur
+            <input #couleurCalque type="color" [value]="photo.couleurTexte ?? couleur"
+                   (input)="photo.couleurTexte = couleurCalque.value; modifierTexte(photo, photo.nom)">
+          </label>
+          <input [style.font-family]="famillePolice(photo.police)" type="text" #texteCalque aria-label="Texte du calque" maxlength="80" [value]="photo.nom">
           <button (click)="modifierTexte(photo, texteCalque.value)">Modifier le texte</button>
         }
         @if (!estDecor && !actif && !photo.type) {
@@ -344,7 +379,11 @@
         }
         <button class="retour" (click)="reinitialiser(photo)">Réinitialiser</button>
         @if (actif) {
-          <button class="retour" (click)="retirerMotif(actif)">Retirer du tableau</button>
+          @if (theme.id === 'boite') {
+            <button class="retour" (click)="changerTexteMotif(actif, '')">Effacer le texte</button>
+          } @else {
+            <button class="retour" (click)="retirerMotif(actif)">Retirer du tableau</button>
+          }
         } @else if (photo.type) {
           <button class="retour" (click)="supprimerCase(photo)">Supprimer le calque</button>
         } @else if (!estDecor && (photo.url || theme.id === 'libre')) {
@@ -355,8 +394,10 @@
         }
         <button (click)="selection = null">✓ Confirmer</button>
       </div>
+    } @else if (fondDreamer) {
+      <p class="aide">Clique sur une phrase pour la modifier ou sur une photo d’exemple pour la remplacer.</p>
     } @else if (theme.id === 'boite') {
-      <p class="aide">Clique dans un cadre ou un cœur pour ajouter une photo. Fais-la glisser pour ajuster le cadrage.</p>
+      <p class="aide">Clique sur un petit mot pour le modifier, ou dans un cadre ou un cœur pour ajouter une photo.</p>
     } @else if (ficheSouvenir) {
       <p class="aide">Clique sur « Note à moi-même » pour écrire ou sur un autocollant pour le modifier ou le retirer.</p>
     } @else if (photos.length) {

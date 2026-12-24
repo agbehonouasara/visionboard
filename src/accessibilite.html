@@ -1,0 +1,34 @@
+<button type="button" class="vb-eviter" (click)="allerAuContenu()">Aller au contenu principal</button>
+<button type="button" class="vb-acces" aria-haspopup="dialog" aria-controls="vb-options"
+        (click)="panneau.showModal()">
+  <svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64">
+    <path d="M32 6 Q43 -3 48 10 Q62 9 58 24 Q69 33 57 40 Q59 55 45 54 Q36 68 27 57 Q13 64 11 49 Q-3 45 6 32 Q-2 20 12 16 Q15 1 27 8 Z"
+          fill="#ffb5ce" stroke="#fffaf4" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="32" cy="32" r="21" fill="#750e29"/>
+    <circle cx="32" cy="21" r="4" fill="white"/>
+    <path d="M19 27 Q32 32 45 27 M32 30 V36 M25 45 L32 35 L39 45"
+          stroke="white" stroke-width="4.4" stroke-linecap="round" fill="none"/>
+    <path d="M51 0 L54 8 62 11 54 14 51 22 48 14 40 11 48 8Z" fill="#ffe38b" stroke="#750e29" stroke-width="1.5"/>
+  </svg>
+  Accessibilité <span aria-hidden="true">›</span>
+</button>
+<dialog id="vb-options" #panneau aria-labelledby="vb-titre">
+  <header>
+    <h2 id="vb-titre">Accessibilité</h2>
+    <button type="button" class="vb-fermer" aria-label="Fermer les réglages" autofocus (click)="panneau.close()">×</button>
+  </header>
+  <p>Adapte l’interface sans changer tes créations.</p>
+  @for (option of options; track option.id) {
+    <label>
+      <input type="checkbox" [checked]="actifs.has(option.id)" (change)="modifier(option.id)"
+             [attr.aria-describedby]="'vb-info-' + option.id" [attr.aria-label]="option.nom">
+      <span>{{ option.nom }}<small [id]="'vb-info-' + option.id">{{ option.detail }}</small></span>
+    </label>
+  }
+  <p class="vb-note">Dans l’éditeur, utilise les flèches du clavier pour déplacer un élément sélectionné.</p>
+  <p role="status">{{ erreur ? 'Stockage indisponible. Les réglages restent actifs sur cette page.' : annonce }}</p>
+  <footer>
+    <button type="button" (click)="modifier()">Réinitialiser</button>
+    <button type="button" (click)="panneau.close()">Terminé</button>
+  </footer>
+</dialog>

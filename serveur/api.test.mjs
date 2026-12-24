@@ -155,10 +155,11 @@ test('Comptes, persistance, sessions et droits', async t => {
   assert.equal(modifie.id, premier.id);
   assert.deepEqual(await requete('tableau'), { tableaux: [modifie, second] });
   const calques = ['texte', 'sticker', 'forme'].map(type => ({ ...photo, type }));
+  Object.assign(calques[0], { police: 'signature', couleurTexte: '#790e25' });
   const essai = await requete('tableau/enregistrer', { titre: 'Création', photos: calques });
   assert.equal(essai.nombre, 0);
   assert.deepEqual((await requete('tableau/ouvrir', { id: essai.id })).photos, calques);
-  for (const [theme, nombre] of [['libre', 0], ['mosaique', 22], ['carnet', 12], ['coeur', 20], ['souvenir', 5], ['chrome', 22], ['boite', 7]]) {
+  for (const [theme, nombre] of [['libre', 0], ['mosaique', 22], ['carnet', 12], ['coeur', 20], ['souvenir', 5], ['chrome', 22], ['boite', 7], ['dreamer', 36]]) {
     const photos = Array.from({ length: nombre }, () => ({ nom: '', angle: 0, x: 0, y: 0 }));
     const decor = { nom: theme === 'souvenir' ? 'Mon voyage à Rome' : '', angle: 17, taille: 125, x: 52, y: 47 };
     if (nombre) Object.assign(photos[0], { angle: 37, taille: 144, plan: 3, x: 15, y: 25 });
@@ -171,6 +172,12 @@ test('Comptes, persistance, sessions et droits', async t => {
     assert.equal(ouvert.annee, '2031');
     assert.deepEqual(ouvert.photos, photos);
     assert.deepEqual(ouvert.decor, decor);
+    if (theme === 'dreamer') {
+      const liste = { cle: 'envies', nom: 'Wish list', police: 'courier', couleur: '#ffffff', x: 89, y: 10, angle: 0,
+        texte: Array(13).fill('MORE MUSIC').join('\n') };
+      await requete('tableau/enregistrer', { ...modele, id: cree.id, motifs: [liste] });
+      assert.deepEqual((await requete('tableau/ouvrir', { id: cree.id })).motifs, [liste]);
+    }
     if (theme === 'carnet') {
       const motif = { cle: 'etoile0', nom: 'Étoile 1', couleur: '#97072c', x: 45, y: 30, angle: 12, taille: 75, plan: 1 };
       for (const motifs of [[motif], []]) {

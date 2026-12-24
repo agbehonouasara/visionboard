@@ -21,6 +21,8 @@ export interface Dessin {
   echelle?: number;
   niveau?: number;
   vignette?: string;
+  support?: string;
+  style?: 'script' | 'serif' | 'simple' | 'machine';
 }
 
 export function dessins(theme: string, annee: string): Dessin[] {
@@ -28,6 +30,49 @@ export function dessins(theme: string, annee: string): Dessin[] {
   function ajouter(cle: string, nom: string, x: number, y: number, largeur: number,
                    hauteur: number, couleur: string, options: Partial<Dessin> = {}) {
     liste.push({ cle, nom, x, y, largeur, hauteur, couleur, ...options });
+  }
+  if (theme === 'dreamer') {
+    ajouter('fond', 'Photos d’exemple', 300, 532, 600, 1064, '#ffffff');
+    ajouter('envies', 'Wish list', 535, 110, 117, 204, '#ffffff', {
+      style: 'simple', police: 12, texte: 'MORE SLEEP\nMORE MUSIC\nMORE TEA\nMORE BOOKS\nMORE SUNSETS\nMORE CREATING\nMORE LONG WALKS\nMORE LAUGHTER\nMORE HUGS\nMORE DREAMING\nMORE ROAD TRIPS\nMORE FUN\nMORE LOVE'
+    });
+    ajouter('instant', 'Small moments', 79, 134, 128, 32, '#ffffff',
+      { style: 'script', police: 10, texte: 'Everything will work out\nin the end.' });
+    ajouter('kid', 'On your own', 136, 176, 176, 62, '#30231d',
+      { style: 'serif', support: '#fff7e7', police: 23, rotation: 2, texte: 'You’re On\nYour Own, Kid' });
+    ajouter('room', 'Your room', 415, 78, 91, 87, '#ffffff',
+      { style: 'script', police: 15, rotation: -12, texte: 'Your room\nis your\nown world' });
+    ajouter('style', 'Style', 381, 178, 138, 88, '#607f74',
+      { style: 'script', police: 24, rotation: -4, texte: 'we never go\nout of\nSTYLE' });
+    ajouter('japan', 'Japan', 74, 286, 128, 34, '#ffffff',
+      { style: 'simple', police: 13, texte: 'One day I’ll be in\nJapan 🇯🇵' });
+    ajouter('wave', 'You can and you will', 333, 361, 464, 128, '#211914', { texte: 'YOU CAN AND YOU WILL' });
+    ajouter('delulu', 'Dreams', 474, 529, 135, 68, '#5364a1',
+      { style: 'simple', support: '#f6f4ff', police: 20, texte: 'MAY ALL OF YOUR\nDELULU\nCOME TRULULU' });
+    ajouter('home', 'Home', 161, 600, 164, 44, '#332217',
+      { style: 'serif', support: '#dfbd91', police: 18, texte: 'you are your home.' });
+    ajouter('kind', 'Kindness', 500, 741, 134, 76, '#30271c',
+      { style: 'machine', support: '#deca9e', police: 11, rotation: -2, texte: 'Never be so kind\nYou forget to be clever.\nNever be so clever\nYou forget to be kind.' });
+    ajouter('dream', 'Dream on', 76, 770, 142, 35, '#44382c',
+      { style: 'machine', support: '#fff7e5', police: 29, rotation: 4, texte: 'dream on' });
+    ajouter('little', 'Little dreamer', 118, 816, 215, 34, '#453a2c',
+      { style: 'machine', support: '#fff7e5', police: 25, rotation: -1, texte: 'little dreamer' });
+    ajouter('lecture', 'Lecture', 250, 820, 61, 19, '#261d1b',
+      { style: 'simple', support: '#fffaf3', police: 7, texte: 'Me in a 3-hour\nlecture' });
+    ajouter('series', 'Watching', 310, 820, 60, 19, '#261d1b',
+      { style: 'simple', support: '#fffaf3', police: 7, texte: 'Me binge-watching\n40+ episodes' });
+    ajouter('alone', 'Alone time', 168, 887, 108, 19, '#ffffff',
+      { style: 'serif', police: 11, texte: 'alone but not lonely' });
+    ajouter('drama', 'K-dramas', 169, 924, 142, 32, '#ffffff',
+      { style: 'simple', support: '#423b37', police: 12, texte: 'When people say\nK-dramas are boring:' });
+    ajouter('hope', 'Hope', 461, 917, 251, 72, '#3c2a22',
+      { style: 'script', support: '#eee1cf', police: 22, rotation: -3, texte: 'To live for the hope\nof it all' });
+  }
+  if (theme === 'boite') {
+    ajouter('encouragement', 'Mot du haut', 221, 178, 100, 54, '#595653',
+      { texte: 'so proud of you!!! keep going!!! YAAAAYYYY' });
+    ajouter('manuscrit', 'Mot manuscrit', 158, 522, 49, 134, '#292324',
+      { texte: 'Take time to do what makes your soul happy.', rotation: -6 });
   }
   if (theme === 'chrome') {
     ajouter('ruban', 'Ruban ondulé', 300, 385, 600, 510, '#fffcf0',
