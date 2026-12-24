@@ -150,7 +150,7 @@
             </button>
           } @empty { <p>Les images partagées par l’administration apparaîtront ici.</p> }
         </div>
-        <dialog #apercu><button (click)="apercu.close()">Fermer</button><img #vueMedia alt=""></dialog>
+        <dialog #apercu aria-label="Aperçu de l’image"><button (click)="apercu.close()">Fermer</button><img #vueMedia alt=""></dialog>
       </section>
     </section>
   } @else {
@@ -404,11 +404,12 @@
       <p class="aide">{{ theme.id === 'libre' ? 'Sélectionne une photo pour la tourner ou la retirer.' : 'Déplace les cases et les décorations. Clique sur un élément pour le modifier ou le retirer.' }}</p>
     }
 
+    <span role="status" class="vb-lecteur">{{ annoncePosition }}</span>
     <section #zone [class.paysage]="theme.id === 'souvenir'" [class.tableau]="theme.id === 'libre'" [class.portrait]="theme.id !== 'libre'" aria-label="Tableau de photos">
       @if (theme.id !== 'libre') {
         <app-modele [theme]="theme" [annee]="annee" [photos]="photos" [selection]="selection"
                     [decor]="decor" [motifs]="motifs" (choisirMotif)="selectionnerMotif($event)"
-                    (modifierNote)="modifierNote()" (changement)="terminerDeplacement($event)" [interactif]="true" (choisir)="choisirCase($event, casePhoto)"></app-modele>
+                    (fleche)="deplacerClavier($event.touche, $event.element)" (modifierNote)="modifierNote()" (changement)="terminerDeplacement($event)" [interactif]="true" (choisir)="choisirCase($event, casePhoto)"></app-modele>
       } @else {
       <span class="millesime">{{ annee }}</span>
       @for (photo of photos; track photo) {
@@ -417,7 +418,7 @@
                  [style.z-index]="photo.plan ?? 0" [style.--taille]="(photo.taille ?? 100) / 100"
                  [style.left.%]="photo.x" [style.top.%]="photo.y"
                  [style.translate]="-photo.x + '% ' + -photo.y + '%'">
-          <button class="photo" (click)="selection = photo" [attr.aria-pressed]="selection === photo">
+          <button class="photo" (keydown)="deplacerClavier($event, photo)" (click)="selection = photo" [attr.aria-pressed]="selection === photo">
             @if (photo.url) {
               <img [src]="photo.url" [alt]="photo.nom" draggable="false" [style.rotate.deg]="photo.angle">
             } @else {

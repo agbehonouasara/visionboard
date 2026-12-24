@@ -167,6 +167,7 @@ export class Modele {
   @Input() decor!: Photo;
   @Input() motifs?: Motif[];
   @Output() choisirMotif = new EventEmitter<Motif>();
+  @Output() fleche = new EventEmitter<{ touche: KeyboardEvent; element: Photo }>();
   @Output() changement = new EventEmitter<Photo>();
   private geste?: { photo: Photo; x: number; y: number; gauche: number; haut: number; inverse: DOMMatrix };
   private deplace = false;

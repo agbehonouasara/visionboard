@@ -588,6 +588,26 @@ export class User {
     this.modifier();
   }
 
+  annoncePosition = '';
+
+  deplacerClavier(touche: KeyboardEvent, element: Photo) {
+    if (touche.altKey || touche.ctrlKey || touche.metaKey || touche.defaultPrevented) return;
+    if (this.cadreFixe(element) && !element.url) return;
+    const pas = touche.shiftKey ? 5 : 1;
+    const dx = touche.key === 'ArrowLeft' ? -pas : touche.key === 'ArrowRight' ? pas : 0;
+    const dy = touche.key === 'ArrowUp' ? -pas : touche.key === 'ArrowDown' ? pas : 0;
+    if (!dx && !dy) return;
+    touche.preventDefault();
+    const cadre = element.caseId === undefined ? null
+      : cadrePour(disposition(this.theme.id), element.caseId, this.hauteur);
+    element.x = Math.min(100 - (cadre?.largeur ?? 0) / 6, Math.max(0, element.x + dx));
+    element.y = Math.min(100 - (cadre?.hauteur ?? 0) * 100 / this.hauteur, Math.max(0, element.y + dy));
+    this.selection = element;
+    this.annoncePosition = (element.nom || 'Case') + ' à ' + Math.round(element.x) + ' % de la gauche et '
+      + Math.round(element.y) + ' % du haut.';
+    this.modifier('position-' + (this.motifActif?.cle ?? this.photos.indexOf(element)));
+  }
+
   deplacer(photo: Photo, evenement: CdkDragEnd) {
     const carte = evenement.source.getRootElement();
     const tableau = carte.parentElement!;

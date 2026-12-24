@@ -58,6 +58,7 @@
        (pointerup)="fin()" (pointercancel)="fin()"
        [class.case]="interactif" [attr.role]="interactif ? 'button' : null"
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="photo?.nom || 'Ajouter une photo dans la case ' + (i+1)"
+       (keydown)="interactif && fleche.emit({ touche: $event, element: photo })"
        (click)="clic(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
       @if (c.contour) {
         @if (photo?.url) {
@@ -103,6 +104,7 @@
        [class.motif]="interactif" [attr.role]="interactif ? 'button' : null"
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="m.nom"
        (pointerdown)="debut($event, m)" (pointermove)="glisser($event)" (pointerup)="fin()" (pointercancel)="fin()"
+       (keydown)="interactif && fleche.emit({ touche: $event, element: m })"
        (click)="choisirMotif.emit(m)" (keydown.enter)="choisirMotif.emit(m)"
        (keydown.space)="$event.preventDefault(); choisirMotif.emit(m)">
       @if (interactif && m.cle !== 'ruban' && m.cle !== 'wave') {
