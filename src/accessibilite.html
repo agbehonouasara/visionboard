@@ -1,6 +1,6 @@
 <button type="button" class="vb-eviter" (click)="allerAuContenu()">Aller au contenu principal</button>
 <button type="button" class="vb-acces" aria-haspopup="dialog" aria-controls="vb-options"
-        (click)="panneau.showModal()">
+        aria-label="Accessibilité" title="Accessibilité" (click)="panneau.showModal()">
   <svg aria-hidden="true" width="56" height="56" viewBox="130 141 310 310">
     <path fill="#603b18" stroke="white" stroke-width="20" paint-order="stroke" stroke-linejoin="round"
           d="M255 154 H303 L338 169 Q371 183 383 219 L391 235 L392 275
@@ -14,7 +14,7 @@
              Q216 258 222 284 C225 298 209 299 203 282 Q196 251 212 228 Z
              M210 301 C215 292 230 303 226 312 C220 321 205 310 210 301 Z"/>
   </svg>
-  Accessibilité <span aria-hidden="true">›</span>
+  Access. <span aria-hidden="true">›</span>
 </button>
 <dialog id="vb-options" #panneau aria-labelledby="vb-titre">
   <header>
