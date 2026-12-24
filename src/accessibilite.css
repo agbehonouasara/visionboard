@@ -174,7 +174,7 @@ html.vb-mouvement *, html.vb-mouvement *::before, html.vb-mouvement *::after {
 @media (max-width: 760px), (max-height: 600px) {
   app-root .reglages { position: static !important; }
   html.vb-agrandir app-root .modeles { grid-template-columns: minmax(0, 1fr); }
-  html.vb-agrandir app-root .modeles .paysage { grid-column: auto; }
+  html.vb-agrandir app-root .modeles button { grid-column: auto; width: 100%; }
   app-accessibilite:has(~ app-connexion) {
     display: flex;
     justify-content: flex-end;

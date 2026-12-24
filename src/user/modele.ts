@@ -24,6 +24,22 @@ export function hauteurModele(theme: string) {
   return theme === 'souvenir' ? 400 : 900;
 }
 
+// Numéros des photos sur la planche de 5 × 5, dans l’ordre des cases du thème.
+const exemples: Record<string, number[]> = {
+  libre: [11, 4],
+  mosaique: [18, 5, 2, 0, 7, 1, 16, 13, 14, 6, 8, 24, 23, 9, 17, 4, 3, 10, 12, 21, 20, 15],
+  carnet: [17, 6, 5, 4, 7, 18, 21, 24, 16, 11, 13, 14],
+  coeur: [1, 19, 3, 8, 23, 22, 15, 16, 2, 6, 0, 12, 9, 10, 13, 24, 21, 4, 14, 11],
+  chrome: [2, 4, 9, 20, 0, 8, 3, 16, 18, 11, 5, 13, 24, 14, 22, 7, 19, 1, 15, 10, 21, 23],
+  boite: [15, 0, 13, 2, 24, 3, 1],
+  souvenir: [11, 7, 21, 10, 14]
+};
+
+function fenetreExemple(numero: number) {
+  // Retirer quelques pixels sur les bords pour éviter les images voisines.
+  return [numero % 5 * 251 + 4, Math.floor(numero / 5) * 251 + 4, 241, 241].join(' ');
+}
+
 export type Theme = typeof themes[number];
 
 // Chaque ligne indique la hauteur, puis les largeurs des cases sur 600 unités.
@@ -172,7 +188,7 @@ export class Modele {
   private geste?: { photo: Photo; x: number; y: number; gauche: number; haut: number; inverse: DOMMatrix };
   private deplace = false;
 
-  get fondDreamer() { return this.theme.id === 'dreamer' && (!this.motifs || this.motifs.some(m => m.cle === 'fond')); }
+  get avecExemples() { return !this.motifs || this.motifs.some(m => m.cle === 'fond'); }
   get souvenir() { return this.theme.id === 'souvenir'; }
   get hauteur() { return hauteurModele(this.theme.id); }
   get lignes() {
@@ -184,7 +200,11 @@ export class Modele {
   }
 
   get couches() {
-    const base = disposition(this.theme.id);
+    const base = this.theme.id === 'libre' && !this.interactif ? [
+      { x: 75, y: 122, largeur: 226, hauteur: 254, angle: -9 },
+      { x: 300, y: 470, largeur: 213, hauteur: 270, angle: 10 }
+    ] : disposition(this.theme.id);
+    const planche = this.avecExemples ? exemples[this.theme.id] : undefined;
     // Le numéro de case reste stable même si une autre case est supprimée.
     const ids = this.interactif
       ? this.photos.map((p, i) => p.caseId ?? i)
@@ -192,6 +212,7 @@ export class Modele {
     const cadres = ids.map((id, index) => ({
       cle: 'case-' + index,
       cadre: { ...cadrePour(base, id, this.hauteur), id, index, modele: id < base.length,
+        exemple: planche?.[id] !== undefined && !this.photos[index]?.url ? fenetreExemple(planche[id]) : undefined,
         contour: this.theme.id === 'boite' && !this.photos[index]?.type ? cadresBoite[id]?.contour : undefined },
       niveau: this.photos[index]?.plan || (this.souvenir && id >= 4 ? 0.5 : -1)
     }));

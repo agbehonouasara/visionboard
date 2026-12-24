@@ -69,7 +69,7 @@
         @for (modele of themes; track modele.id) {
           <button type="button" [class.paysage]="modele.id === 'souvenir'" [class.vertical]="modele.id === 'chrome'" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
             <app-modele aria-hidden="true" [theme]="modele" [annee]="anneeChoisie || '••••'"></app-modele>
-            {{ modele.nom }}
+            <span>{{ modele.nom }}</span>
           </button>
         }
       </div>
@@ -394,8 +394,8 @@
         }
         <button (click)="selection = null">✓ Confirmer</button>
       </div>
-    } @else if (fondDreamer) {
-      <p class="aide">Clique sur une phrase pour la modifier ou sur une photo d’exemple pour la remplacer.</p>
+    } @else if (photosExemples) {
+      <p class="aide">Clique sur une photo d’exemple pour la remplacer. Pour toutes les retirer, ouvre « Décor du thème ».</p>
     } @else if (theme.id === 'boite') {
       <p class="aide">Clique sur un petit mot pour le modifier, ou dans un cadre ou un cœur pour ajouter une photo.</p>
     } @else if (ficheSouvenir) {

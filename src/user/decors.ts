@@ -31,8 +31,10 @@ export function dessins(theme: string, annee: string): Dessin[] {
                    hauteur: number, couleur: string, options: Partial<Dessin> = {}) {
     liste.push({ cle, nom, x, y, largeur, hauteur, couleur, ...options });
   }
+  if (theme !== 'libre') {
+    ajouter('fond', 'Photos d’exemple', 0, 0, 0, 0, '#ffffff');
+  }
   if (theme === 'dreamer') {
-    ajouter('fond', 'Photos d’exemple', 300, 532, 600, 1064, '#ffffff');
     ajouter('envies', 'Wish list', 535, 110, 117, 204, '#ffffff', {
       style: 'simple', police: 12, texte: 'MORE SLEEP\nMORE MUSIC\nMORE TEA\nMORE BOOKS\nMORE SUNSETS\nMORE CREATING\nMORE LONG WALKS\nMORE LAUGHTER\nMORE HUGS\nMORE DREAMING\nMORE ROAD TRIPS\nMORE FUN\nMORE LOVE'
     });

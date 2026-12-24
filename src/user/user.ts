@@ -246,7 +246,7 @@ export class User {
 
   motifs: Motif[] = [];
   dessinsTheme: Dessin[] = [];
-  get fondDreamer() { return this.motifs.find(m => m.cle === 'fond'); }
+  get photosExemples() { return this.motifs.find(m => m.cle === 'fond'); }
   get motifActif() { return this.motifs.find(m => m === this.selection); }
   get couleurModifiable() {
     const actif = this.motifActif;
@@ -383,7 +383,9 @@ export class User {
     // La boîte à sept cadres avait ses deux messages imprimés sur le fond.
     if (this.theme.id === 'boite' && !motifs?.length) motifs = undefined;
     // Une liste absente correspond à un ancien tableau, une liste vide à un décor supprimé.
-    this.motifs = motifs ?? this.dessinsTheme.map(d => creerMotif(d, this.hauteur));
+    this.motifs = motifs ?? this.dessinsTheme
+      .filter(d => !tableau || d.cle !== 'fond' || this.theme.id === 'dreamer')
+      .map(d => creerMotif(d, this.hauteur));
     if (!motifs && this.theme.id === 'souvenir' && !this.decor.nom) this.decor.nom = noteSouvenir;
     this.voirMedias = false;
     this.creation = false;

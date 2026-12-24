@@ -1,11 +1,16 @@
 <svg [attr.viewBox]="'0 0 600 ' + hauteur" xmlns="http://www.w3.org/2000/svg" text-anchor="middle" font-family="Georgia, serif">
   <rect width="600" [attr.height]="hauteur" [attr.fill]="theme.fond"/>
   @if (theme.id === 'dreamer') {
-    @if (fondDreamer) {
+    @if (avecExemples) {
       <image href="themes/dreamer.png" width="600" height="1064" preserveAspectRatio="none"/>
     }
     <defs>
       <path [attr.id]="prefixe + 'onde'" d="M-193 3 Q-114 -52 0 0 T193 -3"/>
+    </defs>
+  }
+  @if (avecExemples && theme.id !== 'dreamer') {
+    <defs>
+      <image [attr.id]="prefixe + 'exemples'" href="themes/exemples.png" width="1254" height="1254"/>
     </defs>
   }
   @if (theme.id === 'chrome') {
@@ -23,8 +28,6 @@
     </g>
   }
   @if (theme.id === 'libre' && !interactif) {
-    <rect x="75" y="122" width="226" height="254" fill="none" stroke="#777" stroke-width="2" transform="rotate(-9 188 249)"/>
-    <rect x="300" y="440" width="213" height="270" fill="none" stroke="#777" stroke-width="2" transform="rotate(10 406 575)"/>
     <text x="300" y="445" fill="#790E25" font-size="84" font-style="italic">{{ annee }}</text>
   }
   @if (souvenir) {
@@ -46,7 +49,7 @@
     @let c = couche.cadre;
     @let i = c.index;
     @let photo = photos[i];
-    @let exemple = fondDreamer && c.modele;
+    @let exemple = avecExemples && c.modele;
     @let position = transformation(photo, (photo ? photo.x*6 : c.x) + c.largeur/2, (photo ? photo.y*hauteur/100 : c.y) + c.hauteur/2, c.angle);
     @if (c.contour) {
       <clipPath [attr.id]="prefixe + 'cadre-' + i">
@@ -60,6 +63,20 @@
        [attr.tabindex]="interactif ? 0 : null" [attr.aria-label]="photo?.nom || 'Ajouter une photo dans la case ' + (i+1)"
        (keydown)="interactif && fleche.emit({ touche: $event, element: photo })"
        (click)="clic(i)" (keydown.enter)="choisir.emit(i)" (keydown.space)="$event.preventDefault(); choisir.emit(i)">
+      @if (souvenir && (photo?.url || c.exemple) && !photo?.type) {
+        <rect [attr.x]="-c.largeur/2-4" [attr.y]="-c.hauteur/2-2" [attr.width]="c.largeur+13" [attr.height]="c.hauteur+24" fill="#38241d" opacity=".23"/>
+        <rect [attr.x]="-c.largeur/2-6" [attr.y]="-c.hauteur/2-6" [attr.width]="c.largeur+12" [attr.height]="c.hauteur+24" fill="#fffaf0"/>
+      }
+      @if (c.exemple) {
+        <g [attr.clip-path]="c.contour ? 'url(#' + prefixe + 'cadre-' + i + ')' : null">
+          <g [attr.transform]="c.contour ? position : null">
+            <svg [attr.viewBox]="c.exemple" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2"
+                 [attr.width]="c.largeur" [attr.height]="c.hauteur" preserveAspectRatio="xMidYMid slice" overflow="hidden">
+              <use [attr.href]="'#' + prefixe + 'exemples'"/>
+            </svg>
+          </g>
+        </g>
+      }
       @if (c.contour) {
         @if (photo?.url) {
           <g [attr.clip-path]="'url(#' + prefixe + 'cadre-' + i + ')'">
@@ -73,10 +90,6 @@
                 fill="transparent" [attr.stroke]="selection === photo ? '#ffda61' : 'none'" stroke-width="6"/>
         }
       } @else {
-        @if (souvenir && photo?.url && !photo?.type) {
-          <rect [attr.x]="-c.largeur/2-4" [attr.y]="-c.hauteur/2-2" [attr.width]="c.largeur+13" [attr.height]="c.hauteur+24" fill="#38241d" opacity=".23"/>
-          <rect [attr.x]="-c.largeur/2-6" [attr.y]="-c.hauteur/2-6" [attr.width]="c.largeur+12" [attr.height]="c.hauteur+24" fill="#fffaf0"/>
-        }
         @if (photo?.url) {
           <image [attr.href]="photo.url" [attr.data-index]="i"
                  [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="photo.type ? 'xMidYMid meet' : 'xMidYMid slice'"/>

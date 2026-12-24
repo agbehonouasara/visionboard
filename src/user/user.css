@@ -166,16 +166,26 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
   width: 145px;
 }
 .creation h2 { font: 28px Georgia, serif; color: #790E25; }
-.modeles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
-.modeles button { color: #790E25; background: white; border-radius: 16px; padding: 10px 10px 16px; }
-.modeles app-modele { margin-bottom: 12px; border-radius: 9px; overflow: hidden; }
-.modeles button[aria-pressed="true"] { outline: 3px solid #790E25; background: #F2D8DD; }
+.modeles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px; }
+.modeles button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--vin);
+  background: #f9dbe2;
+  border-radius: 5px;
+  padding: 10px 10px 16px;
+  min-width: 0;
+  box-shadow: 0 3px 7px #47122536;
+}
+.modeles button span { margin-top: auto; }
+.modeles app-modele { margin: auto auto 12px; border-radius: 9px; overflow: hidden; }
+.modeles button[aria-pressed="true"] { outline: 3px solid var(--vin); background: var(--rose); }
 .modeles button:hover { box-shadow: 0 6px 18px #39272122; }
 .portrait { max-width: 610px; margin: auto; box-shadow: 0 8px 24px #39272126; }
 .millesime { position: absolute; top: 8px; left: 16px; font: italic 28px Georgia, serif; color: #790E25; z-index: 2147483647; pointer-events: none; }
-@media (max-width: 720px) {
-  .modeles { grid-template-columns: repeat(2, 1fr); }
-}
+
 
 .reglages {
   position: sticky;
@@ -343,8 +353,8 @@ dialog img { width: min(72vw, 520px); max-height: 65vh; }
 .calques button { white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 article.graphique, .graphique .photo { background: transparent; box-shadow: none; }
 
-.modeles .paysage { grid-column: span 2; width: min(100%, 520px); justify-self: center; }
-.modeles .vertical app-modele { width: 71.43%; margin-inline: auto; }
+.modeles .paysage { grid-column: span 2; }
+.modeles .vertical app-modele { width: 84.44%; }
 .portrait.paysage { max-width: 1030px; }
 .reglages textarea { display: block; max-width: 100%; font: 15px Georgia, serif; padding: 8px; border: 1px solid #dca3b1; border-radius: 8px; }
 
@@ -476,8 +486,6 @@ article.graphique, .graphique .photo { background: transparent; box-shadow: none
 .profil .bloc { margin-block: 32px; }
 .profil .bloc::before { left: auto; right: 6%; width: 92px; height: 24px; }
 .creation { padding: 36px 3%; }
-.modeles button { border-radius: 3px; box-shadow: 0 3px 7px #47122536; }
-.modeles button[aria-pressed=true] { background: var(--rose); }
 .edition { background: #fff5ec; }
 .edition > header { background: var(--rose); padding: 14px; border-bottom: 2px solid var(--vin); }
 .edition .nom { max-width: 100%; box-sizing: border-box; }
@@ -494,6 +502,11 @@ article.graphique, .graphique .photo { background: transparent; box-shadow: none
   .pages { grid-template-columns: minmax(0, 1fr); }
   .suivi i { right: 8px; }
   .modeles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modeles button:where(:nth-child(odd):has(+ .paysage:last-child)) {
+    grid-column: 1 / -1;
+    width: calc(50% - 8px);
+    justify-self: center;
+  }
 }
 @media (max-width: 620px) {
   .navigation button { font-size: 12px; padding: 8px 6px; }
