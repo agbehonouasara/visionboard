@@ -8,7 +8,11 @@
     </defs>
   }
   @if (theme.id === 'boite') {
-    <image href="themes/boite.png" width="1137" height="1383" [attr.transform]="repereBoite"/>
+    <g [attr.transform]="repereBoite">
+      <image href="themes/boite.png" width="1137" height="1383"/>
+      <text x="569" y="710" fill="#fffdf8" font-family="Arial Rounded MT Bold, Arial, sans-serif"
+            font-size="52" font-weight="bold" letter-spacing="10">{{ annee }}</text>
+    </g>
   }
   @if (theme.id === 'libre' && !interactif) {
     <rect x="75" y="122" width="226" height="254" fill="none" stroke="#777" stroke-width="2" transform="rotate(-9 188 249)"/>
