@@ -1,0 +1,127 @@
+:host {
+  --encre: #4a101d;
+  --rouge: #86162e;
+  --lait: #fff8e9;
+  --bleu: #c1d9e8;
+  --peche: #ffc8ce;
+  display: block;
+  color: var(--encre);
+  font: 15px/1.45 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+header {
+  background: repeating-linear-gradient(90deg, var(--bleu) 0 23px, #eaf0e9 23px 46px);
+  border-bottom: 10px solid var(--peche);
+  box-shadow: 0 4px var(--rouge);
+}
+.couverture, .journal { width: min(1120px, 91%); margin: auto; }
+.couverture { display: flex; justify-content: space-between; align-items: center; padding: 32px 0 38px; gap: 20px; }
+.edition, .entete span, .etiquette {
+  display: inline-block; font: bold 12px 'Courier New', monospace; text-transform: uppercase;
+  letter-spacing: .08em; background: var(--peche); padding: 6px 12px;
+}
+h1, h2, p { margin: 0; }
+h1 { font: 500 clamp(54px, 6.7vw, 92px)/1 Georgia, serif; letter-spacing: -.075em; margin: 10px 0 25px; }
+h1 em { font-weight: normal; color: var(--rouge); }
+h2 { font: 500 clamp(24px, 2.2vw, 32px)/1.15 Georgia, serif; letter-spacing: -.04em; }
+.commandes, .entete, .mois, .filtres, form, .objectif {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+button, select, input { color: inherit; font: inherit; }
+button, select { border: 0; background: none; font-weight: 650; font-size: 14px; cursor: pointer; }
+button { min-height: 36px; border-radius: 30px; padding: 7px 13px; }
+.principal { padding: 12px 21px; background: var(--rouge); color: var(--lait); }
+.commandes .principal { box-shadow: 0 3px var(--encre); }
+.commandes label { background: var(--lait); padding: 10px 15px; border-radius: 30px; font-size: 14px; }
+button:hover:not(:disabled) { background: var(--encre); color: white; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #21549a; outline-offset: 3px; }
+.souvenirs { width: 310px; position: relative; margin-right: 4%; height: 190px; }
+.souvenirs div {
+  position: absolute; width: 49%; height: 96%; padding: 8px 8px 25px; background: var(--lait);
+  box-shadow: 2px 6px 12px #40112345;
+}
+.souvenirs div::before { content: ''; display: block; height: 100%; }
+.instant { top: 5%; left: 3%; rotate: -10deg; }
+.instant::before { background: url('../themes/nocturne.jpg') 43% 99% / 768% auto; }
+.portrait { right: 3%; rotate: 8deg; }
+.portrait::before { background: url('../themes/myyear.jpg') 100% 63% / 585% auto; }
+.ruban, .mot i { position: absolute; background: url('../autocollants/68.jpg') no-repeat; mix-blend-mode: multiply; }
+.ruban { top: -13%; left: 34%; width: 34%; aspect-ratio: 1.24; background-size: 308% auto; background-position: 44% 2%; rotate: 8deg; clip-path: polygon(0 0, 100% 0, 100% 62%, 87% 65%, 91% 100%, 12% 100%, 14% 64%, 0 62%); }
+.souvenirs span { position: absolute; top: 53%; left: -9%; font-size: 60px; color: var(--rouge); text-shadow: 2px 2px var(--lait); }
+.journal {
+  padding: 30px 0 56px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px;
+}
+.carte { padding: clamp(18px, 2vw, 28px); background: var(--lait); border-radius: 24px; min-width: 0; }
+.score, .temps, .resume { text-align: center; display: grid; align-content: center; justify-items: center; }
+.score, .resume { background: radial-gradient(#fff9 1.5px, transparent 2px) 0 0/19px 19px, var(--peche); }
+.anneau {
+  width: 154px; aspect-ratio: 1; background: conic-gradient(var(--rouge) var(--part), #fff5ea 0);
+  display: grid; place-items: center; border-radius: 50%; margin: 18px 0;
+}
+.anneau b, .pourcent { font: italic 46px Georgia, serif; letter-spacing: -.07em; }
+.anneau b { display: grid; grid-auto-flow: column; place-content: center; align-items: baseline; width: 84%; height: 84%; border-radius: 50%; background: var(--peche); }
+.anneau small { font-size: 24px; }
+.temps { color: var(--lait); background: #671328; border: 1px solid #ffbac5; outline: 1px dashed #ffbac58c; outline-offset: -9px; }
+.temps h2 { font-size: 25px; }
+.jours { font: italic 78px Georgia, serif; letter-spacing: -.07em; color: var(--peche); }
+.jours span { font-size: 26px; letter-spacing: normal; }
+.temps b { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; }
+.horloge { font: bold 21px monospace; margin-bottom: 4px; }
+progress { width: 90%; height: 11px; margin: 20px 0; border: 0; border-radius: 10px; overflow: hidden; background: white; }
+progress::-webkit-progress-bar { background: #fff8ec; }
+progress::-webkit-progress-value { background: var(--rouge); }
+.temps progress::-webkit-progress-value { background: #f489a0; }
+progress::-moz-progress-bar { background: #f489a0; }
+.mois, .entete, .objectif { justify-content: space-between; }
+.mois { flex-wrap: nowrap; gap: 4px; }
+.mois h2 { font-size: clamp(19px,1.8vw,25px); text-transform: capitalize; }
+.mois button { background: var(--peche); width: 36px; font-size: 24px; padding: 0; }
+.dates { display: grid; grid-template-columns: repeat(7,1fr); margin: 13px 0 9px; font-size: 13px; text-align: center; }
+.dates b { color: var(--rouge); padding-bottom: 6px; }
+.dates span { display: grid; place-items: center; width: 29px; height: 29px; margin: 1px auto; border-radius: 50%; }
+.actuel { outline: 2px solid var(--rouge); outline-offset: -1px; }
+.gagne { background: var(--peche); font-weight: bold; position: relative; }
+.gagne::after { content: '♥'; position: absolute; right: -2px; top: -5px; color: var(--rouge); }
+.liste { grid-column: span 2; }
+.entete span { rotate: 2deg; }
+form { margin-top: 20px; }
+input[type=text] { padding: 11px 16px; background: white; border: 1px solid #bb8591; border-radius: 22px; min-width: 0; flex: 1 1 180px; }
+.filtres { gap: 5px; margin: 17px 0; }
+.filtres button { border: 1px solid #bc8996; font-size: 13px; }
+.filtres [aria-pressed=true] { background: var(--peche); border-color: var(--encre); }
+.objectif { flex-wrap: nowrap; border-top: 1px solid #68152932; padding: 10px 0; }
+.objectif label { display: flex; align-items: center; gap: 12px; cursor: pointer; overflow-wrap: anywhere; min-height: 35px; }
+input[type=checkbox] { flex: none; width: 21px; height: 21px; margin: 0; accent-color: var(--rouge); }
+.fait span { text-decoration: line-through; color: #775360; }
+.objectif button { font-size: 12px; }
+.liste small { display: block; margin-top: 12px; }
+.accomplis { background: var(--bleu); }
+.etiquette { margin: 13px 0 18px; background: var(--lait); }
+.victoire { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid #4a101d33; overflow-wrap: anywhere; }
+.victoire b { background: var(--lait); border-radius: 50%; padding: 6px; font: 16px Georgia; }
+.pourcent { margin-top: 12px; font-size: 56px; }
+.mot { position: relative; background: var(--lait); margin: 28px 0 6px; padding: 14px 40px 14px 16px; font: italic 21px Georgia; rotate: -5deg; }
+.mot i { width: 59px; aspect-ratio: .88; background-size: 288% auto; background-position: 97% 1%; right: -20px; top: -13px; clip-path: ellipse(49% 49%); }
+@media (max-width: 900px) {
+  .souvenirs { width: 230px; height: 140px; }
+  .journal { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .liste { grid-column: 1/-1; }
+  .accomplis { grid-column: 2; grid-row: 2; }
+  .resume { grid-column: 1/-1; }
+}
+@media (max-width: 680px) {
+  .couverture { position: relative; padding: 25px 0; }
+  .souvenirs { position: absolute; top: 10px; right: 0; width: 86px; height: 55px; margin: 0; }
+  .souvenirs div { padding: 3px 3px 6px; }
+  .souvenirs span { font-size: 19px; }
+  h1 { font-size: clamp(37px,10.2vw,56px); margin: 24px 0 18px; }
+  .commandes { gap: 7px; }
+  .commandes label, .commandes .principal { font-size: 13px; padding: 11px; }
+  .journal { display: flex; flex-direction: column; gap: 14px; padding-top: 21px; }
+  .score { grid-template-columns: 102px 1fr; align-items: center; }
+  .anneau { grid-column: 1; grid-row: 1/3; margin: 0; width: 96px; }
+  .anneau b { font-size: 29px; }
+  .anneau small { font-size: 15px; }
+  .filtres button { padding: 6px 10px; }
+}

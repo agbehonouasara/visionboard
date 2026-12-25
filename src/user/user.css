@@ -564,3 +564,8 @@ article.graphique, .graphique .photo { background: transparent; box-shadow: none
 .photos-objectifs span { font-size: 14px; font-weight: 600; }
 .intentions button:disabled { opacity: .6; cursor: default; }
 .intentions [role=alert] { font-weight: bold; }
+
+main.agenda { padding: 0; background: #380a15; color: #fff8e9; }
+.agenda .navigation { margin: 0; background: #fff8e9; border-bottom: 1px solid #511020; }
+.agenda .navigation::after { display: none; }
+.agenda .navigation [aria-current] { background: #511020; color: #fff8e9; text-decoration: none; padding-inline: 16px; }

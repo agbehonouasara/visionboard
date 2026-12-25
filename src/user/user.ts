@@ -1,3 +1,4 @@
+import { Objectif, Objectifs } from './objectifs';
 import { polices, famillePolice } from './polices';
 import { dessiner, Etat } from './outils';
 import { Autocollants } from './autocollants';
@@ -14,7 +15,7 @@ import { creerMotif, dessins, Dessin, Motif } from './decors';
 interface Profil {
   nom: string;
   email: string;
-  objectifs: { texte: string; fait: boolean; annee?: string; id?: string }[];
+  objectifs: Objectif[];
   notifications: boolean;
   discret: boolean;
 }
@@ -30,7 +31,7 @@ interface Tableau {
 
 @Component({
   selector: 'app-user',
-  imports: [CdkDrag, Modele, Autocollants, Atelier],
+  imports: [Objectifs, CdkDrag, Modele, Autocollants, Atelier],
   templateUrl: './user.html',
   styleUrl: './user.css'
 })
@@ -152,7 +153,7 @@ export class User {
   }
 
   accueil = true;
-  pageCompte: 'profil' | 'objectifs' | null = null;
+  pageCompte: 'profil' | 'objectifs' | 'progression' | null = null;
   profil = signal<Profil | null>(null);
   brouillon: Profil | null = null;
   statutProfil = signal('');
@@ -160,14 +161,14 @@ export class User {
   private rappel?: number;
 
   get progression() {
-    const objectifs = this.brouillon?.objectifs ?? this.profil()?.objectifs ?? [];
+    const objectifs = this.profil()?.objectifs ?? [];
     return objectifs.filter(o => o.fait).length;
   }
 
   naviguer(page: string) {
     this.creation = false;
     this.accueil = true;
-    this.pageCompte = page === 'profil' || page === 'objectifs' ? page : null;
+    this.pageCompte = page === 'profil' || page === 'objectifs' || page === 'progression' ? page : null;
     this.brouillon = this.pageCompte ? structuredClone(this.profil()) : null;
     this.statutProfil.set('');
     if (this.pageCompte && !this.brouillon) this.chargerProfil();
@@ -195,20 +196,25 @@ export class User {
     } catch { this.reponses.set(0); }
   }
 
-  ajouterObjectif(champ: HTMLInputElement) {
-    if (!this.brouillon || this.brouillon.objectifs.length >= 100 || !champ.value.trim()) return;
-    this.brouillon.objectifs.push({ texte: champ.value.trim(), fait: false });
-    champ.value = '';
+  basculerBilan() {
+    this.pageCompte = this.pageCompte === 'objectifs' ? 'progression' : 'objectifs';
+    this.statutProfil.set('');
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('app-objectifs h1')?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
   }
 
-  async sauvegarderProfil() {
+  async sauvegarderProfil(objectifs?: Objectif[]) {
     if (!this.brouillon || this.occupe()) return;
     this.occupe.set(true);
     try {
-      this.profil.set(await api('profil/enregistrer', this.brouillon));
-      this.statutProfil.set(this.pageCompte === 'objectifs' ? 'Objectifs enregistrés.' : 'Profil enregistré.');
+      const profil = objectifs ? { ...this.brouillon, objectifs } : this.brouillon;
+      this.profil.set(await api('profil/enregistrer', profil));
+      if (objectifs) this.brouillon.objectifs = objectifs;
+      this.statutProfil.set(objectifs ? 'Objectifs enregistrés.' : 'Profil enregistré.');
       this.verifierReponses();
-    } catch { this.statutProfil.set(this.pageCompte === 'objectifs' ? 'Impossible d’enregistrer les objectifs.' : 'Impossible d’enregistrer le profil.'); }
+    } catch { this.statutProfil.set(objectifs ? 'Impossible d’enregistrer les objectifs.' : 'Impossible d’enregistrer le profil.'); }
     finally { this.occupe.set(false); }
   }
   creation = false;

@@ -23,6 +23,9 @@ const polices = ['georgia', 'arial', 'manuscrite', 'signature', 'impact', 'couri
 const idObjectifValide = id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id);
 function objectifValide(o) {
   return o && typeof o.texte === 'string' && o.texte.trim() && o.texte.length <= 160
+    && (o.faitLe === undefined || (o.fait && typeof o.faitLe === 'string'
+      && /^\d{4}-\d{2}-\d{2}$/.test(o.faitLe) && Number.isFinite(Date.parse(o.faitLe))
+      && new Date(o.faitLe).toISOString().slice(0, 10) === o.faitLe))
     && typeof o.fait === 'boolean' && ((o.id === undefined && o.annee === undefined)
       || (idObjectifValide(o.id) && typeof o.annee === 'string' && /^[1-9][0-9]{3}$/.test(o.annee)));
 }
@@ -188,7 +191,7 @@ export function creerServeur(repertoire = dossier, options = {}) {
             || typeof discret !== 'boolean' || !Array.isArray(objectifs) || objectifs.length > 100
             || !objectifs.every(objectifValide)) return envoyer(400);
         const profil = { nom: nom.trim(), notifications, discret,
-          objectifs: objectifs.map(o => ({ texte: o.texte.trim(), fait: o.fait, id: o.id, annee: o.annee })) };
+          objectifs: objectifs.map(o => ({ texte: o.texte.trim(), fait: o.fait, id: o.id, annee: o.annee, faitLe: o.faitLe })) };
         const comptes = donnees.comptes.map(c => c === compte ? { ...c, profil } : c);
         sauvegarder({ ...donnees, comptes });
         return envoyer(200, { email: session.email, ...profil });

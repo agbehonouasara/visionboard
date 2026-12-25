@@ -4,7 +4,7 @@ import type { Motif } from './user/decors';
 
 interface Profil {
   email: string; nom: string; notifications: boolean; discret: boolean;
-  objectifs: { texte: string; fait: boolean; id?: string; annee?: string }[];
+  objectifs: { texte: string; fait: boolean; id?: string; annee?: string; faitLe?: string }[];
 }
 interface Compte {
   profil: Profil; sel: Uint8Array<ArrayBuffer>; empreinte: string; suspendu: boolean; revision: number;

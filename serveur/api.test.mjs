@@ -141,6 +141,10 @@ test('Comptes, persistance, sessions et droits', async t => {
   }
   await requete('profil/enregistrer', { ...preferences, objectifs });
   assert.deepEqual((await requete('profil')).objectifs, objectifs);
+  const termine = { ...but, fait: true, faitLe: '2031-02-28' };
+  await requete('profil/enregistrer', { ...preferences, objectifs: [{ ...termine, faitLe: '2031-02-29' }] }, 400);
+  await requete('profil/enregistrer', { ...preferences, objectifs: [termine] });
+  assert.deepEqual((await requete('profil')).objectifs, [termine]);
   const liee = { ...photo, objectifId: but.id };
   await requete('tableau/enregistrer', { ...premier, photos: [liee], miniature });
   assert.deepEqual((await requete('tableau/ouvrir', { id: premier.id })).photos, [liee]);

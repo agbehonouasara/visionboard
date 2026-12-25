@@ -84,7 +84,7 @@ La validation des photos enregistre immédiatement les objectifs dans l’onglet
 
 Le tableau de bord affiche une miniature de chaque **composition complète**. Les photos personnelles restent associées au tableau. Seuls les médias ajoutés à la bibliothèque partagée par l’administration sont proposés à tous.
 
-Tu peux reprendre un brouillon pendant la session, ouvrir le dernier tableau, rechercher une création par titre ou par année et actualiser la liste. Dans **Mes objectifs**, ajoute des objectifs, coche ceux que tu as réalisés puis clique sur **Enregistrer mes objectifs**. Dans **Profil**, modifie tes informations et tes préférences. La progression apparaît sur le tableau de bord.
+Tu peux reprendre un brouillon pendant la session, ouvrir le dernier tableau, rechercher une création par titre ou par année et actualiser la liste. Dans **Mes objectifs**, choisis une année, ajoute des objectifs et coche ceux que tu as réalisés. Les modifications sont enregistrées automatiquement. **Voir ma progression** ouvre le bilan de l’année, le calendrier des réussites et le compte à rebours. Le décompte inclut la journée en cours et tient compte des années bissextiles. Les objectifs déjà cochés sans date comptent dans le bilan et restent absents du calendrier. Dans **Profil**, modifie tes informations et tes préférences. La progression apparaît sur le tableau de bord.
 
 ## Studio Admin
 
