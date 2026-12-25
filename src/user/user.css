@@ -248,6 +248,13 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
 progress { width: min(100%, 450px); }
 dialog { border: none; border-radius: 16px; }
 dialog img { width: min(72vw, 520px); max-height: 65vh; }
+.catalogue, .zoom-motif { background: #fff8f1; color: var(--vin); border: 2px solid currentColor; }
+.catalogue::backdrop, .zoom-motif::backdrop { background: #26071285; }
+.catalogue { width: min(900px, 94vw); max-height: 90dvh; box-sizing: border-box; }
+.catalogue header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.catalogue h2 { margin: 0; }
+.zoom-motif { text-align: center; }
+.zoom-motif img { display: block; margin: 20px auto; width: min(65vw, 340px); height: 40dvh; object-fit: contain; }
 .titre-editeur { font-size: 38px; }
 .titre-editeur .sticker { width: 32px; }
 .espace-edition {

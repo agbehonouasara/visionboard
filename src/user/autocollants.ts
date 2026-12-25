@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { collections, Motif } from './collections';
 
 // Le navigateur découpe le motif sans modifier la planche d’origine.
@@ -41,6 +41,7 @@ function normaliser(texte: string) {
   styleUrl: './autocollants.css'
 })
 export class Autocollants {
+  @Input() consultation = false;
   @Output() choisi = new EventEmitter<{ nom: string; url: string }>();
   collections = collections;
   collection = 0;
@@ -78,8 +79,8 @@ export class Autocollants {
     return this.apercus.get(motif);
   }
 
-  ajouter(image: HTMLImageElement, motif: Motif, angle: number) {
+  choisir(image: HTMLImageElement, motif: Motif, angle: number) {
     this.choisi.emit({ nom: motif.nom, url: decouper(image, motif, angle) });
-    this.dernier = motif.nom;
+    if (!this.consultation) this.dernier = motif.nom;
   }
 }

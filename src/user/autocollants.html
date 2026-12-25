@@ -8,16 +8,17 @@
   </select>
   <input #filtre type="search" aria-label="Rechercher un autocollant" placeholder="Léopard, mer, cassette…"
          (input)="recherche = filtre.value">
-  <span>{{ liste.length }} motifs</span>
+  <span role="status">{{ liste.length }} motif{{ liste.length > 1 ? 's' : '' }}</span>
 </div>
 @for (id of erreurs(); track id) {
   <button (click)="charger(id)">Collection indisponible · Réessayer ({{ id }})</button>
 }
-<div class="galerie" role="group" aria-label="Autocollants">
+<div class="galerie" [class.consultation]="consultation" role="group" aria-label="Autocollants">
   @for (item of liste; track item.motif) {
     @if (planches().get(item.groupe.id); as image) {
-      <button [title]="item.motif.nom" [attr.aria-label]="'Ajouter ' + item.motif.nom"
-              (click)="ajouter(image, item.motif, item.groupe.angle)">
+      <button [title]="item.motif.nom" [attr.aria-label]="(consultation ? 'Agrandir ' : 'Ajouter ') + item.motif.nom"
+              [attr.aria-haspopup]="consultation ? 'dialog' : null"
+              (click)="choisir(image, item.motif, item.groupe.angle)">
         <img [src]="apercu(image, item.motif, item.groupe.angle)" alt="" loading="lazy">
         <span>{{ item.motif.nom }}</span>
       </button>

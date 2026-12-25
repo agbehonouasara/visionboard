@@ -84,6 +84,7 @@
           <p>{{ tableaux.length }} tableau{{ tableaux.length > 1 ? 'x' : '' }} enregistré{{ tableaux.length > 1 ? 's' : '' }}</p>
           <div class="actions">
           <button (click)="nouveau()">＋ Nouveau tableau</button>
+          <button class="retour" aria-haspopup="dialog" (click)="catalogue.showModal()">Voir les autocollants</button>
           @if (nom || modifie) {
             <button class="lien" (click)="accueil = false">Reprendre {{ modifie ? 'mon brouillon' : 'mon tableau' }} →</button>
           } @else if (tableaux.length) {
@@ -95,6 +96,21 @@
         <i class="sticker etoile-rose" aria-hidden="true"></i>
         <i class="sticker coeur" aria-hidden="true"></i>
       </section>
+      <dialog #catalogue class="catalogue" aria-labelledby="titre-catalogue">
+        <header>
+          <h2 id="titre-catalogue">Autocollants</h2>
+          <button (click)="catalogue.close()">Fermer</button>
+        </header>
+        @if (catalogue.open) {
+          <app-autocollants [consultation]="true"
+            (choisi)="imageMotif.src = $event.url; imageMotif.alt = $event.nom; zoom.showModal()"/>
+        }
+      </dialog>
+      <dialog #zoom class="zoom-motif" aria-labelledby="nom-motif">
+        <button (click)="zoom.close()">Retour aux autocollants</button>
+        <img #imageMotif alt="">
+        <strong id="nom-motif">{{ imageMotif.alt }}</strong>
+      </dialog>
       @if (profil()?.notifications && reponses()) {
         <p role="status" class="bloc">L’administration a répondu dans {{ reponses() }} conversation(s). Consulte « Aide et questions ».</p>
       }
