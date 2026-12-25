@@ -160,7 +160,8 @@ test('Comptes, persistance, sessions et droits', async t => {
   assert.equal(essai.nombre, 0);
   assert.deepEqual((await requete('tableau/ouvrir', { id: essai.id })).photos, calques);
   for (const [theme, nombre] of [['libre', 0], ['mosaique', 22], ['carnet', 12], ['coeur', 20], ['souvenir', 5], ['chrome', 22], ['boite', 7], ['dreamer', 36],
-    ['victory', 23], ['pink', 29], ['myyear', 30], ['balance', 20], ['pop', 31], ['manifest', 34], ['hopes', 38]]) {
+    ['victory', 23], ['pink', 29], ['myyear', 30], ['balance', 20], ['pop', 31], ['manifest', 34], ['hopes', 38],
+    ['golden', 23], ['nocturne', 38], ['lucky', 50]]) {
     const photos = Array.from({ length: nombre }, () => ({ nom: '', angle: 0, x: 0, y: 0 }));
     const decor = { nom: theme === 'souvenir' ? 'Mon voyage à Rome' : '', angle: 17, taille: 125, x: 52, y: 47 };
     if (nombre) Object.assign(photos[0], { angle: 37, taille: 144, plan: 3, x: 15, y: 25 });

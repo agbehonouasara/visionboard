@@ -26,7 +26,81 @@ function collage(id: string, nom: string, largeur: number, hauteur: number, rang
     rotation: tourne ? 'translate(0 ' + hauteur + ') rotate(-90)' : null };
 }
 
+// Coordonnées sur la planche d’origine. Un second rectangle permet de
+// recadrer une photo pour remplacer l'inscription imprimée par du texte éditable.
+type Zone = [number, number, number, number];
+function composition(id: string, nom: string, zones: [Zone, Zone?][], paysage = false) {
+  const largeur = paysage ? 1308 : 675;
+  const hauteur = paysage ? 736 : 1200;
+  function orienter([x, y, droite, bas]: Zone) {
+    return paysage ? [y, 736 - droite, bas - y, droite - x] : [x, y, droite - x, bas - y];
+  }
+  const cadres = zones.map(([zone, extrait = zone]) => {
+    const [x, y, l, h] = orienter(zone);
+    const k = 600 / largeur;
+    return { x: x*k, y: y*k, largeur: l*k, hauteur: h*k, angle: 0, extrait: orienter(extrait).join(' ') };
+  });
+  return { ...collage(id, nom, largeur, hauteur, [], paysage), cadres };
+}
+
+const golden = composition('golden', 'Golden Hour', [
+  [[0,0,231,173]], [[231,0,485,173]], [[485,0,675,146]],
+  [[0,173,170,358]], [[170,173,291,367]], [[291,173,416,367]], [[416,173,485,367]],
+  [[485,146,675,367]], [[0,358,170,483]], [[170,367,291,483]], [[291,367,416,483],[280,362,396,420]],
+  [[416,367,675,483],[447,355,675,446]],
+  [[0,483,247,678],[1,533,247,679]], [[247,483,406,960],[296,599,323,691]],
+  [[406,483,675,569],[460,415,664,448]], [[406,569,675,765],[470,567,675,756]],
+  [[0,678,247,960],[0,680,238,960]], [[406,765,675,965],[410,766,674,965]],
+  [[0,960,149,1200]], [[149,960,247,1033],[151,1022,272,1031]],
+  [[149,1033,247,1200],[149,1033,276,1167]], [[247,960,406,1200],[276,979,405,1198]],
+  [[406,965,675,1200],[410,966,675,1199]]
+]);
+
+const nocturne = composition('nocturne', 'Leopard Mood', [
+  [[0,0,100,219],[5,9,99,218]], [[100,0,209,144],[101,6,208,143]],
+  [[209,0,291,181],[210,6,290,180]], [[291,0,447,202],[292,6,446,201]],
+  [[447,0,585,196],[448,6,584,93]], [[585,0,675,183],[586,6,674,182]],
+  [[100,144,209,273],[103,145,179,222]], [[209,181,291,317]],
+  [[291,202,447,285]], [[447,196,585,299],[439,199,561,226]],
+  [[585,183,675,338]], [[0,219,100,453],[1,241,100,451]],
+  [[100,273,209,453]], [[209,317,291,453],[221,369,319,436]],
+  [[291,285,447,453],[322,287,444,420]], [[447,299,526,438]],
+  [[526,299,585,438]], [[585,338,675,438]],
+  [[0,453,130,683]], [[0,683,130,900]], [[130,453,447,855],[134,534,410,742]],
+  [[447,438,539,560]], [[539,438,675,560],[542,494,672,531]],
+  [[447,560,578,677]], [[578,560,675,726],[578,632,669,661]],
+  [[447,677,578,855],[475,684,570,765]], [[578,726,675,855],[600,729,673,854]],
+  [[0,900,130,1027],[2,902,117,1026]], [[130,855,274,1027],[139,863,268,938]],
+  [[274,855,423,1027]], [[423,855,540,1027]], [[540,855,675,1027]],
+  [[0,1027,143,1200],[1,1035,142,1100]], [[143,1027,241,1200]],
+  [[241,1027,333,1200],[242,1052,331,1196]], [[333,1027,451,1200],[336,1033,449,1116]],
+  [[451,1027,577,1200]], [[577,1027,675,1200],[579,1028,673,1193]]
+]);
+
+const lucky = composition('lucky', 'Lucky Era', [
+  [[0,0,114,121],[4,2,18,119]], [[114,0,304,104]], [[304,0,486,121]],
+  [[486,0,604,121]], [[604,0,736,129],[607,2,660,126]],
+  [[0,121,114,235]], [[114,104,304,181]], [[304,121,426,275]],
+  [[426,121,604,275],[537,126,589,260]], [[604,129,736,321]],
+  [[0,235,114,338],[4,242,35,333]], [[114,181,304,321]],
+  [[304,275,426,447],[401,280,423,434]], [[426,275,604,402]],
+  [[604,321,736,466]], [[0,338,114,447]], [[114,321,304,447]],
+  [[0,447,125,577]], [[125,447,249,577]], [[249,447,333,546]],
+  [[333,447,426,718],[380,475,409,488]], [[249,546,333,718],[300,548,328,708]],
+  [[426,402,604,505]], [[426,505,604,625]], [[604,466,736,579]],
+  [[604,579,736,705]], [[426,625,604,831]], [[604,705,736,889]],
+  [[0,577,55,718],[2,581,9,735]], [[55,577,249,718]], [[0,718,117,841]],
+  [[117,718,309,870]], [[309,718,426,831],[317,714,425,723]],
+  [[0,841,117,1017]], [[117,870,309,955],[150,883,261,1000]],
+  [[309,831,433,955]], [[433,831,604,953]],
+  [[604,889,736,1033]], [[0,1017,158,1200]], [[117,955,264,1017]],
+  [[264,955,433,1062]], [[433,953,604,1062],[428,970,459,1038]],
+  [[604,1033,736,1191]], [[158,1017,264,1218]], [[264,1062,363,1218]], [[363,1062,604,1191]],
+  [[0,1200,158,1308],[1,1206,9,1306]], [[158,1218,363,1308]], [[363,1191,531,1308]], [[531,1191,736,1308],[534,1195,560,1305]]
+], true);
+
 export const collages = [
+  golden, nocturne, lucky,
   collage('victory', 'I Did It', 1308, 736, [
     [215, [5,23,160,197],[185,2,360,240],[368,2,630,202],[644,51,807,220],[817,3,949,147],[954,4,1123,189],[1130,5,1275,231]],
     [232, [3,216,168,447],[185,264,326,422],[366,255,467,352],[475,184,579,345],[588,240,724,345],[743,140,914,327],[922,173,1108,316],[1147,246,1305,437]],
@@ -78,6 +152,49 @@ export function textesCollage(id: string, annee: string) {
       police, couleur, style, support, rotation });
   }
   switch (id) {
+    case 'golden':
+      textes.push({ cle: 'ballons', nom: 'Année dorée', couleur: '#daba65', x: 290, y: 637,
+        largeur: 163, hauteur: 450, echelle: 1.08 });
+      texte('worked', 'it all worked out', 107, 451, 198, 35, 23, '#fff6e3', 'roman');
+      texte('screen', 'LESS SCREEN TIME', 156, 591, 117, 24, 11, '#372f29', 'machine', '#e3dfce', -3);
+      texte('priority', 'MAKE YOURSELF\nA PRIORITY', 475, 461, 200, 45, 17, '#261815', 'machine', '#fff9ee', -2);
+      texte('win', 'the year i get\neverything i want.', 178, 886, 132, 59, 14, '#fff3ec', 'roman', '#490f13');
+      texte('ask', 'Ask for more.\nThe universe is not\non a budget.', 364, 1019, 118, 94, 12, '#963534', 'script', '#ead6be', -2);
+      texte('success', 'SUCCESS', 241, 1052, 142, 28, 19, '#372a20', 'roman', '#fffdfa');
+      break;
+    case 'nocturne': {
+      const blanc = '#fff3e7';
+      texte('year', annee, 183, 446, 123, 58, 45, blanc, 'roman');
+      texte('wish', 'the year i get\neverything i want.', 258, 698, 265, 85, 29, blanc, 'roman');
+      texte('career', 'CAREER & BUSINESS', 459, 89, 120, 22, 10, blanc, 'simple');
+      texte('health', 'HEALTH', 135, 206, 80, 20, 12, blanc, 'simple');
+      texte('business', 'BUSINESS\nWOMEN', 459, 222, 113, 62, 16, '#ebccbd', 'roman', '#341619');
+      texte('life', 'LIFESTYLE', 223, 319, 71, 20, 10, blanc, 'simple');
+      texte('freedom', 'FINANCIAL FREEDOM', 539, 477, 115, 22, 10, blanc, 'simple');
+      texte('debt', 'I am\ndebt-free', 555, 612, 77, 34, 11, blanc, 'roman');
+      texte('circle', 'SOCIAL CIRCLE', 455, 685, 110, 22, 11, blanc, 'simple');
+      texte('growth', 'PERSONAL GROWTH', 179, 850, 124, 22, 11, blanc, 'simple');
+      texte('her', 'Become her.\nNo excuses.', 63, 1002, 114, 42, 13, blanc, 'roman');
+      texte('adventure', 'ADVENTURE', 349, 1000, 98, 21, 11, blanc, 'simple');
+      break;
+    }
+    case 'lucky': {
+      const ivoire = '#fff8ed', vin = '#500815';
+      texte('year', annee, 270, 164, 120, 47, 46, vin, 'signature', ivoire, 2);
+      texte('luck', 'LUCKY\nLUCKY\nLUCKY', 356, 167, 57, 55, 17, ivoire, 'roman', vin);
+      texte('smart', 'I am intelligent.', 290, 205, 79, 24, 10, '#19121c', 'roman', '#ffedf9');
+      texte('era', 'A NEW ERA\nOF ME.', 462, 100, 54, 75, 12, '#23100e', 'roman', '#e4d6c6');
+      texte('discipline', 'DISCIPLINE', 30, 30, 57, 20, 9, ivoire, 'roman');
+      texte('favor', 'LA FAVORITA\nDE DIOS', 91, 101, 69, 37, 11, ivoire, 'simple');
+      texte('power', 'Tengo el poder\nde crear la vida\nque quiero.', 573, 49, 51, 57, 9, ivoire, 'serif');
+      texte('money', 'I AM A\nmoney magnet', 166, 170, 72, 34, 12, ivoire, 'signature');
+      texte('desire', 'TODO LO QUE\nDESEO YA\nES MÍO', 27, 312, 52, 45, 9, ivoire, 'roman');
+      texte('speak', 'I SPEAK\nEnglish fluently', 131, 310, 54, 30, 8, ivoire, 'roman');
+      texte('abundance', 'ABUNDANCE', 297, 325, 63, 23, 9, ivoire, 'roman', vin);
+      texte('blessed', 'Blessed.', 431, 274, 65, 26, 17, ivoire, 'signature');
+      texte('glory', 'TODO LLEGA\nA MI VIDA CON\nGOZO Y GLORIA', 575, 311, 50, 51, 7, '#21100d', 'simple', ivoire);
+      break;
+    }
     case 'victory':
       texte('success', 'I DID IT', 239, 177, 229, 63, 54, '#fffdf8', 'roman');
       texte('year', annee, 154, 216, 112, 36, 34, '#ff879c', 'roman');

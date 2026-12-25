@@ -351,7 +351,7 @@
                 <textarea #messageMotif rows="4" cols="24" maxlength="240" [value]="actif.texte"
                           (input)="changerTexteMotif(actif, messageMotif.value)"></textarea>
               </label>
-            } @else if (actif.cle === 'titre' || (hauteur < 600 && theme.id !== 'souvenir' && !['vision','board','year'].includes(actif.cle))) {
+            } @else if (actif.cle === 'titre' || (texteCollageMultiligne(actif.cle))) {
               <label>Texte · 3 lignes maximum
                 <textarea #titreMotif rows="3" cols="18" maxlength="60" [value]="actif.texte"
                           (input)="changerTexteMotif(actif, titreMotif.value)"></textarea>

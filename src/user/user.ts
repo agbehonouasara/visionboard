@@ -286,6 +286,10 @@ export class User {
     this.modifier();
   }
 
+  texteCollageMultiligne(cle: string) {
+    return 'cadres' in this.theme && !['vision', 'board', 'year'].includes(cle);
+  }
+
   changerTexteMotif(motif: Motif, texte: string) {
     motif.texte = texte.split('\n').slice(0, this.theme.id === 'dreamer' ? 16 : 3).join('\n');
     this.modifier('texte-' + motif.cle);

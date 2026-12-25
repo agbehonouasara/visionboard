@@ -18,6 +18,20 @@
       }
     </defs>
   }
+  @if (theme.id === 'golden') {
+    <defs>
+      <pattern [attr.id]="prefixe + 'miroir'" width="24" height="48" patternUnits="userSpaceOnUse" viewBox="297 625 24 48">
+        <use [attr.href]="'#' + prefixe + 'exemples'"/>
+      </pattern>
+      <filter [attr.id]="prefixe + 'or'" color-interpolation-filters="sRGB">
+        <feColorMatrix values="0.36 0.78 0.12 0 0
+                               0.26 0.66 0.12 0 -0.02
+                               0.26 0.65 0.10 0 -0.25
+                               0 0 0 1 0"/>
+      </filter>
+      <image [attr.id]="prefixe + 'chiffres'" href="themes/chiffres.png" width="1536" height="1024"/>
+    </defs>
+  }
   @if (theme.id === 'chrome') {
     <defs>
       <image [attr.id]="prefixe + 'objets'" href="themes/objets.png" width="1536" height="1024"/>
@@ -75,10 +89,15 @@
       @if (c.exemple) {
         <g [attr.clip-path]="c.contour ? 'url(#' + prefixe + 'cadre-' + i + ')' : null">
           <g [attr.transform]="c.contour ? position : null">
+            @if (theme.id === 'golden' && c.id === 13) {
+              <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
+                    [attr.fill]="'url(#' + prefixe + 'miroir)'"/>
+            } @else {
             <svg [attr.viewBox]="c.exemple" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2"
-                 [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="theme.id === 'pink' ? 'none' : 'xMidYMid slice'" overflow="hidden">
+                 [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="theme.id === 'pink' || theme.id === 'golden' ? 'none' : 'xMidYMid slice'" overflow="hidden">
               <use [attr.href]="'#' + prefixe + 'exemples'"/>
             </svg>
+            }
           </g>
         </g>
       }
@@ -213,7 +232,8 @@
         }
         @case ('ballons') {
           @for (chiffre of millesime; track $index) {
-            <g [attr.transform]="poses[$index]">
+            <g [attr.transform]="(theme.id === 'golden' ? posesOr : poses)[$index]"
+               [attr.filter]="theme.id === 'golden' ? 'url(#' + prefixe + 'or)' : null">
               <svg [attr.x]="chiffre === '1' ? -34 : -41" y="-53.5" [attr.width]="chiffre === '1' ? 68 : 82" height="107"
                    preserveAspectRatio="none" overflow="hidden" [attr.viewBox]="chiffres[+chiffre]">
                 <use [attr.href]="'#' + prefixe + 'chiffres'"/>

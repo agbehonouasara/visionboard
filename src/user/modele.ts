@@ -15,8 +15,9 @@ export const themes = [
   { id: 'chrome', nom: 'Collage argenté', fond: '#f6efe5' },
   { id: 'boite', nom: 'Boîte à trésors', fond: '#e5ddd1' },
   { id: 'dreamer', nom: 'Little Dreamer', fond: '#faf5ec' },
+  ...collages.filter(c => c.hauteur >= 600),
   { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1' },
-  ...collages
+  ...collages.filter(c => c.hauteur < 600)
 ];
 
 export function hauteurModele(theme: string) {
@@ -152,6 +153,8 @@ export class Modele {
     '12 70 336 422', '353 70 260 422', '615 70 303 422', '922 70 295 422', '1218 70 315 422',
     '9 550 307 430', '318 550 304 430', '624 550 290 430', '916 550 300 430', '1217 550 318 430'
   ];
+  readonly posesOr = ['translate(-29 -153) rotate(-5)', 'translate(30 -55) rotate(7)',
+    'translate(-26 54) rotate(4)', 'translate(30 159) rotate(-7)'];
   readonly poses = ['translate(-24 -88) rotate(-8)', 'translate(29 -31) rotate(9)',
     'translate(-30 24) rotate(5)', 'translate(20 84) rotate(-10)'];
   get millesime() { return /^[1-9][0-9]{3}$/.test(this.annee) ? this.annee : '2026'; }
