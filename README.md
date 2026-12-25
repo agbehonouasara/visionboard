@@ -52,13 +52,12 @@ Ouvre [Vision Board sur localhost](http://localhost:4200). Garde le terminal ouv
 
 > **Confirmer** masque les commandes de l’élément sélectionné. **Enregistrer le tableau** sauvegarde toute la composition sur le serveur. Pense à enregistrer avant d’actualiser la page, de fermer l’onglet ou de te déconnecter.
 
-### Les cinq dispositions
+### Quelques exemples de dispositions
 
 | Disposition | Point de départ |
 | --- | --- |
 | Canevas libre | Une surface vide à composer soi-même |
 | Mosaïque | Une grille de photos de différentes tailles |
-| Carnet étoilé | Des photos légèrement inclinées autour d’un médaillon sur fond vert |
 | Cœur de rêve | Une mosaïque avec un cœur central qui porte l’année |
 | Carnet souvenir | Un collage paysage sur papier rose, avec cinq photos inclinées et une fiche datée |
 
@@ -155,7 +154,7 @@ Angular écoute le clic grâce à `(click)`. Il appelle ensuite la méthode `nou
 | [serveur/sessions.mjs](serveur/sessions.mjs) et [serveur/studio.mjs](serveur/studio.mjs) | Sessions, assistance, administration et historique |
 | [angular.json](angular.json) et [package.json](package.json) | Configuration Angular, dépendances et commandes npm |
 
-**Exercice pour débuter** — dans [modele.ts](src/user/modele.ts), repère la couleur de fond du « Carnet étoilé ». Change sa valeur, ouvre **Nouveau tableau** et observe le résultat sur l’aperçu. Rétablis ensuite la couleur d’origine.
+**Exercice pour débuter** — dans [modele.ts](src/user/modele.ts), repère la couleur de fond du « Canevas libre ». Change sa valeur, ouvre **Nouveau tableau** et observe le résultat sur l’aperçu. Rétablis ensuite la couleur d’origine.
 
 ## Sessions et stockage local
 

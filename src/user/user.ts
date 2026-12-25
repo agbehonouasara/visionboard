@@ -7,7 +7,7 @@ import { api, demo } from '../api';
 import { CdkDrag, CdkDragEnd } from '@angular/cdk/drag-drop';
 
 import { cadresBoite } from './boite';
-import { Modele, themes, disposition, hauteurModele, cadrePour, noteSouvenir } from './modele';
+import { Modele, themes, themeEnregistre, disposition, hauteurModele, cadrePour, noteSouvenir } from './modele';
 import { creerMiniature, dessinerModele, dessinerTableau, miniatureModele, Photo } from './miniature';
 import { creerMotif, dessins, Dessin, Motif } from './decors';
 
@@ -354,7 +354,7 @@ export class User {
         motifs = contenu.motifs;
         this.decor = contenu.decor ?? { nom: '', x: 50, y: 50, angle: 0 };
         tableau.titre = contenu.titre;
-        this.theme = themes.find(t => t.id === contenu.theme) ?? themes[0];
+        this.theme = themeEnregistre(contenu.theme);
         this.annee = contenu.annee ?? '';
         // Replacer les photos de la première boîte à cinq cases et réserver les deux médaillons.
         if (this.theme.id === 'boite' && (motifs?.some(m => m.cle === 'haut') || !photos.some(p => p.caseId === 6 && !p.type))) {

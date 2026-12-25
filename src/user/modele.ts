@@ -10,7 +10,6 @@ export const noteSouvenir = 'Découvrir de nouveaux horizons, collectionner les 
 export const themes = [
   { id: 'libre', nom: 'Canevas libre', fond: '#F8F0E3' },
   { id: 'mosaique', nom: 'Mosaïque', fond: '#eee1d0' },
-  { id: 'carnet', nom: 'Carnet étoilé', fond: '#435642' },
   { id: 'coeur', nom: 'Cœur de rêve', fond: '#f6e8df' },
   { id: 'chrome', nom: 'Collage argenté', fond: '#f6efe5' },
   { id: 'boite', nom: 'Boîte à trésors', fond: '#e5ddd1' },
@@ -19,6 +18,12 @@ export const themes = [
   { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1' },
   ...collages.filter(c => c.hauteur < 600)
 ];
+
+// Les modèles retirés restent disponibles pour rouvrir les tableaux existants.
+export function themeEnregistre(id?: string): Theme {
+  if (id === 'carnet') return { id, nom: 'Carnet étoilé', fond: '#435642' };
+  return themes.find(t => t.id === id) ?? themes[0];
+}
 
 export function hauteurModele(theme: string) {
   const collage = collages.find(c => c.id === theme);
