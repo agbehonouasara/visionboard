@@ -471,21 +471,13 @@ export class User {
     }
   }
 
-  photosAccueil = signal<string[]>([]);
-
-  private choisirPhotosAccueil(photos: Photo[]) {
-    this.photosAccueil.set(photos.filter(p => !p.type && p.url).slice(0, 2).map(p => p.url!));
-  }
-
-  // Réutiliser la lecture du dernier tableau pour les anciennes miniatures.
+  // Les anciennes sauvegardes ne contiennent pas encore de miniature.
   private async chargerApercus() {
     for (const tableau of this.tableaux) {
       if (this.ferme) return;
-      if (!tableau.nombre || (tableau.miniature && tableau !== this.tableaux[0])) continue;
+      if (!tableau.nombre || tableau.miniature) continue;
       try {
         const contenu = await api('tableau/ouvrir', { id: tableau.id });
-        if (tableau === this.tableaux[0]) this.choisirPhotosAccueil(contenu.photos);
-        if (tableau.miniature) continue;
         tableau.miniature = await creerMiniature(contenu.photos,
           window.innerWidth * 0.92, Math.max(440, window.innerHeight * 0.68));
         this.vue.markForCheck();
@@ -570,7 +562,6 @@ export class User {
       this.id = tableau.id;
       this.nom = tableau.titre;
       this.tableaux = [tableau, ...this.tableaux.filter(t => t.id !== tableau.id)];
-      this.choisirPhotosAccueil(photos);
       this.recherche = '';
       this.dernierGeste = '';
       this.modifie = false;

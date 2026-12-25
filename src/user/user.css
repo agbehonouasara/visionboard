@@ -426,16 +426,17 @@ article.graphique, .graphique .photo { background: transparent; box-shadow: none
 .apercu h1 em { color: #ae1233; }
 .apercu h1 span { font: 65% Georgia; vertical-align: top; }
 .rubrique { font: bold 14px 'Courier New', monospace; letter-spacing: .08em; text-transform: uppercase; }
-.pile { position: relative; aspect-ratio: 1.5; }
+.pile { position: relative; aspect-ratio: 1.5; container-type: inline-size; }
 .tirage {
-  position: absolute; width: 49%; padding: 2% 2% 7%; box-sizing: border-box;
+  position: absolute; width: 49%; padding: 2% 2% 0; box-sizing: border-box;
+  text-align: center; color: var(--vin);
+  font: italic 3.6cqw/2 Georgia, serif;
   background: #fffaf0; box-shadow: 2px 6px 12px #40112345;
 }
-.tirage:first-child { top: 10%; left: 4%; rotate: -10deg; }
-.tirage:nth-child(2) { top: 6%; right: 4%; rotate: 8deg; }
-.tirage img, .tirage span { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.tirage span { background: url('../themes/exemples.png') .4% .4% / 515% auto; }
-.tirage:nth-child(2) span { background: url('../themes/myyear.jpg') 100% 65% / 585% auto; }
+.tirage:first-child { top: 10%; left: 1%; rotate: -10deg; text-indent: -4cqw; }
+.tirage:nth-child(2) { top: 6%; right: 1%; rotate: 8deg; }
+.tirage span { display: block; aspect-ratio: 1; background: url('./diplome.jpg') center / cover; }
+.tirage:nth-child(2) span { background-image: url('./cles.jpg'); }
 .pile i {
   position: absolute; top: -4%; left: 36%; width: 28%; aspect-ratio: 1.24; rotate: 7deg;
   background: url('../autocollants/68.jpg') 44% 2% / 308% auto no-repeat;

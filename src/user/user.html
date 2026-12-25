@@ -119,17 +119,10 @@
           }
           </div>
         </div>
-        <div class="pile" aria-hidden="true">
-          @for (i of [0, 1]; track i) {
-            <div class="tirage">
-              @if (profil() && !profil()?.discret && photosAccueil()[i]) {
-                <img [src]="photosAccueil()[i]" alt="">
-              } @else {
-                <span></span>
-              }
-            </div>
-          }
-          <i></i>
+        <div class="pile">
+          <div class="tirage"><span></span>Diplôme en poche !</div>
+          <div class="tirage"><span></span>Mon premier chez-moi</div>
+          <i aria-hidden="true"></i>
         </div>
         <i class="sticker etoile-rose" aria-hidden="true"></i>
         <i class="sticker coeur" aria-hidden="true"></i>
