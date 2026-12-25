@@ -212,6 +212,7 @@ export class User {
     finally { this.occupe.set(false); }
   }
   creation = false;
+  readonly hauteurModele = hauteurModele;
   themes = themes;
   medias = signal<{id: string; nom: string; url: string}[]>([]);
   voirMedias = false;

@@ -67,7 +67,7 @@
       <h2>Choisis ta disposition</h2>
       <div class="modeles">
         @for (modele of themes; track modele.id) {
-          <button type="button" [class.paysage]="modele.id === 'souvenir'" [class.vertical]="modele.id === 'chrome'" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
+          <button type="button" [class.paysage]="hauteurModele(modele.id) < 600" [class.vertical]="modele.id === 'chrome'" [attr.aria-pressed]="choix === modele" (click)="choix = modele">
             <app-modele aria-hidden="true" [theme]="modele" [annee]="anneeChoisie || '••••'"></app-modele>
             <span>{{ modele.nom }}</span>
           </button>
@@ -335,8 +335,8 @@
                 <textarea #messageMotif rows="4" cols="24" maxlength="240" [value]="actif.texte"
                           (input)="changerTexteMotif(actif, messageMotif.value)"></textarea>
               </label>
-            } @else if (actif.cle === 'titre') {
-              <label>Titre · 3 lignes maximum
+            } @else if (actif.cle === 'titre' || (hauteur < 600 && theme.id !== 'souvenir' && !['vision','board','year'].includes(actif.cle))) {
+              <label>Texte · 3 lignes maximum
                 <textarea #titreMotif rows="3" cols="18" maxlength="60" [value]="actif.texte"
                           (input)="changerTexteMotif(actif, titreMotif.value)"></textarea>
               </label>
@@ -405,7 +405,7 @@
     }
 
     <span role="status" class="vb-lecteur">{{ annoncePosition }}</span>
-    <section #zone [class.paysage]="theme.id === 'souvenir'" [class.tableau]="theme.id === 'libre'" [class.portrait]="theme.id !== 'libre'" aria-label="Tableau de photos">
+    <section #zone [class.paysage]="hauteur < 600" [class.tableau]="theme.id === 'libre'" [class.portrait]="theme.id !== 'libre'" aria-label="Tableau de photos">
       @if (theme.id !== 'libre') {
         <app-modele [theme]="theme" [annee]="annee" [photos]="photos" [selection]="selection"
                     [decor]="decor" [motifs]="motifs" (choisirMotif)="selectionnerMotif($event)"

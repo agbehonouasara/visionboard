@@ -1,3 +1,4 @@
+import { textesCollage } from './collages';
 import type { Photo } from './miniature';
 
 // Seuls les réglages sont enregistrés. La géométrie SVG reste celle du modèle.
@@ -22,7 +23,7 @@ export interface Dessin {
   niveau?: number;
   vignette?: string;
   support?: string;
-  style?: 'script' | 'serif' | 'simple' | 'machine';
+  style?: 'script' | 'serif' | 'simple' | 'machine' | 'roman' | 'signature' | 'decoupe' | 'argent';
 }
 
 export function dessins(theme: string, annee: string): Dessin[] {
@@ -126,7 +127,7 @@ export function dessins(theme: string, annee: string): Dessin[] {
       ajouter('argent' + i, 'Étoile argentée ' + (i+1), x, y, 32, 32, '#bdbbb4', { rotation, echelle, niveau: 0.7 }));
     ajouter('fleur', 'Marguerite', 73, 241, 54, 54, '#fffae5', { niveau: 0.7 });
   }
-  return liste;
+  return liste.concat(textesCollage(theme, annee));
 }
 
 export function creerMotif(d: Dessin, hauteur: number): Motif {

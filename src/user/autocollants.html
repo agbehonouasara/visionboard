@@ -6,7 +6,7 @@
       <option [value]="g.id">{{ g.nom }} ({{ g.motifs.length }})</option>
     }
   </select>
-  <input #filtre type="search" aria-label="Rechercher un autocollant" placeholder="Étoile, fleur, voyage…"
+  <input #filtre type="search" aria-label="Rechercher un autocollant" placeholder="Vinyle, baleine, voyage…"
          (input)="recherche = filtre.value">
   <span>{{ liste.length }} motifs</span>
 </div>

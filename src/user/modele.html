@@ -10,7 +10,12 @@
   }
   @if (avecExemples && theme.id !== 'dreamer') {
     <defs>
-      <image [attr.id]="prefixe + 'exemples'" href="themes/exemples.png" width="1254" height="1254"/>
+      @if (collage; as planche) {
+        <image [attr.id]="prefixe + 'exemples'" [attr.href]="'themes/' + theme.id + '.jpg'"
+               [attr.width]="planche.largeurSource" [attr.height]="planche.hauteurSource" [attr.transform]="planche.rotation"/>
+      } @else {
+        <image [attr.id]="prefixe + 'exemples'" href="themes/exemples.png" width="1254" height="1254"/>
+      }
     </defs>
   }
   @if (theme.id === 'chrome') {
@@ -71,7 +76,7 @@
         <g [attr.clip-path]="c.contour ? 'url(#' + prefixe + 'cadre-' + i + ')' : null">
           <g [attr.transform]="c.contour ? position : null">
             <svg [attr.viewBox]="c.exemple" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2"
-                 [attr.width]="c.largeur" [attr.height]="c.hauteur" preserveAspectRatio="xMidYMid slice" overflow="hidden">
+                 [attr.width]="c.largeur" [attr.height]="c.hauteur" [attr.preserveAspectRatio]="theme.id === 'pink' ? 'none' : 'xMidYMid slice'" overflow="hidden">
               <use [attr.href]="'#' + prefixe + 'exemples'"/>
             </svg>
           </g>
@@ -100,7 +105,7 @@
           <text [attr.fill]="repere" [attr.font-size]="souvenir ? 24 : 38" [attr.y]="souvenir ? 8 : 12">+</text>
         }
         <rect [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
-              fill="transparent" [attr.stroke]="exemple || photo?.type || (photo?.url && (theme.id === 'chrome' || theme.id === 'dreamer')) ? 'none' : photo?.url ? theme.fond : repere"
+              fill="transparent" [attr.stroke]="exemple || photo?.type || (photo?.url && (theme.id === 'chrome' || theme.id === 'dreamer' || collage)) ? 'none' : photo?.url ? theme.fond : repere"
               [attr.stroke-opacity]="photo?.url ? 1 : 0.55" [attr.stroke-dasharray]="photo?.url ? null : '6 4'" stroke-width="2"/>
         @if (photo && selection === photo) {
           <rect data-edition="" [attr.x]="-c.largeur/2" [attr.y]="-c.hauteur/2" [attr.width]="c.largeur" [attr.height]="c.hauteur"
@@ -143,7 +148,36 @@
           }
         </g>
       }
-      @if (theme.id === 'dreamer' && d.style) {
+      @if (d.style === 'decoupe') {
+        @let lettres = (m.texte ?? '').split('');
+        @let pas = d.largeur / Math.max(lettres.length, 1);
+        @let pop = theme.id === 'pop';
+        @for (lettre of lettres; track $index) {
+          @let n = ($index + (m.cle === 'board' ? 3 : 0)) % 6;
+          @let couleur = (pop ? ['#ef8cba','#776291','#b52266','#16171a','#e54386','#191515']
+                              : ['#f995a6','#141113','#ffdaab','#193954','#ba5064','#1f1b19'])[n];
+          <g [attr.transform]="'translate(' + (($index + .5) * pas - d.largeur / 2) + ' ' + [0,-2,2,1,-1,2][n] + ') rotate(' + [-9,5,-4,8,-2,-6][n] + ')'">
+            <rect [attr.x]="-pas*.54" [attr.y]="-d.hauteur*.47" [attr.width]="pas*1.08" [attr.height]="d.hauteur*.94"
+                  [attr.fill]="(pop ? ['#b58c69','#eee3f6','#f4bdce','#ffb9cf','#e9d53b','#fffaef']
+                                    : ['#ad955b','#f4eee8','#333052','#dca86e','#e7c7ad','#eeede5'])[n]"/>
+            <text [attr.font-family]="famille ?? (n % 2 ? 'Georgia, serif' : 'Arial Black, sans-serif')"
+                  [attr.fill]="m.couleur === d.couleur ? couleur : m.couleur" font-weight="900"
+                  [attr.font-size]="d.hauteur" [attr.y]="d.hauteur*.34"
+                  [attr.textLength]="pas*.91" lengthAdjust="spacingAndGlyphs">{{ lettre }}</text>
+          </g>
+        }
+      } @else if (d.style === 'argent') {
+        <defs>
+          <linearGradient [attr.id]="prefixe + 'silver'" x2=".15" y2="1">
+            <stop stop-color="#343434"/><stop offset=".23" stop-color="#ffffff"/>
+            <stop offset=".45" stop-color="#88898d"/><stop offset=".58" stop-color="#252324"/>
+            <stop offset=".79" stop-color="#f8f8ff"/><stop offset="1" stop-color="#525255"/>
+          </linearGradient>
+        </defs>
+        <text [attr.font-family]="famille ?? 'Arial Rounded MT Bold, Arial, sans-serif'" font-size="54" font-weight="900"
+              [attr.fill]="m.couleur === d.couleur ? 'url(#' + prefixe + 'silver)' : m.couleur"
+              stroke="#2b2223" stroke-width="2" paint-order="stroke" y="19" textLength="149" lengthAdjust="spacingAndGlyphs">{{ m.texte }}</text>
+      } @else if (d.style) {
         @let lignes = (m.texte ?? '').split('\n');
         @let pas = Math.min(d.hauteur / lignes.length, (d.police ?? 14) * 1.15);
         @let liste = m.cle === 'envies';
@@ -152,10 +186,10 @@
         @let relief = m.cle === 'style';
         @if (d.support && m.texte) {
           <rect [attr.x]="-d.largeur/2" [attr.y]="-d.hauteur/2" [attr.width]="d.largeur"
-                [attr.height]="d.hauteur" [attr.fill]="d.support" [attr.rx]="papier || m.cle === 'drama' || d.hauteur < 20 ? 1 : d.hauteur * .41"/>
+                [attr.height]="d.hauteur" [attr.fill]="d.support" [attr.rx]="collage || papier || m.cle === 'drama' || d.hauteur < 20 ? 1 : d.hauteur * .41"/>
         }
-        <g [attr.font-family]="famille ?? (ecriture ? 'Segoe Print, Comic Sans MS, cursive' : papier ? 'Courier New, monospace' : d.style === 'simple' ? 'Arial, sans-serif' : 'Georgia, serif')"
-           [attr.font-style]="d.style === 'serif' ? 'italic' : null" font-weight="bold"
+        <g [attr.font-family]="famille ?? (d.style === 'signature' ? 'Brush Script MT, Segoe Script, cursive' : ecriture ? 'Segoe Print, Comic Sans MS, cursive' : papier ? 'Courier New, monospace' : d.style === 'simple' ? 'Arial, sans-serif' : 'Georgia, serif')"
+           [attr.font-style]="d.style === 'serif' ? 'italic' : null" [attr.font-weight]="d.style === 'signature' ? 400 : 700"
            [attr.stroke]="relief ? '#fffdf7' : d.support ? 'none' : '#221910'"
            [attr.stroke-width]="relief ? 9 : 2" [attr.stroke-opacity]="relief || m.cle === 'japan' ? 1 : .35"
            stroke-linejoin="round" paint-order="stroke">
@@ -332,7 +366,7 @@
       @if (souvenir) {
         <rect x="199" y="69" width="208" height="265" fill="transparent" stroke="#790e25" stroke-dasharray="5 3" stroke-width="2"/>
       } @else {
-        <rect x="100" y="290" width="400" height="300" fill="transparent" stroke="#ffda61" stroke-dasharray="8 5" stroke-width="3"/>
+        <rect x="100" [attr.y]="hauteur / 2 - 150" width="400" height="300" fill="transparent" stroke="#ffda61" stroke-dasharray="8 5" stroke-width="3"/>
       }
     </g>
   }

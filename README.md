@@ -74,7 +74,7 @@ Dans **Créer mon autocollant**, dessine au pinceau ou importe une image et gomm
 
 - **Photos** — importe plusieurs images depuis ton appareil ou remplis les cases une par une. Déplace les éléments par glisser-déposer, redimensionne-les et règle leur rotation de 0 à 360°.
 - **Texte, stickers et formes** — ajoute une phrase, un symbole ou une forme pour personnaliser le tableau.
-- **Stickers** — explore les 90 motifs classés par nom dans les neuf collections ou recherche un mot comme « baleine » ou « étoile ». Clique sur plusieurs motifs pour les ajouter séparément. Déplace, redimensionne et tourne chaque autocollant avant d’enregistrer le tableau.
+- **Stickers** — explore les 40 motifs classés par nom dans les neuf collections ou recherche un mot comme « baleine » ou « vinyle ». Clique sur plusieurs motifs pour les ajouter séparément. Déplace, redimensionne et tourne chaque autocollant avant d’enregistrer le tableau.
 - **Calques** — chaque élément est un calque que tu peux sélectionner, passer au premier plan ou supprimer. Cette liste est utile pour retrouver un élément caché derrière une photo.
 - **Annuler et rétablir** — parcours les modifications pendant l’édition. Pour récupérer une version déjà enregistrée, passe par l’assistance.
 - **Réassocier les photos** — pour un ancien tableau dont certaines images manquent, sélectionne les fichiers originaux puis enregistre à nouveau.

@@ -1,3 +1,4 @@
+import { collages } from './collages';
 import { famillePolice } from './polices';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { cadresBoite, hauteurBoite, repereBoite } from './boite';
@@ -14,10 +15,13 @@ export const themes = [
   { id: 'chrome', nom: 'Collage argenté', fond: '#f6efe5' },
   { id: 'boite', nom: 'Boîte à trésors', fond: '#e5ddd1' },
   { id: 'dreamer', nom: 'Little Dreamer', fond: '#faf5ec' },
-  { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1' }
+  { id: 'souvenir', nom: 'Carnet souvenir', fond: '#efe8d1' },
+  ...collages
 ];
 
 export function hauteurModele(theme: string) {
+  const collage = collages.find(c => c.id === theme);
+  if (collage) return collage.hauteur;
   if (theme === 'dreamer') return 1064;
   if (theme === 'chrome') return 1260;
   if (theme === 'boite') return hauteurBoite;
@@ -58,6 +62,8 @@ function grille(lignes: number[][]) {
 }
 
 export function disposition(theme: string) {
+  const collage = collages.find(c => c.id === theme);
+  if (collage) return collage.cadres;
   if (theme === 'chrome') return grille([
     [205, 158, 193, 249], [156, 196, 206, 198],
     [242, 140, 158, 151, 151], [115, 135, 161, 304],
@@ -189,6 +195,7 @@ export class Modele {
   private deplace = false;
 
   get avecExemples() { return !this.motifs || this.motifs.some(m => m.cle === 'fond'); }
+  get collage() { return 'cadres' in this.theme ? this.theme : undefined; }
   get souvenir() { return this.theme.id === 'souvenir'; }
   get hauteur() { return hauteurModele(this.theme.id); }
   get lignes() {
@@ -212,7 +219,8 @@ export class Modele {
     const cadres = ids.map((id, index) => ({
       cle: 'case-' + index,
       cadre: { ...cadrePour(base, id, this.hauteur), id, index, modele: id < base.length,
-        exemple: planche?.[id] !== undefined && !this.photos[index]?.url ? fenetreExemple(planche[id]) : undefined,
+        exemple: !this.avecExemples || this.photos[index]?.url ? undefined
+          : planche?.[id] !== undefined ? fenetreExemple(planche[id]) : this.collage?.cadres[id]?.extrait,
         contour: this.theme.id === 'boite' && !this.photos[index]?.type ? cadresBoite[id]?.contour : undefined },
       niveau: this.photos[index]?.plan || (this.souvenir && id >= 4 ? 0.5 : -1)
     }));
