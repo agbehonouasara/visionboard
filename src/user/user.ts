@@ -14,7 +14,7 @@ import { creerMotif, dessins, Dessin, Motif } from './decors';
 interface Profil {
   nom: string;
   email: string;
-  objectifs: { texte: string; fait: boolean }[];
+  objectifs: { texte: string; fait: boolean; annee?: string; id?: string }[];
   notifications: boolean;
   discret: boolean;
 }
@@ -661,58 +661,105 @@ export class User {
     return this.photos.filter(p => !p.url && !p.nom);
   }
 
+  @ViewChild('demandeObjectifs') demandeObjectifs?: ElementRef<HTMLDialogElement>;
+  imports: { nom: string; url: string; id: string; texte: string; cible?: Photo }[] = [];
+  erreurImport = signal('');
+
+  get echeance() { return this.annee || String(new Date().getFullYear()); }
+  get objectifsComplets() { return this.imports.length && this.imports.every(item => item.texte.trim()); }
+  objectifPhoto(photo: Photo) {
+    return photo.objectifId ? this.profil()?.objectifs.find(o => o.id === photo.objectifId) : undefined;
+  }
+
   ajouterPhotos(champ: HTMLInputElement) {
     const fichiers = Array.from(champ.files ?? []);
     champ.value = '';
     this.importer(fichiers);
   }
 
-  importer(fichiers: File[]) {
+  associer(champ: HTMLInputElement, cible?: Photo) {
+    const fichiers = Array.from(champ.files ?? []);
+    champ.value = '';
     if (!fichiers.length) return;
+    if (cible) return this.importer([fichiers[0]], [cible]);
+    const cibles: Photo[] = [];
+    const correspondants = fichiers.filter(fichier => {
+      const photo = this.photos.find(p => !p.url && p.nom === fichier.name && !cibles.includes(p));
+      if (!photo) return false;
+      cibles.push(photo);
+      return true;
+    });
+    if (correspondants.length) this.importer(correspondants, cibles);
+    else this.message.set('Aucun nom correspondant. Sélectionne un emplacement pour remplacer sa photo.');
+  }
+
+  importer(fichiers: File[], cibles: Photo[] = []) {
+    const dialogue = this.demandeObjectifs?.nativeElement;
+    if (!dialogue || this.imports.length || !fichiers.length) return;
     if (fichiers.some(f => !['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(f.type))) {
       this.message.set('Choisis des images JPEG, PNG, WebP, GIF ou AVIF.');
       return;
     }
-    if (this.theme.id !== 'libre') {
-      const libres = this.casesVides;
-      fichiers.forEach((fichier, i) => {
-        const photo = libres[i] ?? this.ajouterCase(false);
-        photo.url = this.urlLocale(fichier);
-        photo.nom = fichier.name;
-      });
-      this.modifier();
+    if (fichiers.length > 100) {
+      this.message.set('La liste peut contenir 100 objectifs. Sélectionne moins de photos.');
       return;
     }
-    for (const fichier of fichiers) {
-      const i = this.photos.length;
-      const photo = { nom: fichier.name, url: this.urlLocale(fichier),
-        x: 5 + (i % 3) * 44, y: 8 + (i % 5) * 18, angle: 0 };
-      this.photos.push(photo);
-      this.selection = photo;
-    }
-    this.modifier();
+    this.erreurImport.set('');
+    this.imports = fichiers.map((fichier, i) => ({
+      nom: fichier.name, url: URL.createObjectURL(fichier), cible: cibles[i], id: crypto.randomUUID(), texte: ''
+    }));
+    this.vue.detectChanges();
+    dialogue.showModal();
   }
 
-  associer(champ: HTMLInputElement, cible?: Photo) {
-    let associees = 0;
-    for (const fichier of Array.from(champ.files ?? [])) {
-      if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(fichier.type)) continue;
-      const photo = cible ?? this.photos.find(p => !p.url && p.nom === fichier.name);
-      if (!photo) continue;
-      photo.url = this.urlLocale(fichier);
-      photo.nom = fichier.name;
-      associees++;
-    }
-    champ.value = '';
-    if (associees) this.modifier();
-    this.message.set(associees ? 'Enregistre le tableau pour conserver les photos.'
-      : 'Aucun nom correspondant. Sélectionne un emplacement pour remplacer sa photo.');
+  annulerImport() {
+    for (const item of this.imports) URL.revokeObjectURL(item.url);
+    this.imports = [];
+    this.demandeObjectifs?.nativeElement.close();
   }
 
-  private urlLocale(fichier: File) {
-    const url = URL.createObjectURL(fichier);
-    this.urls.add(url);
-    return url;
+  async validerImport() {
+    if (this.occupe() || !this.objectifsComplets) return;
+    this.occupe.set(true);
+    this.erreurImport.set('');
+    try {
+      const objectifs = this.imports.map(item => ({
+        id: item.id, texte: item.texte.trim(), fait: false, annee: this.echeance
+      }));
+      for (const image of this.demandeObjectifs!.nativeElement.querySelectorAll('img')) {
+        try { await image.decode(); }
+        catch {
+          this.erreurImport.set('Impossible de lire « ' + image.alt + ' ». Annule et choisis une autre image.');
+          return;
+        }
+      }
+      this.profil.set(await api('profil/objectifs', { objectifs }));
+      const libres = this.casesVides;
+      for (const item of this.imports) {
+        let photo = item.cible;
+        if (!photo && this.theme.id !== 'libre') photo = libres.shift() ?? this.ajouterCase(false);
+        if (!photo) {
+          const i = this.photos.length;
+          photo = { nom: '', x: 5 + (i % 3) * 44, y: 8 + (i % 5) * 18, angle: 0 };
+          this.photos.push(photo);
+          this.selection = photo;
+        }
+        this.urls.add(item.url);
+        photo.url = item.url;
+        photo.nom = item.nom;
+        photo.objectifId = item.id;
+      }
+      this.imports = [];
+      this.demandeObjectifs?.nativeElement.close();
+      this.modifier();
+      this.message.set(objectifs.length === 1 ? 'Objectif ajouté à ton profil.' : 'Objectifs ajoutés à ton profil.');
+    } catch (code) {
+      this.erreurImport.set(code === 409
+        ? 'La liste est limitée à 100 objectifs. Libère de la place dans ton profil ou sélectionne moins de photos.'
+        : 'Impossible d’enregistrer tes objectifs. Réessaie ou annule l’ajout.');
+    } finally {
+      this.occupe.set(false);
+    }
   }
 
   libererPhotos() {
@@ -723,6 +770,7 @@ export class User {
   ngOnDestroy() {
     window.clearInterval(this.rappel);
     this.ferme = true;
+    this.annulerImport();
     this.libererPhotos();
   }
 
@@ -733,6 +781,7 @@ export class User {
     } else {
       photo.nom = '';
       delete photo.url;
+      delete photo.objectifId;
       if (this.cadreFixe(photo)) return this.reinitialiser(photo);
     }
     this.modifier();

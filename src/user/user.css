@@ -536,3 +536,30 @@ article.graphique, .graphique .photo { background: transparent; box-shadow: none
   .creation header { justify-content: center; }
   .edition .nom { min-width: 0; }
 }
+
+.intentions {
+  width: min(94vw, 560px);
+  max-height: 92dvh;
+  box-sizing: border-box;
+  background: var(--papier);
+  color: var(--vin);
+  border: 2px solid currentColor;
+  padding: clamp(14px, 3vw, 26px);
+}
+.intentions::backdrop { background: #26071285; }
+.intentions h2 { font: 30px Georgia, serif; margin: 0; }
+.photos-objectifs { overflow: auto; max-height: 44dvh; }
+.photos-objectifs label {
+  display: grid;
+  grid-template-columns: clamp(52px, 15vw, 84px) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 5px;
+  border-top: 1px solid #dca3b1;
+}
+.photos-objectifs img { grid-row: span 2; width: 100%; border-radius: 9px; background: white; }
+.photos-objectifs input { font: inherit; padding: 10px; border: 1px solid #bc7889; border-radius: 9px; width:  100%; min-width: 0; box-sizing: border-box; margin: 0; }
+.photos-objectifs span, .objectif label, .but-lie { overflow-wrap: anywhere; }
+.photos-objectifs span { font-size: 14px; font-weight: 600; }
+.intentions button:disabled { opacity: .6; cursor: default; }
+.intentions [role=alert] { font-weight: bold; }

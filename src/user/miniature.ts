@@ -1,4 +1,5 @@
 export interface Photo {
+  objectifId?: string;
   nom: string;
   url?: string;
   x: number;

@@ -34,7 +34,9 @@
             @for (objectif of p.objectifs; track objectif; let i = $index) {
               <div class="objectif">
                 <label><input #fait type="checkbox" [checked]="objectif.fait" (change)="objectif.fait = fait.checked">
-                  {{ objectif.texte }}</label>
+                  {{ objectif.texte }}
+                  @if (objectif.annee) { <small> · D’ici au 31 décembre {{ objectif.annee }}</small> }
+                </label>
                 <button class="retour" (click)="p.objectifs.splice(i, 1)">Retirer</button>
               </div>
             }
@@ -177,6 +179,32 @@
              #nomTableau [value]="nom" (input)="nom = nomTableau.value; modifier('nom')" [disabled]="occupe()">
     </header>
     <input hidden #casePhoto type="file" accept="image/*" (change)="associer(casePhoto, cible)">
+    <dialog #demandeObjectifs class="intentions" aria-labelledby="titre-intentions"
+            (cancel)="$event.preventDefault(); !occupe() && annulerImport()">
+      <form (submit)="$event.preventDefault(); validerImport()">
+        <h2 id="titre-intentions">Un objectif par photo</h2>
+        <p>Que veux-tu accomplir d’ici au <b>31 décembre {{ echeance }}</b> ?</p>
+        <div class="photos-objectifs">
+          @for (item of imports; track item.id; let i = $index) {
+            <label>
+              <img [src]="item.url" [alt]="item.nom">
+              <span>Objectif {{ i + 1 }} · {{ item.nom }}</span>
+              <input type="text" required maxlength="160" [disabled]="occupe()" #butPhoto
+                     [attr.autofocus]="i === 0 ? '' : null" (input)="item.texte = butPhoto.value"
+                     placeholder="Ex. Courir mon premier 10 km">
+            </label>
+          }
+        </div>
+        <p>La validation ajoute tes objectifs à ton profil. Ils y restent même si tu retires les photos.</p>
+        @if (erreurImport()) { <p role="alert">{{ erreurImport() }}</p> }
+        <div class="actions">
+          <button type="submit" [disabled]="occupe() || !objectifsComplets">
+            {{ occupe() ? 'Enregistrement…' : imports.length > 1 ? 'Ajouter les photos et les objectifs' : 'Ajouter la photo et son objectif' }}
+          </button>
+          <button type="button" class="retour" [disabled]="occupe()" (click)="annulerImport()">Annuler</button>
+        </div>
+      </form>
+    </dialog>
     <div [attr.inert]="occupe() ? '' : null">
     <div class="espace-edition" [class.epingle]="menu === 'epingle'">
     <div #menuEdition class="menu-edition">
@@ -379,6 +407,9 @@
           <button (click)="modifierTexte(photo, texteCalque.value)">Modifier le texte</button>
         }
         @if (!estDecor && !actif && !photo.type) {
+          @if (objectifPhoto(photo); as butLie) {
+            <p class="but-lie">Objectif au 31 décembre {{ butLie.annee }} · {{ butLie.texte }}</p>
+          }
           <input hidden #remplacement type="file" accept="image/*" (change)="associer(remplacement, photo)">
           <button class="retour" (click)="remplacement.click()">Choisir une photo</button>
         }

@@ -130,6 +130,22 @@ test('Comptes, persistance, sessions et droits', async t => {
   assert.deepEqual(await requete('tableau'), tableau);
   assert.deepEqual((await requete('tableau/ouvrir', { id: premier.id })).photos, [photo]);
   assert.deepEqual(await requete('profil'), { ...preferences, email: profil.email });
+  const but = { id: 'fc837ca2-c929-41e1-9af7-4445e8225b49', texte: 'Courir 10 km', fait: false, annee: '2031' };
+  await requete('profil/objectifs', { objectifs: [but, { ...but, texte: '  ' }] }, 400);
+  await requete('profil/objectifs', { objectifs: [{ ...but, annee: '31' }] }, 400);
+  assert.deepEqual((await requete('profil')).objectifs, preferences.objectifs);
+  const objectifs = [...preferences.objectifs, but];
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(await requete('profil/objectifs', { objectifs: [but] }),
+      { ...preferences, email: profil.email, objectifs });
+  }
+  await requete('profil/enregistrer', { ...preferences, objectifs });
+  assert.deepEqual((await requete('profil')).objectifs, objectifs);
+  const liee = { ...photo, objectifId: but.id };
+  await requete('tableau/enregistrer', { ...premier, photos: [liee], miniature });
+  assert.deepEqual((await requete('tableau/ouvrir', { id: premier.id })).photos, [liee]);
+  await requete('tableau/enregistrer', { ...premier, photos: [photo], miniature });
+  await requete('tableau/enregistrer', { ...second, photos: [] });
   const sauvegarde = autorisation;
   autorisation = '';
   const autre = { ...profil, email: 'autre@example.com' };

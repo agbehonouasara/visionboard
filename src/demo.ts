@@ -4,7 +4,7 @@ import type { Motif } from './user/decors';
 
 interface Profil {
   email: string; nom: string; notifications: boolean; discret: boolean;
-  objectifs: { texte: string; fait: boolean }[];
+  objectifs: { texte: string; fait: boolean; id?: string; annee?: string }[];
 }
 interface Compte {
   profil: Profil; sel: Uint8Array<ArrayBuffer>; empreinte: string; suspendu: boolean; revision: number;
@@ -155,6 +155,13 @@ export async function apiDemo(action: string, data: Record<string, any>, session
     }
     if (compte) {
       switch (action) {
+        case 'profil/objectifs':
+          for (const objectif of data.objectifs) {
+            if (!compte.profil.objectifs.some(o => o.id === objectif.id)) compte.profil.objectifs.push(objectif);
+          }
+          if (compte.profil.objectifs.length > 100) throw 409;
+          db.put(compte, 'compte', email);
+          return compte.profil;
         case 'profil/enregistrer':
           compte.profil = { ...compte.profil, ...data, email };
           db.put(compte, 'compte', email);

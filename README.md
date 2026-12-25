@@ -71,7 +71,7 @@ Utilise **Afficher les outils** ou **Masquer les outils** pour ouvrir ou replier
 
 Dans **Créer mon autocollant**, dessine au pinceau ou importe une image et gomme les parties à rendre transparentes. Le damier ne sera pas visible sur le tableau. Donne un nom au motif puis clique sur **Ajouter au tableau**. Enregistre le tableau pour conserver ce calque ou télécharge le PNG pour le réutiliser ailleurs. Le brouillon de l’atelier disparaît en quittant l’éditeur.
 
-- **Photos** — importe plusieurs images depuis ton appareil ou remplis les cases une par une. Déplace les éléments par glisser-déposer, redimensionne-les et règle leur rotation de 0 à 360°.
+- **Photos** — pour chaque photo ajoutée ou remplacée, indique un objectif à atteindre d’ici au 31 décembre de l’année du tableau. Si tu importes plusieurs photos, remplis un champ par image avant de valider. Les autocollants et les décors restent libres.
 - **Texte, stickers et formes** — ajoute une phrase, un symbole ou une forme pour personnaliser le tableau.
 - **Stickers** — explore les 220 motifs répartis en 21 collections ou recherche un mot comme « léopard » ou « cassette ». Clique sur plusieurs motifs pour les ajouter séparément. Déplace, redimensionne et tourne chaque autocollant avant d’enregistrer le tableau.
 - **Calques** — chaque élément est un calque que tu peux sélectionner, passer au premier plan ou supprimer. Cette liste est utile pour retrouver un élément caché derrière une photo.
@@ -79,6 +79,8 @@ Dans **Créer mon autocollant**, dessine au pinceau ou importe une image et gomm
 - **Réassocier les photos** — pour un ancien tableau dont certaines images manquent, sélectionne les fichiers originaux puis enregistre à nouveau.
 
 ### Tableau de bord et profil
+
+La validation des photos enregistre immédiatement les objectifs dans **Profil → Mes objectifs**, dans la limite de 100 objectifs par compte. Pense à enregistrer le tableau pour conserver les photos. Retirer une photo laisse son objectif dans ton profil. Tu peux le supprimer depuis cette liste.
 
 Le tableau de bord affiche une miniature de chaque **composition complète**. Les photos personnelles restent associées au tableau. Seuls les médias ajoutés à la bibliothèque partagée par l’administration sont proposés à tous.
 

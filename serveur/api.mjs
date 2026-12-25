@@ -20,6 +20,12 @@ function fichierTableau(repertoire, email) {
 }
 
 const polices = ['georgia', 'arial', 'manuscrite', 'signature', 'impact', 'courier', 'times', 'verdana'];
+const idObjectifValide = id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id);
+function objectifValide(o) {
+  return o && typeof o.texte === 'string' && o.texte.trim() && o.texte.length <= 160
+    && typeof o.fait === 'boolean' && ((o.id === undefined && o.annee === undefined)
+      || (idObjectifValide(o.id) && typeof o.annee === 'string' && /^[1-9][0-9]{3}$/.test(o.annee)));
+}
 
 function emplacementValide(photo) {
   return photo && (photo.url === undefined || (typeof photo.url === 'string'
@@ -27,6 +33,7 @@ function emplacementValide(photo) {
     && (photo.type === undefined || (photo.url && ['texte', 'sticker', 'forme'].includes(photo.type)))
     && (photo.police === undefined || polices.includes(photo.police))
     && (photo.couleurTexte === undefined || (photo.type === 'texte' && typeof photo.couleurTexte === 'string' && /^#[a-f0-9]{6}$/i.test(photo.couleurTexte)))
+    && (photo.objectifId === undefined || idObjectifValide(photo.objectifId))
     && typeof photo.nom === 'string' && photo.nom.length <= 512
     && Number.isFinite(photo.angle) && photo.angle >= 0 && photo.angle <= 360
     && (photo.taille === undefined || (Number.isFinite(photo.taille) && photo.taille >= 30 && photo.taille <= 200))
@@ -51,7 +58,7 @@ function resume(tableau) {
 }
 
 function emplacements(photos) {
-  return photos.map(({ nom, angle, x, y, url, taille, plan, caseId, type, police, couleurTexte }) => ({ nom, angle, x, y, url, taille, plan, caseId, type, police, couleurTexte }));
+  return photos.map(({ nom, angle, x, y, url, taille, plan, caseId, type, police, couleurTexte, objectifId }) => ({ nom, angle, x, y, url, taille, plan, caseId, type, police, couleurTexte, objectifId }));
 }
 
 export function lireTableaux(fichier, titre) {
@@ -139,7 +146,7 @@ export function creerServeur(repertoire = dossier, options = {}) {
     const ajoutMedia = req.url === '/api/admin/media';
     if (ajoutMedia && sessions.lire(id)?.role !== 'admin') return envoyer(403);
     const limiteCorps = sauvegarde ? 32 * 1024 * 1024 : ajoutMedia ? 3 * 1024 * 1024
-      : req.url === '/api/profil/enregistrer' ? 65536 : 4096;
+      : req.url.startsWith('/api/profil/') ? 65536 : 4096;
     let corps;
     try {
       let texte = '';
@@ -156,23 +163,32 @@ export function creerServeur(repertoire = dossier, options = {}) {
       const maintenant = Date.now();
       const session = sessions.lire(id);
 
-      if (req.url === '/api/profil' || req.url === '/api/profil/enregistrer') {
+      if (['/api/profil', '/api/profil/enregistrer', '/api/profil/objectifs'].includes(req.url)) {
         if (!session) return envoyer(401);
         if (session.role !== 'user') return envoyer(403);
         const compte = donnees.comptes.find(c => c.email === session.email);
-        if (req.url === '/api/profil') {
-          return envoyer(200, {
-            email: session.email, nom: '', objectifs: [], notifications: true, discret: false,
-            ...compte.profil
-          });
+        const actuel = { nom: '', objectifs: [], notifications: true, discret: false, ...compte.profil };
+        if (req.url === '/api/profil') return envoyer(200, { email: session.email, ...actuel });
+        if (req.url === '/api/profil/objectifs') {
+          // Ajouter au profil courant sans écraser les autres préférences ou doubler un envoi relancé.
+          const ajouts = corps.objectifs;
+          if (!Array.isArray(ajouts) || !ajouts.length || !ajouts.every(o => objectifValide(o) && o.id && !o.fait)) return envoyer(400);
+          const ids = new Set(actuel.objectifs.map(o => o.id));
+          actuel.objectifs = [...actuel.objectifs];
+          for (const o of ajouts) {
+            if (ids.has(o.id)) continue;
+            ids.add(o.id);
+            actuel.objectifs.push(o);
+            if (actuel.objectifs.length > 100) return envoyer(409);
+          }
+          corps = actuel;
         }
         const { nom, objectifs, notifications, discret } = corps;
         if (typeof nom !== 'string' || nom.length > 60 || typeof notifications !== 'boolean'
             || typeof discret !== 'boolean' || !Array.isArray(objectifs) || objectifs.length > 100
-            || !objectifs.every(o => o && typeof o.texte === 'string' && o.texte.trim()
-              && o.texte.length <= 160 && typeof o.fait === 'boolean')) return envoyer(400);
+            || !objectifs.every(objectifValide)) return envoyer(400);
         const profil = { nom: nom.trim(), notifications, discret,
-          objectifs: objectifs.map(o => ({ texte: o.texte.trim(), fait: o.fait })) };
+          objectifs: objectifs.map(o => ({ texte: o.texte.trim(), fait: o.fait, id: o.id, annee: o.annee })) };
         const comptes = donnees.comptes.map(c => c === compte ? { ...c, profil } : c);
         sauvegarder({ ...donnees, comptes });
         return envoyer(200, { email: session.email, ...profil });
