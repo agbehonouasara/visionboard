@@ -18,8 +18,8 @@
     @if (planches().get(item.groupe.id); as image) {
       <button [title]="item.motif.nom" [attr.aria-label]="(consultation ? 'Agrandir ' : 'Ajouter ') + item.motif.nom"
               [attr.aria-haspopup]="consultation ? 'dialog' : null"
-              (click)="choisir(image, item.motif, item.groupe.angle)">
-        <img [src]="apercu(image, item.motif, item.groupe.angle)" alt="" loading="lazy">
+              (click)="choisir(image, item.motif, item.groupe)">
+        <img [src]="apercu(image, item.motif, item.groupe)" alt="" loading="lazy">
         <span>{{ item.motif.nom }}</span>
       </button>
     }
