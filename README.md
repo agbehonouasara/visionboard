@@ -73,7 +73,7 @@ Dans **Créer mon autocollant**, dessine au pinceau ou importe une image et gomm
 
 - **Photos** — importe plusieurs images depuis ton appareil ou remplis les cases une par une. Déplace les éléments par glisser-déposer, redimensionne-les et règle leur rotation de 0 à 360°.
 - **Texte, stickers et formes** — ajoute une phrase, un symbole ou une forme pour personnaliser le tableau.
-- **Stickers** — explore les 22 motifs répartis en sept collections ou recherche un mot comme « léopard » ou « cassette ». Clique sur plusieurs motifs pour les ajouter séparément. Déplace, redimensionne et tourne chaque autocollant avant d’enregistrer le tableau.
+- **Stickers** — explore les 220 motifs répartis en 21 collections ou recherche un mot comme « léopard » ou « cassette ». Clique sur plusieurs motifs pour les ajouter séparément. Déplace, redimensionne et tourne chaque autocollant avant d’enregistrer le tableau.
 - **Calques** — chaque élément est un calque que tu peux sélectionner, passer au premier plan ou supprimer. Cette liste est utile pour retrouver un élément caché derrière une photo.
 - **Annuler et rétablir** — parcours les modifications pendant l’édition. Pour récupérer une version déjà enregistrée, passe par l’assistance.
 - **Réassocier les photos** — pour un ancien tableau dont certaines images manquent, sélectionne les fichiers originaux puis enregistre à nouveau.
@@ -147,7 +147,7 @@ Angular écoute le clic grâce à `(click)`. Il appelle ensuite la méthode `nou
 | [src/connexion/](src/connexion/) | Formulaires en miroir, pluie d’autocollants et accès admin |
 | [src/user/](src/user/) | Tableau de bord, profil, objectifs et éditeur |
 | [modele.ts](src/user/modele.ts) et [miniature.ts](src/user/miniature.ts) | Calcul des dispositions et génération des aperçus |
-| [collections.ts](src/user/collections.ts) et [autocollants.ts](src/user/autocollants.ts) | Contours des motifs et découpe des sept planches avec Canvas. Seul le motif choisi est intégré au tableau au format PNG. |
+| [collections.ts](src/user/collections.ts) et [autocollants.ts](src/user/autocollants.ts) | Contours des motifs et découpe des 21 planches avec Canvas. Seul le motif choisi est intégré au tableau au format PNG. |
 | [src/admin/](src/admin/) et [src/messagerie/](src/messagerie/) | Administration et conversations d’assistance |
 | [src/api.ts](src/api.ts) | Envoi des requêtes Angular au serveur et gestion de la clé de session |
 | [serveur/api.mjs](serveur/api.mjs) | Comptes, connexion, autorisations et sauvegardes |
