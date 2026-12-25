@@ -1,5 +1,7 @@
 # Vision Board
 
+[Consulter le MCD et le MLD du site en Mermaid](docs/modeles-donnees.md)
+
 Vision Board permet de créer un tableau d’inspiration pour une année donnée. On y rassemble des photos, des textes et des éléments décoratifs, puis on retrouve ses créations dans un tableau de bord. Un espace séparé, le **Studio Admin**, permet de gérer les comptes et de répondre aux demandes d’aide.
 
 Ce projet sert aussi à apprendre Angular. Le [parcours de lecture du code](#comprendre-le-code-angular) propose un point de départ pour comprendre comment un clic dans une page déclenche une action et comment les données sont enregistrées.
