@@ -2,9 +2,9 @@
   <div class="couverture">
     <div>
       <span class="edition">✦ &nbsp; Mon agenda &nbsp; / &nbsp; {{ annee }}</span>
-      <h1 tabindex="-1">{{ bilan ? 'Ma' : 'Mes' }} <em>{{ bilan ? 'progression' : 'objectifs' }}</em></h1>
+      <h1 tabindex="-1">Ma <em>progression</em></h1>
       <div class="commandes">
-        <button class="principal" [disabled]="occupe" (click)="basculer.emit()">{{ bilan ? '← Mes objectifs' : 'Voir ma progression →' }}</button>
+        <button class="principal" [disabled]="occupe" (click)="basculer.emit(annee)">← Mes objectifs</button>
         <label>Année
           <select #choix [value]="annee" (change)="choisirAnnee(+choix.value)">
             @for (a of annees; track a) { <option [value]="a" [selected]="annee === a">{{ a }}</option> }
@@ -24,52 +24,43 @@
   @let nb = liste.length;
   @let realises = faits;
   @let an = temps;
-  @if (bilan) {
-    <section class="carte score">
-      <h2>Mon bilan</h2>
-      <div class="anneau" role="progressbar" aria-label="Objectifs réalisés" [attr.aria-valuenow]="pourcentage"
-           [style.--part]="pourcentage + '%'">
-        <b>{{ pourcentage }}<small> %</small></b>
-      </div>
-      <p>{{ realises }} sur {{ nb }} réalisés</p>
-    </section>
-    <section class="carte temps">
-      <h2>Cap sur le 31 décembre</h2>
-      <div class="jours">{{ an.restants }}<span> / {{ an.total }}</span></div>
-      <b>{{ an.restants === 1 ? 'jour restant' : 'jours restants' }}</b>
-      <progress aria-label="Jours écoulés" [value]="an.ecoules" [max]="an.total"></progress>
-      @if (annee === courante) {
-        <div class="horloge" role="timer">{{ horloge }}</div>
-        <small>avant minuit · aujourd’hui inclus</small>
-      } @else {
-        <p>{{ annee > courante ? 'Départ le 1er janvier ' + annee : 'Année terminée' }}</p>
-      }
-    </section>
-    <section class="carte calendrier">
-      <div class="mois">
-        <button aria-label="Mois précédent" [disabled]="!numeroMois" (click)="numeroMois = numeroMois - 1">‹</button>
-        <h2 aria-live="polite">{{ mois[numeroMois] }} {{ annee }}</h2>
-        <button aria-label="Mois suivant" [disabled]="numeroMois === 11" (click)="numeroMois = numeroMois + 1">›</button>
-      </div>
-      <div class="dates">
-        @for (j of ['L','M','M','J','V','S','D']; track $index) { <b>{{ j }}</b> }
-        @for (d of calendrier; track d.jour) {
-          <span [style.grid-column]="d.colonne" [class.actuel]="d.aujourd" [class.gagne]="d.reussi"
-                [attr.aria-current]="d.aujourd ? 'date' : null">{{ d.jour }}</span>
-        }
-      </div>
-      <small>♥ Jour de réussite</small>
-    </section>
-  }
-  <section class="carte liste">
-    <div class="entete"><h2>{{ bilan ? 'Suivi des objectifs' : 'Ma liste' }}</h2><span>31 déc. {{ annee }}</span></div>
-    @if (!bilan) {
-      <form (submit)="$event.preventDefault(); ajouter(but)">
-        <input type="text" #but placeholder="Mon prochain objectif…" aria-label="Nouvel objectif" maxlength="160" [disabled]="occupe" required>
-        <button class="principal" [disabled]="occupe || objectifs.length >= 100">Ajouter</button>
-      </form>
-      @if (objectifs.length >= 100) { <p>Tu as atteint la limite de 100 objectifs.</p> }
+  <section class="carte score">
+    <h2>Mon bilan</h2>
+    <div class="anneau" role="progressbar" aria-label="Objectifs réalisés" [attr.aria-valuenow]="pourcentage"
+         [style.--part]="pourcentage + '%'">
+      <b>{{ pourcentage }}<small> %</small></b>
+    </div>
+    <p>{{ realises }} sur {{ nb }} réalisés</p>
+  </section>
+  <section class="carte temps">
+    <h2>Cap sur le 31 décembre</h2>
+    <div class="jours">{{ an.restants }}<span> / {{ an.total }}</span></div>
+    <b>{{ an.restants === 1 ? 'jour restant' : 'jours restants' }}</b>
+    <progress aria-label="Jours écoulés" [value]="an.ecoules" [max]="an.total"></progress>
+    @if (annee === courante) {
+      <div class="horloge" role="timer">{{ horloge }}</div>
+      <small>avant minuit · aujourd’hui inclus</small>
+    } @else {
+      <p>{{ annee > courante ? 'Départ le 1er janvier ' + annee : 'Année terminée' }}</p>
     }
+  </section>
+  <section class="carte calendrier">
+    <div class="mois">
+      <button aria-label="Mois précédent" [disabled]="!numeroMois" (click)="numeroMois = numeroMois - 1">‹</button>
+      <h2 aria-live="polite">{{ mois[numeroMois] }} {{ annee }}</h2>
+      <button aria-label="Mois suivant" [disabled]="numeroMois === 11" (click)="numeroMois = numeroMois + 1">›</button>
+    </div>
+    <div class="dates">
+      @for (j of ['L','M','M','J','V','S','D']; track $index) { <b>{{ j }}</b> }
+      @for (d of calendrier; track d.jour) {
+        <span [style.grid-column]="d.colonne" [class.actuel]="d.aujourd" [class.gagne]="d.reussi"
+              [attr.aria-current]="d.aujourd ? 'date' : null">{{ d.jour }}</span>
+      }
+    </div>
+    <small>♥ Jour de réussite</small>
+  </section>
+  <section class="carte liste">
+    <div class="entete"><h2>Suivi des objectifs</h2><span>31 déc. {{ annee }}</span></div>
     <div class="filtres" role="group" aria-label="Filtrer les objectifs">
       @for (type of ['Tous', 'À faire', 'Réalisés']; track type) {
         <button [attr.aria-pressed]="filtre === type" (click)="filtre = type">{{ type }}</button>
@@ -78,20 +69,17 @@
     @for (o of visibles; track o.id ?? o) {
       <div class="objectif">
         <label [class.fait]="o.fait">
-          <input type="checkbox" [checked]="o.fait" [disabled]="occupe" (change)="cocher(o, $event)">
+          <input type="checkbox" #caseBut [checked]="o.fait" [disabled]="occupe" (change)="changement.emit({but: o, champ: caseBut})">
           <span>{{ o.texte }}</span>
         </label>
-        @if (!bilan) {
-          <button [attr.aria-label]="'Retirer ' + o.texte" [disabled]="occupe" (click)="retirer(o)">Retirer</button>
-        }
       </div>
     } @empty {
       <p>{{ nb ? 'Aucun objectif dans ce filtre.' : 'Pas encore d’objectif pour ' + annee + '.' }}</p>
-      @if (bilan && !nb) { <button class="principal" (click)="basculer.emit()">Créer un objectif</button> }
+      @if (!nb) { <button class="principal" (click)="basculer.emit(annee)">Créer un objectif</button> }
     }
     <small role="status">{{ statut }}</small>
   </section>
-  @if (bilan) {
+  <div class="colonne">
     <section class="carte accomplis">
       <h2>Mes réussites</h2>
       <p class="etiquette">{{ mois[numeroMois] }} {{ annee }}</p>
@@ -101,13 +89,6 @@
         <p>Aucune réussite datée ce mois-ci. Coche un objectif réalisé pour marquer sa date dans le calendrier.</p>
       }
     </section>
-  } @else {
-    <aside class="carte resume">
-      <h2>Mon année</h2>
-      <div class="pourcent">{{ pourcentage }} %</div>
-      <progress aria-label="Progression des objectifs" [max]="nb || 1" [value]="realises"></progress>
-      <p>{{ realises }} sur {{ nb }} réalisés</p>
-      <div class="mot" aria-hidden="true"><i></i>À mon rythme.</div>
-    </aside>
-  }
+    <app-motivation/>
+  </div>
 </div>

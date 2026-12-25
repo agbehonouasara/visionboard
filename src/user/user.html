@@ -6,7 +6,7 @@
     <button (click)="charger()">Réessayer</button>
   </main>
 } @else {
-<main [class.agenda]="pageCompte === 'objectifs' || pageCompte === 'progression'" [class.edition]="!accueil && !creation && !pageCompte">
+<main [class.agenda]="pageCompte === 'progression'" [class.edition]="!accueil && !creation && !pageCompte">
   <nav class="navigation" aria-label="Mon univers" [attr.inert]="occupe() ? '' : null">
     <button [attr.aria-current]="accueil && !pageCompte && !creation ? 'page' : null" (click)="naviguer('accueil')">Accueil</button>
     <button (click)="naviguer('tableaux')">Mes tableaux</button>
@@ -14,18 +14,52 @@
     <button [attr.aria-current]="pageCompte === 'profil' ? 'page' : null" (click)="naviguer('profil')">Profil</button>
     <i class="sticker bisou" aria-hidden="true"></i>
   </nav>
-  @if (pageCompte === 'objectifs' || pageCompte === 'progression') {
+  @if (pageCompte === 'progression') {
     @if (brouillon; as p) {
-      <app-objectifs [tableaux]="tableaux" [objectifs]="p.objectifs" [bilan]="pageCompte === 'progression'" [occupe]="occupe()"
-        [statut]="statutProfil()" (basculer)="basculerBilan()" (changement)="sauvegarderProfil($event)"/>
+      <app-objectifs [tableaux]="tableaux" [objectifs]="p.objectifs" [occupe]="occupe()"
+        [statut]="statutProfil()" (basculer)="basculerBilan($event)" (changement)="cocherObjectif($event.but, $event.champ)"/>
     } @else {
       <p role="status">{{ statutProfil() || 'Chargement des objectifs…' }}</p>
     }
-  } @else if (pageCompte === 'profil') {
+  } @else if (pageCompte) {
     <section class="dashboard profil">
-      <h1>Mon <em>profil</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
+      @if (pageCompte === 'objectifs') {
+        <h1 tabindex="-1">Mes <em>objectifs</em> <i class="sticker etoile-rose" aria-hidden="true"></i></h1>
+      } @else {
+        <h1>Mon <em>profil</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
+      }
       @if (brouillon; as p) {
-        <div [attr.inert]="occupe() ? '' : null">
+        <div [class.avec-note]="pageCompte === 'objectifs'" [attr.inert]="occupe() ? '' : null">
+          @if (pageCompte === 'objectifs') {
+            <section class="bloc">
+              <h2>Ma progression</h2>
+              <p>{{ progression }} sur {{ p.objectifs.length }} réalisés</p>
+              <progress aria-label="Progression des objectifs" [max]="p.objectifs.length || 1" [value]="progression"></progress>
+              @for (objectif of p.objectifs; track objectif.id ?? objectif) {
+                <div class="objectif">
+                  <label><input #fait type="checkbox" [checked]="objectif.fait" (change)="cocherObjectif(objectif, fait)">
+                    {{ objectif.texte }}
+                    @if (objectif.annee) { <small> · D’ici au 31 décembre {{ objectif.annee }}</small> }
+                  </label>
+                  <button class="retour" (click)="retirerObjectif(objectif)">Retirer</button>
+                </div>
+              } @empty {
+                <p>Ajoute un objectif ici ou choisis une photo dans un tableau pour lui associer un objectif.</p>
+              }
+              <form (submit)="$event.preventDefault(); ajouterObjectif(but, anneeBut.value)">
+                <input type="text" #but placeholder="Mon prochain objectif" aria-label="Nouvel objectif" maxlength="160" required>
+                <input type="number" aria-label="Année de l’objectif" #anneeBut min="1000" max="9999" [value]="anneeObjectif" required>
+                <button [disabled]="p.objectifs.length >= 100">Ajouter</button>
+              </form>
+            </section>
+            <div class="actions-objectifs">
+              <button (click)="sauvegarderProfil(p.objectifs)">Enregistrer mes objectifs</button>
+              @if (p.objectifs.length) {
+                <button class="retour" (click)="basculerBilan()">Voir ma progression →</button>
+              }
+            </div>
+            <app-motivation/>
+          } @else {
             <section class="bloc">
               <h2>Mon compte</h2>
               <p>Informations personnelles</p>
@@ -43,6 +77,7 @@
                 Confidentialité · Masquer les miniatures de mes tableaux</label>
             </section>
             <button (click)="sauvegarderProfil()">Enregistrer mon profil</button>
+          }
         </div>
       } @else if (!statutProfil()) { <p>Chargement…</p> }
       <p role="status">{{ statutProfil() }}</p>
@@ -145,7 +180,11 @@
         <h2>Mes objectifs</h2>
         <p>{{ progression }} sur {{ profil()?.objectifs?.length || 0 }} réalisés</p>
         <progress aria-label="Progression des objectifs" [max]="profil()?.objectifs?.length || 1" [value]="progression"></progress>
-        <button (click)="naviguer('progression')">Voir ma progression →</button>
+        @if (profil()?.objectifs?.length) {
+          <button (click)="naviguer('progression')">Voir ma progression →</button>
+        } @else {
+          <button (click)="naviguer('objectifs')">Mes objectifs →</button>
+        }
       </section>
       </div>
       <section class="bloc biblio">

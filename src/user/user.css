@@ -217,7 +217,7 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
 
 .media img { width: 80px; }
 
-.navigation, .objectif, .profil form, .inspirations {
+.navigation, .objectif, .actions-objectifs, .profil form, .inspirations {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -235,6 +235,7 @@ button:disabled { background: #F2D8DD; color: #790E25; cursor: default; }
 }
 .objectif { justify-content: space-between; margin-block: 14px; }
 .profil label { display: block; margin: 12px 0; }
+.profil input[type=number] { width: 92px; padding: 12px 8px; border: 1px solid #DCA3B1; border-radius: 12px; font: inherit; }
 .profil input[type=text] {
   display: block;
   width: min(100%, 410px);
@@ -492,6 +493,10 @@ article.graphique, .graphique .photo { background: transparent; box-shadow: none
 .profil h1, .creation h1, .titre-editeur { letter-spacing: -.06em; }
 .profil .bloc, .creation, .creation-outils { border: 1px solid var(--vin); box-shadow: 5px 5px var(--vin); }
 .profil .bloc { margin-block: 32px; }
+@media (min-width: 930px) {
+  .avec-note { display: grid; grid-template-columns: minmax(0, 1fr) 270px; column-gap: 28px; }
+  .avec-note app-motivation { grid-area: 1 / 2 / 3; align-self: start; position: sticky; top: 38px; margin-top: 52px; }
+}
 .profil .bloc::before { left: auto; right: 6%; width: 92px; height: 24px; }
 .creation { padding: 36px 3%; }
 .edition { background: #fff5ec; }

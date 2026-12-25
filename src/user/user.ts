@@ -1,4 +1,5 @@
-import { Objectif, Objectifs } from './objectifs';
+import { Objectif, Objectifs, dateLocale } from './objectifs';
+import { Motivation } from './motivation';
 import { polices, famillePolice } from './polices';
 import { dessiner, Etat } from './outils';
 import { Autocollants } from './autocollants';
@@ -31,7 +32,7 @@ interface Tableau {
 
 @Component({
   selector: 'app-user',
-  imports: [Objectifs, CdkDrag, Modele, Autocollants, Atelier],
+  imports: [Objectifs, Motivation, CdkDrag, Modele, Autocollants, Atelier],
   templateUrl: './user.html',
   styleUrl: './user.css'
 })
@@ -196,11 +197,35 @@ export class User {
     } catch { this.reponses.set(0); }
   }
 
-  basculerBilan() {
+  anneeObjectif = new Date().getFullYear();
+
+  async ajouterObjectif(champ: HTMLInputElement, annee: string) {
+    const texte = champ.value.trim();
+    const liste = this.brouillon?.objectifs;
+    if (!liste || !texte || liste.length >= 100 || this.occupe()) return;
+    this.anneeObjectif = +annee;
+    const but = { id: crypto.randomUUID(), texte, fait: false, annee };
+    await this.sauvegarderProfil([...liste, but]);
+    if (this.brouillon?.objectifs.includes(but)) champ.value = '';
+  }
+
+  retirerObjectif(but: Objectif) {
+    if (this.brouillon) this.sauvegarderProfil(this.brouillon.objectifs.filter(o => o !== but));
+  }
+
+  cocherObjectif(but: Objectif, champ: HTMLInputElement) {
+    if (!this.brouillon) return;
+    champ.checked = but.fait;
+    const modifie = { ...but, fait: !but.fait, faitLe: but.fait ? undefined : dateLocale(new Date()) };
+    this.sauvegarderProfil(this.brouillon.objectifs.map(o => o === but ? modifie : o));
+  }
+
+  basculerBilan(annee?: number) {
+    if (annee) this.anneeObjectif = annee;
     this.pageCompte = this.pageCompte === 'objectifs' ? 'progression' : 'objectifs';
     this.statutProfil.set('');
     requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>('app-objectifs h1')?.focus({ preventScroll: true });
+      document.querySelector<HTMLElement>('app-objectifs h1, .profil h1')?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     });
   }

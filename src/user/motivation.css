@@ -1,0 +1,57 @@
+@import '../connexion/motifs.css';
+
+:host {
+  position: relative;
+  display: block;
+  width: min(94%, 270px);
+  margin: 28px auto 16px;
+  rotate: 3deg;
+  filter: drop-shadow(3px 7px 4px #2c091433);
+}
+aside {
+  position: relative;
+  padding: 32px 22px 18px;
+  background: linear-gradient(135deg, #fff4bc, #ffe58d);
+  color: #671328;
+  text-align: center;
+  clip-path: polygon(0 -20%, 100% -20%, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%);
+}
+aside::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: calc(50% - 48px);
+  width: 96px;
+  height: 25px;
+  rotate: -9deg;
+  background: repeating-linear-gradient(45deg, #f8aabdde 0 8px, #ffd2dbeb 8px 12px);
+}
+aside::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 25px;
+  height: 25px;
+  background: #e8ba59;
+  box-shadow: -2px -2px 6px #9a5d2444;
+}
+b { font: bold 13px 'Courier New', monospace; letter-spacing: .12em; text-transform: uppercase; }
+p { margin: 15px 0 10px; font: 19px/1.45 'Segoe Print', 'Bradley Hand', cursive; text-wrap: balance; }
+svg { color: #aa2142; }
+.autocollant {
+  position: absolute;
+  top: -16px;
+  right: -5px;
+  width: min(21%, 55px);
+  rotate: 12deg;
+  pointer-events: none;
+  filter: drop-shadow(1px 0 white) drop-shadow(-1px 0 white)
+          drop-shadow(0 1px white) drop-shadow(0 -1px white)
+          drop-shadow(1px 3px 1px #51091b42);
+}
+.autocollant i {
+  display: block;
+  background-image: url('../connexion/autocollants.jpg');
+  background-repeat: no-repeat;
+}

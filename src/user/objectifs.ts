@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Motivation } from './motivation';
 
 export interface Objectif {
   texte: string;
@@ -9,7 +10,7 @@ export interface Objectif {
 }
 
 const deux = (n: number) => String(n).padStart(2, '0');
-const dateLocale = (date: Date) => [date.getFullYear(), deux(date.getMonth()+1), deux(date.getDate())].join('-');
+export const dateLocale = (date: Date) => [date.getFullYear(), deux(date.getMonth()+1), deux(date.getDate())].join('-');
 
 // Compter les dates civiles, sans perdre ou gagner un jour au changement d'heure.
 export function bilanAnnuel(annee: number, date: Date) {
@@ -23,17 +24,17 @@ export function bilanAnnuel(annee: number, date: Date) {
 
 @Component({
   selector: 'app-objectifs',
+  imports: [Motivation],
   templateUrl: './objectifs.html',
   styleUrl: './objectifs.css'
 })
 export class Objectifs {
   @Input({ required: true }) objectifs!: Objectif[];
-  @Input() bilan = false;
   @Input() tableaux: { annee?: string }[] = [];
   @Input() occupe = false;
   @Input() statut = '';
-  @Output() changement = new EventEmitter<Objectif[]>();
-  @Output() basculer = new EventEmitter<void>();
+  @Output() changement = new EventEmitter<{ but: Objectif; champ: HTMLInputElement }>();
+  @Output() basculer = new EventEmitter<number>();
   readonly maintenant = signal(new Date());
   readonly mois = Array.from({length: 12}, (_, i) =>
     new Date(2024, i, 1).toLocaleString('fr-FR', {month:'long'}));
@@ -88,22 +89,4 @@ export class Objectifs {
     return this.liste.filter(o => o.faitLe?.startsWith(this.annee + '-' + deux(this.numeroMois+1) + '-'))
       .sort((a,b) => b.faitLe!.localeCompare(a.faitLe!));
   }
-
-  cocher(but: Objectif, event: Event) {
-    // Seule la confirmation de sauvegarde change la case.
-    (event.target as HTMLInputElement).checked = but.fait;
-    const modifie = { ...but, fait: !but.fait, faitLe: but.fait ? undefined : dateLocale(this.maintenant()) };
-    this.changement.emit(this.objectifs.map(o => o === but ? modifie : o));
-  }
-  retirer(but: Objectif) {
-    this.changement.emit(this.objectifs.filter(o => o !== but));
-  }
-  ajouter(champ: HTMLInputElement) {
-    const texte = champ.value.trim();
-    if (!texte || this.occupe || this.objectifs.length >= 100) return;
-    this.changement.emit([...this.objectifs, { id: crypto.randomUUID(), texte, fait: false, annee: String(this.annee) }]);
-    champ.value = '';
-    this.filtre = 'Tous';
-  }
 }
-
