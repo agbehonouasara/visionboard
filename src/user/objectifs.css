@@ -38,14 +38,18 @@ button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 3px solid #21549a; outline-offset: 3px; }
 .souvenirs { width: 310px; position: relative; margin-right: 4%; height: 190px; }
 .souvenirs div {
-  position: absolute; width: 49%; height: 96%; padding: 8px 8px 25px; background: var(--lait);
+  position: absolute; width: 49%; padding: 8px 8px 25px; background: var(--lait);
   box-shadow: 2px 6px 12px #40112345;
 }
-.souvenirs div::before { content: ''; display: block; height: 100%; }
+.souvenirs div::before {
+  content: '';
+  display: block;
+  aspect-ratio: 1;
+}
 .instant { top: 5%; left: 3%; rotate: -10deg; }
-.instant::before { background: url('../themes/nocturne.jpg') 43% 99% / 768% auto; }
+.instant::before { background: url('../themes/exemples.png') 74.8% .4% / 515% auto; }
 .portrait { right: 3%; rotate: 8deg; }
-.portrait::before { background: url('../themes/myyear.jpg') 100% 63% / 585% auto; }
+.portrait::before { background: url('../themes/myyear.jpg') 100% 65% / 585% auto; }
 .ruban { position: absolute; background: url('../autocollants/68.jpg') no-repeat; mix-blend-mode: multiply; }
 .ruban { top: -13%; left: 34%; width: 34%; aspect-ratio: 1.24; background-size: 308% auto; background-position: 44% 2%; rotate: 8deg; clip-path: polygon(0 0, 100% 0, 100% 62%, 87% 65%, 91% 100%, 12% 100%, 14% 64%, 0 62%); }
 .souvenirs span { position: absolute; top: 53%; left: -9%; font-size: 60px; color: var(--rouge); text-shadow: 2px 2px var(--lait); }
