@@ -80,11 +80,11 @@ Dans **Créer mon autocollant**, dessine au pinceau ou importe une image et gomm
 
 ### Tableau de bord et profil
 
-La validation des photos enregistre immédiatement les objectifs dans **Profil → Mes objectifs**, dans la limite de 100 objectifs par compte. Pense à enregistrer le tableau pour conserver les photos. Retirer une photo laisse son objectif dans ton profil. Tu peux le supprimer depuis cette liste.
+La validation des photos enregistre immédiatement les objectifs dans l’onglet **Mes objectifs**, dans la limite de 100 objectifs par compte. Pense à enregistrer le tableau pour conserver les photos. Retirer une photo laisse son objectif dans la liste. Tu peux le supprimer depuis cette liste.
 
 Le tableau de bord affiche une miniature de chaque **composition complète**. Les photos personnelles restent associées au tableau. Seuls les médias ajoutés à la bibliothèque partagée par l’administration sont proposés à tous.
 
-Tu peux reprendre un brouillon pendant la session, ouvrir le dernier tableau, rechercher une création par titre ou par année et actualiser la liste. Dans **Profil**, modifie tes informations, ajoute des objectifs, coche ceux que tu as réalisés et enregistre tes préférences. La progression apparaît sur le tableau de bord.
+Tu peux reprendre un brouillon pendant la session, ouvrir le dernier tableau, rechercher une création par titre ou par année et actualiser la liste. Dans **Mes objectifs**, ajoute des objectifs, coche ceux que tu as réalisés puis clique sur **Enregistrer mes objectifs**. Dans **Profil**, modifie tes informations et tes préférences. La progression apparaît sur le tableau de bord.
 
 ## Studio Admin
 

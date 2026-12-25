@@ -520,7 +520,8 @@ article.graphique, .graphique .photo { background: transparent; box-shadow: none
 }
 @media (max-width: 620px) {
   .navigation button { font-size: 12px; padding: 8px 6px; }
-  .navigation i { width: 30px; }
+  .navigation i { display: none; }
+  .navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .apercu { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 20px; }
   .apercu .coeur { left: auto; right: 3%; bottom: auto; top: 5%; width: 36px; }
   .apercu .etoile-rose { top: 5%; width: 30px; }

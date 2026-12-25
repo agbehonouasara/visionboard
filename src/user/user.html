@@ -6,55 +6,66 @@
     <button (click)="charger()">Réessayer</button>
   </main>
 } @else {
-<main [class.edition]="!accueil && !creation && !pageProfil">
+<main [class.edition]="!accueil && !creation && !pageCompte">
   <nav class="navigation" aria-label="Mon univers" [attr.inert]="occupe() ? '' : null">
-    <button [attr.aria-current]="accueil && !pageProfil && !creation ? 'page' : null" (click)="naviguer('accueil')">Accueil</button>
+    <button [attr.aria-current]="accueil && !pageCompte && !creation ? 'page' : null" (click)="naviguer('accueil')">Accueil</button>
     <button (click)="naviguer('tableaux')">Mes tableaux</button>
-    <button [attr.aria-current]="pageProfil ? 'page' : null" (click)="naviguer('profil')">Profil</button>
+    <button [attr.aria-current]="pageCompte === 'objectifs' ? 'page' : null" (click)="naviguer('objectifs')">Mes objectifs</button>
+    <button [attr.aria-current]="pageCompte === 'profil' ? 'page' : null" (click)="naviguer('profil')">Profil</button>
     <i class="sticker bisou" aria-hidden="true"></i>
   </nav>
-  @if (pageProfil) {
+  @if (pageCompte) {
     <section class="dashboard profil">
-      <h1>Mon <em>profil</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
+      @if (pageCompte === 'objectifs') {
+        <h1>Mes <em>objectifs</em> <i class="sticker etoile-rose" aria-hidden="true"></i></h1>
+      } @else {
+        <h1>Mon <em>profil</em> <i class="sticker noeud" aria-hidden="true"></i></h1>
+      }
       @if (brouillon; as p) {
         <div [attr.inert]="occupe() ? '' : null">
-          <section class="bloc">
-            <h2>Mon compte</h2>
-            <p>Informations personnelles</p>
-            <p>Adresse e-mail · {{ p.email }}</p>
-            <label>Nom affiché
-              <input type="text" #pseudo maxlength="60" placeholder="Ton prénom ou ton pseudo"
-                     [value]="p.nom" (input)="p.nom = pseudo.value">
-            </label>
-          </section>
-          <section class="bloc">
-            <h2>Mes objectifs</h2>
-            <p>{{ progression }} sur {{ p.objectifs.length }} réalisés</p>
-            <progress aria-label="Progression des objectifs" [max]="p.objectifs.length || 1" [value]="progression"></progress>
-            @for (objectif of p.objectifs; track objectif; let i = $index) {
-              <div class="objectif">
-                <label><input #fait type="checkbox" [checked]="objectif.fait" (change)="objectif.fait = fait.checked">
-                  {{ objectif.texte }}
-                  @if (objectif.annee) { <small> · D’ici au 31 décembre {{ objectif.annee }}</small> }
-                </label>
-                <button class="retour" (click)="p.objectifs.splice(i, 1)">Retirer</button>
-              </div>
-            }
-            <form (submit)="$event.preventDefault(); ajouterObjectif(but)">
-              <input type="text" #but placeholder="Mon prochain objectif" aria-label="Nouvel objectif" maxlength="160" required>
-              <button [disabled]="p.objectifs.length >= 100">Ajouter</button>
-            </form>
-          </section>
-          <section class="bloc">
-            <h2>Préférences</h2>
-            <label><input type="checkbox" #notif [checked]="p.notifications" (change)="p.notifications = notif.checked">
-              Afficher les réponses de l’administration sur mon accueil</label>
-            <label><input type="checkbox" #prive [checked]="p.discret" (change)="p.discret = prive.checked">
-              Confidentialité · Masquer les miniatures de mes tableaux</label>
-          </section>
-          <button (click)="sauvegarderProfil()">Enregistrer mon profil</button>
+          @if (pageCompte === 'objectifs') {
+            <section class="bloc">
+              <h2>Ma progression</h2>
+              <p>{{ progression }} sur {{ p.objectifs.length }} réalisés</p>
+              <progress aria-label="Progression des objectifs" [max]="p.objectifs.length || 1" [value]="progression"></progress>
+              @for (objectif of p.objectifs; track objectif; let i = $index) {
+                <div class="objectif">
+                  <label><input #fait type="checkbox" [checked]="objectif.fait" (change)="objectif.fait = fait.checked">
+                    {{ objectif.texte }}
+                    @if (objectif.annee) { <small> · D’ici au 31 décembre {{ objectif.annee }}</small> }
+                  </label>
+                  <button class="retour" (click)="p.objectifs.splice(i, 1)">Retirer</button>
+                </div>
+              } @empty {
+                <p>Ajoute un objectif ici ou choisis une photo dans un tableau pour lui associer un objectif.</p>
+              }
+              <form (submit)="$event.preventDefault(); ajouterObjectif(but)">
+                <input type="text" #but placeholder="Mon prochain objectif" aria-label="Nouvel objectif" maxlength="160" required>
+                <button [disabled]="p.objectifs.length >= 100">Ajouter</button>
+              </form>
+            </section>
+            <button (click)="sauvegarderProfil()">Enregistrer mes objectifs</button>
+          } @else {
+            <section class="bloc">
+              <h2>Mon compte</h2>
+              <p>Informations personnelles</p>
+              <p>Adresse e-mail · {{ p.email }}</p>
+              <label>Nom affiché
+                <input type="text" #pseudo maxlength="60" placeholder="Ton prénom ou ton pseudo"
+                       [value]="p.nom" (input)="p.nom = pseudo.value">
+              </label>
+            </section>
+            <section class="bloc">
+              <h2>Préférences</h2>
+              <label><input type="checkbox" #notif [checked]="p.notifications" (change)="p.notifications = notif.checked">
+                Afficher les réponses de l’administration sur mon accueil</label>
+              <label><input type="checkbox" #prive [checked]="p.discret" (change)="p.discret = prive.checked">
+                Confidentialité · Masquer les miniatures de mes tableaux</label>
+            </section>
+            <button (click)="sauvegarderProfil()">Enregistrer mon profil</button>
+          }
         </div>
-      } @else if (!statutProfil()) { <p>Chargement du profil…</p> }
+      } @else if (!statutProfil()) { <p>Chargement…</p> }
       <p role="status">{{ statutProfil() }}</p>
     </section>
   } @else if (creation) {
@@ -155,7 +166,7 @@
         <h2>Mes objectifs</h2>
         <p>{{ progression }} sur {{ profil()?.objectifs?.length || 0 }} réalisés</p>
         <progress aria-label="Progression des objectifs" [max]="profil()?.objectifs?.length || 1" [value]="progression"></progress>
-        <button (click)="naviguer('profil')">Suivre ma progression →</button>
+        <button (click)="naviguer('objectifs')">Suivre ma progression →</button>
       </section>
       </div>
       <section class="bloc biblio">
@@ -195,7 +206,7 @@
             </label>
           }
         </div>
-        <p>La validation ajoute tes objectifs à ton profil. Ils y restent même si tu retires les photos.</p>
+        <p>Retrouve tes objectifs dans « Mes objectifs », même si tu retires les photos.</p>
         @if (erreurImport()) { <p role="alert">{{ erreurImport() }}</p> }
         <div class="actions">
           <button type="submit" [disabled]="occupe() || !objectifsComplets">

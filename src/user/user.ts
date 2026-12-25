@@ -152,7 +152,7 @@ export class User {
   }
 
   accueil = true;
-  pageProfil = false;
+  pageCompte: 'profil' | 'objectifs' | null = null;
   profil = signal<Profil | null>(null);
   brouillon: Profil | null = null;
   statutProfil = signal('');
@@ -167,10 +167,10 @@ export class User {
   naviguer(page: string) {
     this.creation = false;
     this.accueil = true;
-    this.pageProfil = page === 'profil';
-    this.brouillon = this.pageProfil ? structuredClone(this.profil()) : null;
+    this.pageCompte = page === 'profil' || page === 'objectifs' ? page : null;
+    this.brouillon = this.pageCompte ? structuredClone(this.profil()) : null;
     this.statutProfil.set('');
-    if (this.pageProfil && !this.brouillon) this.chargerProfil();
+    if (this.pageCompte && !this.brouillon) this.chargerProfil();
     requestAnimationFrame(() => {
       if (page === 'tableaux') document.getElementById('collection')?.scrollIntoView();
       else window.scrollTo(0, 0);
@@ -180,10 +180,10 @@ export class User {
   async chargerProfil() {
     try {
       const profil = await api('profil');
-      if (this.pageProfil) this.brouillon = structuredClone(profil);
+      if (this.pageCompte) this.brouillon = structuredClone(profil);
       this.profil.set(profil);
       this.verifierReponses();
-    } catch { this.statutProfil.set('Profil indisponible. Réessaie dans un instant.'); }
+    } catch { this.statutProfil.set('Données indisponibles. Réessaie dans un instant.'); }
   }
 
   async verifierReponses() {
@@ -196,7 +196,7 @@ export class User {
   }
 
   ajouterObjectif(champ: HTMLInputElement) {
-    if (!this.brouillon || !champ.value.trim()) return;
+    if (!this.brouillon || this.brouillon.objectifs.length >= 100 || !champ.value.trim()) return;
     this.brouillon.objectifs.push({ texte: champ.value.trim(), fait: false });
     champ.value = '';
   }
@@ -206,9 +206,9 @@ export class User {
     this.occupe.set(true);
     try {
       this.profil.set(await api('profil/enregistrer', this.brouillon));
-      this.statutProfil.set('Profil enregistré.');
+      this.statutProfil.set(this.pageCompte === 'objectifs' ? 'Objectifs enregistrés.' : 'Profil enregistré.');
       this.verifierReponses();
-    } catch { this.statutProfil.set('Impossible d’enregistrer le profil.'); }
+    } catch { this.statutProfil.set(this.pageCompte === 'objectifs' ? 'Impossible d’enregistrer les objectifs.' : 'Impossible d’enregistrer le profil.'); }
     finally { this.occupe.set(false); }
   }
   creation = false;
@@ -752,10 +752,10 @@ export class User {
       this.imports = [];
       this.demandeObjectifs?.nativeElement.close();
       this.modifier();
-      this.message.set(objectifs.length === 1 ? 'Objectif ajouté à ton profil.' : 'Objectifs ajoutés à ton profil.');
+      this.message.set(objectifs.length === 1 ? 'Objectif ajouté dans « Mes objectifs ».' : 'Objectifs ajoutés dans « Mes objectifs ».');
     } catch (code) {
       this.erreurImport.set(code === 409
-        ? 'La liste est limitée à 100 objectifs. Libère de la place dans ton profil ou sélectionne moins de photos.'
+        ? 'La liste est limitée à 100 objectifs. Libère de la place dans « Mes objectifs » ou sélectionne moins de photos.'
         : 'Impossible d’enregistrer tes objectifs. Réessaie ou annule l’ajout.');
     } finally {
       this.occupe.set(false);
