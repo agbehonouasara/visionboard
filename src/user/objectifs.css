@@ -49,7 +49,7 @@ button:disabled { opacity: .5; cursor: default; }
 .instant { top: 5%; left: 3%; rotate: -10deg; }
 .instant::before { background: url('../themes/exemples.png') 74.8% .4% / 515% auto; }
 .portrait { right: 3%; rotate: 8deg; }
-.portrait::before { background: url('../themes/myyear.jpg') 100% 65% / 585% auto; }
+.portrait::before { background: url('./couple-tulipes.jpg') center 80% / cover no-repeat; }
 .ruban { position: absolute; background: url('../autocollants/68.jpg') no-repeat; mix-blend-mode: multiply; }
 .ruban { top: -13%; left: 34%; width: 34%; aspect-ratio: 1.24; background-size: 308% auto; background-position: 44% 2%; rotate: 8deg; clip-path: polygon(0 0, 100% 0, 100% 62%, 87% 65%, 91% 100%, 12% 100%, 14% 64%, 0 62%); }
 .souvenirs span { position: absolute; top: 53%; left: -9%; font-size: 60px; color: var(--rouge); text-shadow: 2px 2px var(--lait); }
