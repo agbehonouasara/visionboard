@@ -29,11 +29,12 @@ function collage(id: string, nom: string, largeur: number, hauteur: number, rang
 // Coordonnées sur la planche d’origine. Un second rectangle permet de
 // recadrer une photo pour remplacer l'inscription imprimée par du texte éditable.
 type Zone = [number, number, number, number];
-function composition(id: string, nom: string, zones: [Zone, Zone?][], paysage = false) {
-  const largeur = paysage ? 1308 : 675;
-  const hauteur = paysage ? 736 : 1200;
+function composition(id: string, nom: string, zones: [Zone, Zone?][], paysage = false,
+                     sourceX = paysage ? 736 : 675, sourceY = paysage ? 1308 : 1200) {
+  const largeur = paysage ? sourceY : sourceX;
+  const hauteur = paysage ? sourceX : sourceY;
   function orienter([x, y, droite, bas]: Zone) {
-    return paysage ? [y, 736 - droite, bas - y, droite - x] : [x, y, droite - x, bas - y];
+    return paysage ? [y, sourceX - droite, bas - y, droite - x] : [x, y, droite - x, bas - y];
   }
   const cadres = zones.map(([zone, extrait = zone]) => {
     const [x, y, l, h] = orienter(zone);
@@ -99,7 +100,34 @@ const lucky = composition('lucky', 'Lucky Era', [
   [[0,1200,158,1308],[1,1206,9,1306]], [[158,1218,363,1308]], [[363,1191,531,1308]], [[531,1191,736,1308],[534,1195,560,1305]]
 ], true);
 
+const cacao = composition('cacao', 'Cocoa Bloom', [
+  [[0,0,203,200]], [[203,0,480,134]], [[480,0,675,116]],
+  [[480,116,675,301]], [[203,134,480,301]], [[0,200,203,347]],
+  [[203,301,346,460]], [[346,301,520,460]], [[520,301,675,460]],
+  [[0,347,127,595]], [[127,347,203,460]], [[127,460,280,595]],
+  [[280,460,401,595]], [[401,460,520,595]], [[520,460,675,595]],
+  [[0,595,118,694]], [[118,595,301,780]], [[301,595,474,715]],
+  [[474,595,675,715]], [[0,694,118,897]], [[118,780,220,897]],
+  [[220,780,301,897]], [[301,715,409,897]], [[409,715,675,897]],
+  [[0,897,112,984]], [[0,984,112,1122]], [[112,897,227,998]],
+  [[112,998,227,1122]], [[227,897,478,1122]], [[478,897,675,1122]],
+  [[0,1122,227,1200]], [[227,1122,675,1200]]
+], true, 675, 1200);
+
+const blush = composition('blush', 'Pink Routine', [
+  [[0,0,274,184]], [[274,0,536,184]], [[536,0,736,184]],
+  [[0,184,210,433]], [[210,184,528,433]], [[528,184,736,433]],
+  [[218,433,502,577]], [[502,433,736,629]], [[0,433,218,689]],
+  [[218,577,502,732]], [[502,629,736,800]], [[0,689,123,1032]],
+  [[123,689,218,830]], [[218,732,348,830]], [[348,732,502,800]],
+  [[348,800,479,985]], [[479,800,619,985]], [[619,800,736,985]],
+  [[123,830,348,1032]], [[348,985,599,1162]],
+  [[0,1032,217,1307]], [[217,1032,348,1162]],
+  [[217,1162,409,1307]], [[409,1162,599,1307]], [[599,985,736,1307]]
+], false, 736, 1307);
+
 export const collages = [
+  blush, cacao,
   golden, nocturne, lucky,
   collage('victory', 'I Did It', 1308, 736, [
     [215, [5,23,160,197],[185,2,360,240],[368,2,630,202],[644,51,807,220],[817,3,949,147],[954,4,1123,189],[1130,5,1275,231]],
@@ -152,6 +180,18 @@ export function textesCollage(id: string, annee: string) {
       police, couleur, style, support, rotation });
   }
   switch (id) {
+    case 'cacao':
+      texte('year', annee, 91, 54, 51, 22, 18, '#ffefdb', 'roman', '#432411', -4);
+      texte('mine', 'i am mine.\nbefore i am ever anyone else’s.', 126, 252, 96, 34, 7, '#382018', 'roman', '#ccb29c');
+      texte('plan', 'GOD’S PLAN > MINE', 263, 263, 96, 23, 8, '#fff3da', 'simple', '#98634d');
+      texte('love', 'self-love', 385, 177, 52, 23, 14, '#fff6e9', 'roman', '#483831');
+      break;
+    case 'blush':
+      texte('year', annee, 83, 545, 95, 38, 31, '#932e43', 'serif', '#ffccbf', 4);
+      texte('discipline', 'DISCIPLINE', 82, 506, 146, 43, 22, '#32191a', 'roman', '#ffccbf', 4);
+      texte('manifesting', 'manifesting', 447, 739, 116, 28, 19, '#ad2452', 'simple', '#ffded8');
+      texte('era', 'in my nerdy pretty\ngirl era', 373, 825, 218, 61, 21, '#371f25', 'roman', '#f9d1c5', 3);
+      break;
     case 'golden':
       textes.push({ cle: 'ballons', nom: 'Année dorée', couleur: '#daba65', x: 290, y: 637,
         largeur: 163, hauteur: 450, echelle: 1.08 });
